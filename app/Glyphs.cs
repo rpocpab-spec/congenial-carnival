@@ -32,7 +32,7 @@ namespace MacExplorer
         public static FrameworkElement Make(string data, double w, double h, bool fill, double thickness, params string[] files)
         {
             var img = files.Select(Assets.FindFile).FirstOrDefault(i => i != null)
-                ?? files.Select(Assets.Embedded).FirstOrDefault(i => i != null);
+                ?? files.Select(n => Assets.Embedded(n)).FirstOrDefault(i => i != null);
             if (img != null)
             {
                 // мелкие шаблоны Catalina (@2x) показываем в их родном размере
