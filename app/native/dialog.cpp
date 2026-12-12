@@ -113,6 +113,28 @@ static void WriteAll(const std::wstring& path, const std::wstring& text)
     CloseHandle(f);
 }
 
+// Журнал: в какой программе подключалась замена и чем всё кончилось (%LOCALAPPDATA%\MacExplorer\dialog\log.txt)
+static void Log(const std::wstring& what)
+{
+    wchar_t dir[MAX_PATH] = {};
+    if (!GetEnvironmentVariableW(L"LOCALAPPDATA", dir, MAX_PATH - 40)) return;
+    std::wstring path = std::wstring(dir) + L"\\MacExplorer\\dialog\\log.txt";
+    WIN32_FILE_ATTRIBUTE_DATA a;
+    bool large = GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &a) && a.nFileSizeLow > 200000;
+    HANDLE f = CreateFileW(path.c_str(), large ? GENERIC_WRITE : FILE_APPEND_DATA, FILE_SHARE_READ, nullptr, large ? CREATE_ALWAYS : OPEN_ALWAYS, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return;
+    SYSTEMTIME t;
+    GetLocalTime(&t);
+    wchar_t when[32];
+    swprintf_s(when, L"%02d.%02d %02d:%02d:%02d ", t.wDay, t.wMonth, t.wHour, t.wMinute, t.wSecond);
+    std::wstring line = when + HostExe() + L": " + what + L"\r\n";
+    char utf[2048];
+    int n = WideCharToMultiByte(CP_UTF8, 0, line.c_str(), (int)line.size(), utf, sizeof(utf), nullptr, nullptr);
+    DWORD done;
+    WriteFile(f, utf, n, &done, nullptr);
+    CloseHandle(f);
+}
+
 struct Filter { std::wstring name, spec; };
 struct Sink { DWORD cookie; IFileDialogEvents* events; };
 
@@ -155,7 +177,7 @@ public:
             this->AddRef();
             return S_OK;
         }
-        if (iid == IID_IFileDialogCustomize) customized = true;
+        if (iid == IID_IFileDialogCustomize) customized = true;   // только для журнала
         return real->QueryInterface(iid, out);
     }
     IFACEMETHODIMP_(ULONG) AddRef() { return InterlockedIncrement(&refs); }
@@ -166,16 +188,26 @@ public:
         mine = false;
         closed = false;
         std::wstring exe = ExePath();
-        if (customized || exe.empty() || !PathFileExistsW(exe.c_str())
-            || _wcsicmp(HostExe().c_str(), L"MacExplorer.exe") == 0
-            || (GetAsyncKeyState(VK_SHIFT) & 0x8000))   // Shift — обычное окно Windows
+        std::wstring kind = save ? L"сохранение" : L"открытие";
+        if (customized) kind += L" (со своими элементами программы)";
+        if (_wcsicmp(HostExe().c_str(), L"MacExplorer.exe") == 0) return real->Show(owner);
+        if (exe.empty() || !PathFileExistsW(exe.c_str()))
+        {
+            Log(kind + L": окно Windows, не найден MacExplorer.exe " + exe);
             return real->Show(owner);
+        }
+        if (GetAsyncKeyState(VK_SHIFT) & 0x8000)   // Shift — обычное окно Windows
+        {
+            Log(kind + L": окно Windows, зажат Shift");
+            return real->Show(owner);
+        }
+        Log(kind + L": окно MacExplorer");
 
         for (;;)
         {
             int answer = Pick(exe, owner);
             if (closed) return closeResult;
-            if (answer < 0) return real->Show(owner);
+            if (answer < 0) { Log(kind + L": наше окно не запустилось, открыто окно Windows"); return real->Show(owner); }
             if (answer == 0) return HRESULT_FROM_WIN32(ERROR_CANCELLED);
             mine = true;
             bool accepted = true;
@@ -479,6 +511,7 @@ public:
         IFileDialog* dialog = nullptr;
         HRESULT hr = real->CreateInstance(nullptr, IID_PPV_ARGS(&dialog));
         if (FAILED(hr)) return hr;
+        Log(save ? L"замена подключена (сохранение)" : L"замена подключена (открытие)");
         IUnknown* wrapper = nullptr;
         if (save) { auto* d = new (std::nothrow) SaveDialog(dialog); if (d) wrapper = static_cast<IFileSaveDialog*>(d); }
         else { auto* d = new (std::nothrow) OpenDialog(dialog); if (d) wrapper = static_cast<IFileOpenDialog*>(d); }

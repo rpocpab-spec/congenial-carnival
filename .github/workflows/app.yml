@@ -48,6 +48,7 @@ jobs:
             $dll = (Get-ChildItem "$store\MacDialog$bits-*.dll" | Select-Object -First 1).FullName
             & $ps -NoProfile -STA -ExecutionPolicy Bypass -File app/native/test.ps1 -Dll $dll -Out "$PWD\ci\dialogs\$bits" -Exe $exe
           }
+          Copy-Item "$store\log.txt" ci\dialogs\dll-log.txt -ErrorAction SilentlyContinue
           Start-Process $exe -ArgumentList '--dialogs', 'off' -Wait
           $left = @(Test-Path "HKCU:\Software\Classes\CLSID\{DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7}") + (Test-Path HKCU:\Software\MacExplorer)
           "after off, keys left: $left" | Add-Content ci/dialogs/registry.txt
