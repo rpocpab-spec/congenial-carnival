@@ -3,7 +3,8 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: заметки.txt
+ok   rename editor shows the name: Отчёт.pdf
+ok   disclosure expands folder
 translucent=True build=26100
 ok   new folder
 ok   rename folder
@@ -13,6 +14,7 @@ ok   move
 ok   rename does not overwrite
 ok   folder into itself refused
 ok   trash
+ok   zip
 ok   search
 ok   auto refresh
 ok   navigate
