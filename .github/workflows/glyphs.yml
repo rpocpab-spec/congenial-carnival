@@ -1,0 +1,52 @@
+name: glyphs
+on:
+  push:
+    paths: ['.github/workflows/glyphs.yml']
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract toolbar images from Catalina Assets.car
+        run: |
+          cat > extract.m <<'OBJC'
+          #import <Foundation/Foundation.h>
+          #import <ImageIO/ImageIO.h>
+          #import <objc/message.h>
+          #import <dlfcn.h>
+          int main(int argc, char **argv) {
+            @autoreleasepool {
+              dlopen("/System/Library/PrivateFrameworks/CoreUI.framework/CoreUI", RTLD_NOW);
+              NSURL *url = [NSURL fileURLWithPath:@(argv[1])];
+              NSError *err = nil;
+              id cat = ((id (*)(id, SEL, id, NSError **))objc_msgSend)([NSClassFromString(@"CUICatalog") alloc], NSSelectorFromString(@"initWithURL:error:"), url, &err);
+              if (!cat) return 1;
+              for (NSString *n in @[@"GoLeft", @"GoRight", @"ToolbarArrangeBy", @"ToolbarTagIcon", @"ToolbarGetInfo", @"ToolbarNewFolder", @"ToolbarDelete"]) {
+                id im = ((id (*)(id, SEL, id, double))objc_msgSend)(cat, NSSelectorFromString(@"imageWithName:scaleFactor:"), n, 2.0);
+                CGImageRef cg = im ? ((CGImageRef (*)(id, SEL))objc_msgSend)(im, NSSelectorFromString(@"image")) : NULL;
+                if (!cg) continue;
+                NSString *fn = [NSString stringWithFormat:@"%s/%@.png", argv[2], n];
+                CGImageDestinationRef d = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:fn], CFSTR("public.png"), 1, NULL);
+                CGImageDestinationAddImage(d, cg, NULL);
+                CGImageDestinationFinalize(d);
+                CFRelease(d);
+              }
+            }
+            return 0;
+          }
+          OBJC
+          clang -fobjc-arc -framework Foundation -framework ImageIO -framework CoreGraphics extract.m -o extract
+          mkdir -p out/toolbar
+          ./extract out/appearance/Assets.car out/toolbar
+          ls -l out/toolbar
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add out/toolbar
+          git commit -m "recon: Catalina toolbar images [skip ci]"
+          git pull --rebase
+          git push
