@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: Отчёт.pdf
+ok   rename editor shows the name: setup.exe
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -20,6 +20,8 @@ ok   rename does not overwrite
 ok   folder into itself refused
 ok   trash
 ok   zip
+ok   unzip single folder: C:\Users\runneradmin\AppData\Local\Temp\Загрузки\Архив\Проекты
+ok   unzip again does not overwrite
 ok   search
 ok   auto refresh
 ok   navigate
@@ -29,5 +31,6 @@ ok   menu command switches view
 ok   drive argument
 ok   default on
 ok   folder opens in this program
+ok   zip opened from outside is unpacked by us
 ok   default off
 failed=0
