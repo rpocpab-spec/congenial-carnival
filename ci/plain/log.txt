@@ -28,6 +28,8 @@ ok   navigate
 ok   native menu
 ok   menu titles: Файл Правка Вид Сортировать Переход Окна 
 ok   menu command switches view
+ok   window frame is still drawn by DWM
+info probe composed before=True after=False
 ok   drive argument
 ok   default on
 ok   folder opens in this program
