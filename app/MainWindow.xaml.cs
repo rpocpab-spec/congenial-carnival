@@ -333,7 +333,7 @@ namespace MacExplorer
                     if (right)
                     {
                         f.SetValue(TextBlock.TextAlignmentProperty, TextAlignment.Right);
-                        f.SetValue(FrameworkElement.WidthProperty, width - 14);
+                        f.SetValue(FrameworkElement.WidthProperty, width - 26);
                     }
                     c.CellTemplate = new DataTemplate { VisualTree = f };
                 }
@@ -522,7 +522,7 @@ namespace MacExplorer
                 Try(() => Process.Start(new ProcessStartInfo(i.Path) { UseShellExecute = true, WorkingDirectory = System.IO.Path.GetDirectoryName(i.Path) }));
         }
 
-        void BeginRename()
+        internal void BeginRename()
         {
             var sel = Selected();
             if (sel.Count != 1 || view == 3) return;

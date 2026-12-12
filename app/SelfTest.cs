@@ -45,6 +45,15 @@ namespace MacExplorer
                     Check("view " + names[v] + " items=" + w.Items.Count, w.Items.Count == 8);
                     Shot(w, Path.Combine(outDir, names[v] + ".png"));
                 }
+                w.SetView(1);
+                await Task.Delay(500);
+                w.SelectIndex(3);
+                w.BeginRename();
+                await Task.Delay(700);
+                Check("inline rename editor focused", System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.TextBox);
+                Shot(w, Path.Combine(outDir, "rename.png"));
+                System.Windows.Input.Keyboard.ClearFocus();
+                await Task.Delay(300);
                 var info = new InfoWindow(new System.Collections.Generic.List<string> { Path.Combine(root, "Проекты") });
                 info.Show();
                 await Task.Delay(1000);
