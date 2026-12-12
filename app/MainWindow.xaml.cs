@@ -179,7 +179,7 @@ namespace MacExplorer
 
         static void SetButton(Button b, string icon, string text)
         {
-            var img = Assets.Find(icon);
+            var img = Assets.Find(icon, 24);
             if (img != null) b.Content = new Image { Source = img, Height = 14, MaxWidth = 20 };
             else b.Content = new TextBlock { Text = text, FontSize = 15, FontFamily = new FontFamily("Segoe UI Symbol"), Margin = new Thickness(0, -3, 0, 0) };
         }
@@ -400,7 +400,7 @@ namespace MacExplorer
             var name = System.IO.Path.GetFileName(Folder.TrimEnd('\\'));
             if (name.Length == 0) name = Folder;
             Title = TitleText.Text = name;
-            TitleIcon.Source = Item.IconFor(Folder, true);
+            TitleIcon.Source = Item.IconFor(Folder, true, 16);
             LayoutBar();
             SyncSidebar();
             BtnBack.IsEnabled = historyAt > 0;
@@ -415,7 +415,7 @@ namespace MacExplorer
             {
                 if (PathBar.Children.Count > 0) PathBar.Children.Add(new TextBlock { Text = "  ▸  ", FontSize = 8, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center });
                 var p = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent };
-                p.Children.Add(new Image { Source = Item.IconFor(d.FullName, true), Width = 14, Height = 14, Margin = new Thickness(0, 0, 3, 0) });
+                p.Children.Add(new Image { Source = Item.IconFor(d.FullName, true, 14), Width = 14, Height = 14, Margin = new Thickness(0, 0, 3, 0) });
                 p.Children.Add(new TextBlock { Text = d.Name, FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
                 var full = d.FullName;
                 p.MouseLeftButtonUp += (s, e) => Open(full);
@@ -951,9 +951,9 @@ namespace MacExplorer
             void Add(string name, string path, string icon, string shape, bool custom = false)
             {
                 if (string.IsNullOrEmpty(path) || !Directory.Exists(path)) return;
-                var p = new DockPanel { Margin = new Thickness(19, 0, 6, 0) };
+                var p = new DockPanel { Margin = new Thickness(18, 0, 6, 0) };
                 var glyph = SidebarGlyph(icon, shape);
-                glyph.Margin = new Thickness(0, 0, 10, 0);
+                glyph.Margin = new Thickness(0, 0, 9, 0);
                 p.Children.Add(glyph);
                 p.Children.Add(new TextBlock { Text = name, FontSize = 14, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
                 var li = new ListBoxItem { Content = p, Tag = path, Height = 32, Margin = new Thickness(0, 1, 0, 1), Style = SidebarStyle(), AllowDrop = true };
@@ -1001,12 +1001,12 @@ namespace MacExplorer
             DependencyProperty paint;
             if (img != null)
             {
-                s = new System.Windows.Shapes.Rectangle { Width = 22, Height = 22, OpacityMask = new ImageBrush(img) { Stretch = Stretch.Uniform } };
+                s = new System.Windows.Shapes.Rectangle { Width = 24, Height = 24, OpacityMask = new ImageBrush(img) { Stretch = Stretch.Uniform } };
                 paint = System.Windows.Shapes.Shape.FillProperty;
             }
             else
             {
-                s = new System.Windows.Shapes.Path { Data = Geometry.Parse(shape), Width = 22, Height = 22, Stretch = Stretch.Uniform, StrokeThickness = 1.4 };
+                s = new System.Windows.Shapes.Path { Data = Geometry.Parse(shape), Width = 24, Height = 24, Stretch = Stretch.Uniform, StrokeThickness = 1.4 };
                 paint = System.Windows.Shapes.Shape.StrokeProperty;
             }
             var style = new Style(typeof(System.Windows.Shapes.Shape));

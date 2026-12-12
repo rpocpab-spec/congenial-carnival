@@ -52,7 +52,7 @@ namespace MacExplorer
             root.Children.Add(bar);
 
             var head = new DockPanel { Margin = new Thickness(10, 8, 10, 8) };
-            var pic = new Image { Source = one ? Item.IconFor(path, Directory.Exists(path)) : Assets.Icon("GenericDocumentIcon", "file"), Width = 32, Height = 32, Margin = new Thickness(0, 0, 8, 0) };
+            var pic = new Image { Source = one ? Item.IconFor(path, Directory.Exists(path), 32) : Assets.Icon("GenericDocumentIcon", "file", 32), Width = 32, Height = 32, Margin = new Thickness(0, 0, 8, 0) };
             head.Children.Add(pic);
             var lines = new StackPanel();
             var top = new DockPanel();

@@ -40,9 +40,28 @@ namespace MacExplorer
             get
             {
                 if (icon == null) icon = IconFor(Path, IsDir);
-                if (!thumbAsked && !IsDir && IsImage(Path)) { thumbAsked = true; LoadThumb(); }
+                AskThumb();
                 return icon;
             }
+        }
+
+        ImageSource small;
+        /// <summary>Значок 16 точек для списка и колонок.</summary>
+        public ImageSource SmallIcon
+        {
+            get
+            {
+                if (thumb != null) return thumb;
+                if (small == null) small = IconFor(Path, IsDir, 16);
+                AskThumb();
+                return small;
+            }
+        }
+
+        ImageSource thumb;
+        void AskThumb()
+        {
+            if (!thumbAsked && !IsDir && IsImage(Path)) { thumbAsked = true; LoadThumb(); }
         }
 
         bool editing;
@@ -77,7 +96,7 @@ namespace MacExplorer
             try
             {
                 var bmp = await Task.Run(() => LoadImage(Path, 128));
-                if (bmp != null) { icon = bmp; Raise(nameof(Icon)); }
+                if (bmp != null) { icon = thumb = bmp; Raise(nameof(Icon)); Raise(nameof(SmallIcon)); }
             }
             finally { gate.Release(); }
         }
@@ -102,18 +121,18 @@ namespace MacExplorer
         static bool Same(string a, Environment.SpecialFolder f) =>
             string.Equals(a.TrimEnd('\\'), Environment.GetFolderPath(f), StringComparison.OrdinalIgnoreCase);
 
-        public static ImageSource IconFor(string path, bool dir)
+        public static ImageSource IconFor(string path, bool dir, double pt = 64)
         {
             if (!dir)
             {
                 var e = System.IO.Path.GetExtension(path).ToLowerInvariant();
                 var n = e == ".exe" ? "GenericApplicationIcon" : e == ".url" ? "GenericURLIcon"
                     : e == ".ttf" || e == ".otf" ? "GenericFontIcon" : "GenericDocumentIcon";
-                return Assets.Find(n) ?? Assets.Icon("GenericDocumentIcon", "file");
+                return Assets.Find(n, pt) ?? Assets.Icon("GenericDocumentIcon", "file", pt);
             }
             var name = "GenericFolderIcon";
             var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            if (path.Length <= 3) return Assets.Icon("SidebarInternalDisk", "disk");
+            if (path.Length <= 3) return Assets.Icon("SidebarInternalDisk", "disk", pt);
             if (Same(path, Environment.SpecialFolder.UserProfile)) name = "HomeFolderIcon";
             else if (Same(path, Environment.SpecialFolder.DesktopDirectory)) name = "DesktopFolderIcon";
             else if (Same(path, Environment.SpecialFolder.MyDocuments)) name = "DocumentsFolderIcon";
@@ -123,7 +142,7 @@ namespace MacExplorer
             else if (Same(path, Environment.SpecialFolder.ProgramFiles)) name = "ApplicationsFolderIcon";
             else if (Same(path, Environment.SpecialFolder.Windows)) name = "SystemFolderIcon";
             else if (string.Equals(path, System.IO.Path.Combine(profile, "Downloads"), StringComparison.OrdinalIgnoreCase)) name = "DownloadsFolder";
-            return Assets.Find(name) ?? Assets.Icon("GenericFolderIcon", "folder");
+            return Assets.Find(name, pt) ?? Assets.Icon("GenericFolderIcon", "folder", pt);
         }
 
         public static string FormatSize(long b)
