@@ -42,13 +42,8 @@ namespace MacExplorer
 
             var root = new StackPanel();
             var bar = new Grid { Height = 22, Background = Rgb(0xF6) };
-            var close = new Ellipse { Width = 12, Height = 12, Fill = new SolidColorBrush(Color.FromRgb(0xFF, 0x5F, 0x57)), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(8, 0, 0, 0) };
-            WindowChrome.SetIsHitTestVisibleInChrome(close, true);
-            close.MouseLeftButtonUp += (s, e) => Close();
-            bar.Children.Add(new TextBlock { Text = Title, FontSize = 12, Foreground = Rgb(0x50), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(56, 0, 24, 0), TextTrimming = TextTrimming.CharacterEllipsis });
-            bar.Children.Add(close);
-            Activated += (s, e) => close.Opacity = 1;
-            Deactivated += (s, e) => close.Opacity = 0.35;
+            bar.Children.Add(new TextBlock { Text = Title, FontSize = 12, Foreground = Rgb(0x50), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(68, 0, 24, 0), TextTrimming = TextTrimming.CharacterEllipsis });
+            bar.Children.Add(TrafficLights.Make(this, false, false));
             root.Children.Add(bar);
 
             var head = new DockPanel { Margin = new Thickness(10, 8, 10, 8) };
@@ -214,6 +209,43 @@ namespace MacExplorer
         }
     }
 
+    /// <summary>Три кнопки окна, как в Catalina: значки при наведении, серые в неактивном окне и когда действие недоступно.</summary>
+    static class TrafficLights
+    {
+        public static StackPanel Make(Window window, bool canMinimize, bool canZoom)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent };
+            WindowChrome.SetIsHitTestVisibleInChrome(row, true);
+            var buttons = new System.Collections.Generic.List<(Ellipse Dot, System.Windows.Shapes.Path Sign, Color Color, bool Enabled)>();
+            void Add(Color color, string sign, bool enabled, Action act)
+            {
+                var cell = new Grid { Width = 12, Height = 12, Margin = new Thickness(0, 0, 8, 0) };
+                var dot = new Ellipse { Stroke = new SolidColorBrush(Color.FromArgb(0x20, 0, 0, 0)), StrokeThickness = 0.5 };
+                var path = new System.Windows.Shapes.Path { Data = Geometry.Parse(sign), Stroke = new SolidColorBrush(Color.FromArgb(0x80, 0, 0, 0)), StrokeThickness = 1.3, IsHitTestVisible = false, Visibility = Visibility.Hidden };
+                cell.Children.Add(dot);
+                cell.Children.Add(path);
+                if (enabled) dot.MouseLeftButtonUp += (s, e) => act();
+                row.Children.Add(cell);
+                buttons.Add((dot, path, color, enabled));
+            }
+            Add(Color.FromRgb(0xFF, 0x5F, 0x57), "M3.5,3.5 L8.5,8.5 M8.5,3.5 L3.5,8.5", true, window.Close);
+            Add(Color.FromRgb(0xFE, 0xBC, 0x2E), "M2.5,6 L9.5,6", canMinimize, () => window.WindowState = WindowState.Minimized);
+            Add(Color.FromRgb(0x28, 0xC8, 0x40), "M2.5,6 L9.5,6 M6,2.5 L6,9.5", canZoom, () => window.WindowState = window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
+            void Paint()
+            {
+                foreach (var b in buttons)
+                    b.Dot.Fill = new SolidColorBrush(b.Enabled && (window.IsActive || row.IsMouseOver) ? b.Color : Color.FromRgb(0xD5, 0xD5, 0xD5));
+            }
+            row.MouseEnter += (s, e) => { foreach (var b in buttons) if (b.Enabled) b.Sign.Visibility = Visibility.Visible; Paint(); };
+            row.MouseLeave += (s, e) => { foreach (var b in buttons) b.Sign.Visibility = Visibility.Hidden; Paint(); };
+            window.Activated += (s, e) => Paint();
+            window.Deactivated += (s, e) => Paint();
+            window.Loaded += (s, e) => Paint();
+            Paint();
+            return row;
+        }
+    }
+
     /// <summary>Сообщение в стиле macOS вместо окна Windows.</summary>
     static class Alert
     {
@@ -251,19 +283,9 @@ namespace MacExplorer
             KeyDown += (s, e) => { if (e.Key == Key.Escape || e.Key == Key.Space) { e.Handled = true; Close(); } };
 
             var bar = new DockPanel { Height = 38, LastChildFill = true, Background = new LinearGradientBrush(Color.FromRgb(0xEA, 0xEA, 0xEA), Color.FromRgb(0xDA, 0xDA, 0xDA), 90) };
-            Button Round(string glyph, string tip, Action act)
-            {
-                var icon = new System.Windows.Shapes.Path { Data = Geometry.Parse(glyph), Stroke = new SolidColorBrush(Color.FromRgb(0x55, 0x55, 0x55)), StrokeThickness = 1.3, Width = 8, Height = 8, Stretch = Stretch.Uniform };
-                var b = MainWindow.MacButton(icon, 22);
-                b.ToolTip = tip;
-                b.Margin = new Thickness(10, 0, 0, 0);
-                b.Click += (s, e) => act();
-                DockPanel.SetDock(b, Dock.Left);
-                bar.Children.Add(b);
-                return b;
-            }
-            Round("M0,0 L8,8 M8,0 L0,8", "Закрыть", Close);
-            Round("M0,3 V0 H3 M5,0 H8 V3 M8,5 V8 H5 M3,8 H0 V5", "Во весь экран", () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
+            var lights = TrafficLights.Make(this, false, true);
+            DockPanel.SetDock(lights, Dock.Left);
+            bar.Children.Add(lights);
             var open = MainWindow.MacButton("Открыть", 86);
             open.Margin = new Thickness(0, 0, 10, 0);
             open.Click += (s, e) =>

@@ -98,6 +98,9 @@ namespace MacExplorer
                 info.Show();
                 await Task.Delay(1000);
                 Shot(info, Path.Combine(outDir, "info.png"));
+                info.Activate();
+                await Task.Delay(300);
+                Shot(info, Path.Combine(outDir, "info.png"));
                 info.Close();
 
                 var made = FileOps.NewFolder(root);
@@ -193,6 +196,7 @@ namespace MacExplorer
                 probe.Close();
                 var ql = new PreviewWindow(w.Items.First());
                 ql.Show();
+                ql.Activate();
                 await Task.Delay(800);
                 Shot(ql, Path.Combine(outDir, "quicklook.png"));
                 ql.Close();
