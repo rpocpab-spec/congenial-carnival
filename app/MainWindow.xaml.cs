@@ -178,6 +178,7 @@ namespace MacExplorer
         {
             double width = Bar.ActualWidth;
             if (width <= 0) return;
+            TopEdge.Width = width;
             double side = Sidebar.ActualWidth;
             double toolsLeft = Math.Max(68, side + 4.5);
             const double toolsWidth = 110 + 54 + 54 + 46 + 46;
