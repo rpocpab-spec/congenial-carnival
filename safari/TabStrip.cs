@@ -37,7 +37,7 @@ namespace MacSafari
 
         sealed class Cell : Grid
         {
-            public readonly Border Back = new Border { BorderThickness = new Thickness(0, 0, 1, 0), BorderBrush = Ui.Rgb(0xFFACACAC) };
+            public readonly Border Back = new Border { BorderThickness = new Thickness(1, 0, 0, 0), BorderBrush = Ui.Rgb(0xFFACACAC) };
             public readonly Border Shade = new Border { Background = Ui.Rgb(0x0F000000), Opacity = 0, IsHitTestVisible = false };
             public readonly TextBlock Title = Ui.Text("", 11);
             public readonly Image Favicon = new Image { Width = 16, Height = 16, Margin = new Thickness(0, 0, 5, 0) };

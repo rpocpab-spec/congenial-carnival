@@ -260,10 +260,10 @@ namespace MacSafari
             reload.Visibility = t.StartPage ? Visibility.Collapsed : Visibility.Visible;
             reload.SetContent(Ui.Icon(t.Loading ? "StopButton" : "RefreshButton", 0.65));
             reader.Visibility = !editing && !t.StartPage && (t.ReaderAvailable || t.ReaderOn) ? Visibility.Visible : Visibility.Collapsed;
-            reader.SetContent(Ui.Icon(t.ReaderOn ? "SmartSearchFieldReaderSelected" : "SmartSearchFieldReader", t.ReaderOn ? 1 : 0.75));
+            reader.SetContent(t.ReaderOn ? Ui.Tint("SmartSearchFieldReader", Ui.Rgb(0xFF007AFF), 13, 10) : (UIElement)Ui.Icon("SmartSearchFieldReader", 0.75));
             var audio = !t.StartPage && t.Core != null && (t.Core.IsDocumentPlayingAudio || t.Core.IsMuted);
             sound.Visibility = audio ? Visibility.Visible : Visibility.Collapsed;
-            if (audio) { var i = Ui.Icon(t.Core.IsMuted ? "SoundOff" : "SoundOn", 0.8); i.Width = 16; i.Height = 12; sound.SetContent(i); }
+            if (audio) sound.SetContent(Ui.Tint(t.Core.IsMuted ? "SoundOff" : "SoundOn", t.Core.IsMuted ? Ui.Secondary : Ui.Rgb(0xFF007AFF), 16, 12));
             back.IsEnabled = !t.StartPage && t.Core != null && t.Core.CanGoBack;
             forward.IsEnabled = !t.StartPage && t.Core != null && t.Core.CanGoForward;
             t.View.Visibility = !t.StartPage && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Hidden;

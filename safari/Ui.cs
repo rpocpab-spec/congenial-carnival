@@ -139,6 +139,10 @@ namespace MacSafari
             return new Image { Source = src, Width = src.PixelWidth / 2.0, Height = src.PixelHeight / 2.0, Opacity = opacity, Stretch = Stretch.Uniform, IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         }
 
+        /// <summary>Значок-шаблон, залитый цветом (синий динамик, включённый Reader).</summary>
+        public static FrameworkElement Tint(string name, Brush color, double width, double height) =>
+            new System.Windows.Shapes.Rectangle { Width = width, Height = height, Fill = color, OpacityMask = new ImageBrush(Image(name)) { Stretch = Stretch.Uniform }, IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+
         static readonly ControlTemplate buttonTemplate = (ControlTemplate)XamlReader.Parse(
             "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='Button'>" +
             "<Border Background='{TemplateBinding Background}' CornerRadius='4'><ContentPresenter Margin='{TemplateBinding Padding}'/></Border>" +

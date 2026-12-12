@@ -123,7 +123,7 @@ namespace MacSafari
                 BuildNativeMenu(h);
                 int small = 3; // скругление углов поменьше, как в Catalina
                 DwmSetWindowAttribute(h, 33, ref small, 4);
-                translucent = Backdrop.Apply(this);
+                translucent = !Store.Data.NoBlur && Backdrop.Apply(this);
                 if (translucent)
                 {
                     startPage.Background = Ui.Rgb(0xC0B6B5B9);
@@ -353,6 +353,19 @@ namespace MacSafari
 
         async Task SnapshotAsync(Tab t)
         {
+            // начальная страница — это наши элементы, её снимаем сами
+            if (t.StartPage && startPage.Visibility == Visibility.Visible && startPage.ActualWidth > 1 && startPage.ActualHeight > 1)
+            {
+                var k = 480 / startPage.ActualWidth;
+                var visual = new DrawingVisual();
+                using (var dc = visual.RenderOpen())
+                    dc.DrawRectangle(new VisualBrush(startPage), null, new Rect(0, 0, 480, startPage.ActualHeight * k));
+                var picture = new RenderTargetBitmap(480, Math.Max(1, (int)(startPage.ActualHeight * k)), 96, 96, PixelFormats.Pbgra32);
+                picture.Render(visual);
+                picture.Freeze();
+                t.Preview = picture;
+                return;
+            }
             if (t.StartPage || t.Core == null || t.View.Visibility != Visibility.Visible) return;
             try
             {

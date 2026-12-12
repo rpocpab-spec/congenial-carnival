@@ -148,6 +148,8 @@ namespace MacSafari
             });
             pick.HorizontalAlignment = HorizontalAlignment.Left;
             Row(p, "Место загрузки файлов:", pick);
+            var blur = Check("Полупрозрачность (после перезапуска)", !Store.Data.NoBlur, v => Store.Data.NoBlur = !v);
+            Row(p, "Оформление:", blur);
             return p;
         }
 

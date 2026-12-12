@@ -32,15 +32,15 @@ namespace MacSafari
             if (overview.Visibility == Visibility.Visible) { LeaveOverview(current); return; }
             overviewBusy = true;
             await SnapshotAsync(current);
-            var canvas = new Canvas();
+            var canvas = new Canvas { VerticalAlignment = VerticalAlignment.Top };
             double width = content.ActualWidth;
             var spring = new Spring(3, 2800, 190, ZoomTime);
             for (int i = 0; i < tabs.Count; i++)
             {
                 var tab = tabs[i];
                 var r = CardRect(i, tabs.Count, width, out var w, out var h);
-                var picture = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(5), Background = Brushes.White, Effect = new DropShadowEffect { Opacity = 0.21, BlurRadius = 18, ShadowDepth = 7, Direction = 270 } };
-                if (tab.Preview != null && !tab.StartPage) picture.Background = new ImageBrush(tab.Preview) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Top };
+                var picture = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(5), Background = tab.StartPage ? Ui.Rgb(0xFFD4D3D6) : Brushes.White, Effect = new DropShadowEffect { Opacity = 0.21, BlurRadius = 18, ShadowDepth = 7, Direction = 270 } };
+                if (tab.Preview != null) picture.Background = new ImageBrush(tab.Preview) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Top };
                 var close = Ui.Button(Ui.Icon("TabCloseButton", 0.7), 19, null, null, true);
                 close.Height = 19; close.Background = Ui.Rgb(0xE6FFFFFF); close.HorizontalAlignment = HorizontalAlignment.Left; close.VerticalAlignment = VerticalAlignment.Top;
                 close.Margin = new Thickness(5); close.Opacity = 0;

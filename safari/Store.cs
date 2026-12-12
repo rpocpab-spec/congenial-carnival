@@ -29,6 +29,7 @@ namespace MacSafari
         public int Search { get; set; }
         public string Downloads { get; set; }
         public bool NoNumberKeys { get; set; }
+        public bool NoBlur { get; set; }
         public bool MoreFavorites { get; set; }
         public bool MoreFrequent { get; set; }
         public List<string> Session { get; set; } = new List<string>();
