@@ -1,14 +1,16 @@
 start
 window created
 loaded
-FAIL page loads file:///C:/Users/runneradmin/AppData/Local/Temp/macsafari-test/one.html
-FAIL exception System.NullReferenceException: Object reference not set to an instance of an object.
-   at MacSafari.SelfTest.<>c__DisplayClass0_0.<<Run>b__7>d.MoveNext()
-failed=2
-FAIL webview System.Runtime.InteropServices.COMException (0x80010106): Cannot change thread mode after it is set. (Exception from HRESULT: 0x80010106 (RPC_E_CHANGED_MODE))
-   at System.Runtime.InteropServices.Marshal.ThrowExceptionForHRInternal(Int32 errorCode, IntPtr errorInfo)
-   at Microsoft.Web.WebView2.Core.CoreWebView2Environment.<CreateAsync>d__102.MoveNext()
---- End of stack trace from previous location where exception was thrown ---
-   at System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()
-   at System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(Task task)
-   at MacSafari.BrowserWindow.<Start>d__68.MoveNext()
+ok   page loads Первая страница
+ok   link opens a tab 2
+ok   closing returns to the tab it came from 
+ok   pinned tab moves to the front 
+ok   Ctrl+W keeps a pinned tab 
+ok   new tab shows the start page 
+ok   suggestions from history 
+ok   address becomes url 
+ok   words become a search 
+ok   iCloud extension loads подключено chrome-extension://gffclfmjnoegoedlbokmkoobgpdhmnma/popup.html
+ok   private window loads Частная
+ok   private page stays out of history 
+failed=0
