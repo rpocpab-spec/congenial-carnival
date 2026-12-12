@@ -110,6 +110,7 @@ namespace MacExplorer
         IntPtr MenuHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             if (HideMenuPaint && (msg == 0x0091 || msg == 0x0092)) { handled = true; return (IntPtr)1; } // отрисовка строки меню и её пунктов
+            if (HideMenuPaint && (msg == 0x00AE || msg == 0x00AF)) { handled = true; return IntPtr.Zero; } // заголовок темы поверх окна
             if (HideMenuPaint && msg == 0x0085) { handled = true; return IntPtr.Zero; }             // WM_NCPAINT
 
             if (msg == 0x0117) RefreshMenu();                                   // WM_INITMENUPOPUP

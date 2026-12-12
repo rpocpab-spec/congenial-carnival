@@ -1,4 +1,4 @@
-# Проверка подмены окон настоящими OpenFileDialog / SaveFileDialog (как их вызывает обычная программа).
+﻿# Проверка подмены окон настоящими OpenFileDialog / SaveFileDialog (как их вызывает обычная программа).
 param([string]$Dll, [string]$Out, [string]$Exe)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null

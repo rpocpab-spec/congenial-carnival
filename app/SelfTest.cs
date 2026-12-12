@@ -138,21 +138,40 @@ namespace MacExplorer
                 await Task.Delay(700);
                 Check("menu command switches view", w.CurrentView == 0);
 
-                // снимки экрана: сначала без защиты (меню видно), потом с ней — после принудительной перерисовки
+                // то, что происходит при обычной работе: переход по папкам, смена активного окна, меню;
+                // затем принудительные перерисовки. Без защиты (menu-raw) меню видно поверх панели.
                 w.Left = 20; w.Top = 20; w.Topmost = true; w.Activate();
+                async Task Snap(string name)
+                {
+                    await Task.Delay(600);
+                    using var shot = new System.Drawing.Bitmap(971, 70);
+                    using (var g = System.Drawing.Graphics.FromImage(shot)) g.CopyFromScreen((int)w.Left, (int)w.Top, 0, 0, shot.Size);
+                    shot.Save(Path.Combine(outDir, name + ".png"));
+                }
                 foreach (var hide in new[] { false, true })
                 {
                     MainWindow.HideMenuPaint = hide;
-                    w.Width = hide ? 971 : 972;
+                    var tag = hide ? "menu-hidden" : "menu-raw";
+                    w.Open(Path.Combine(root, "Проекты"));
+                    await w.Loaded_;
+                    w.Open(root);
+                    await w.Loaded_;
+                    var other = new Window { Width = 200, Height = 100, Left = 600, Top = 400 };
+                    other.Show(); other.Activate();
                     await Task.Delay(400);
+                    other.Close(); w.Activate();
+                    SendMessage(handle, 0x0117, GetMenu(handle), IntPtr.Zero);
+                    await Snap(tag);
                     DrawMenuBar(handle);
+                    await Snap(tag + "-forced");
                     SendMessage(handle, 0x0086, IntPtr.Zero, IntPtr.Zero);
                     SendMessage(handle, 0x0086, (IntPtr)1, IntPtr.Zero);
-                    w.Title = "проверка";
-                    await Task.Delay(700);
-                    using var shot = new System.Drawing.Bitmap(971, 70);
-                    using (var g = System.Drawing.Graphics.FromImage(shot)) g.CopyFromScreen(20, 20, 0, 0, shot.Size);
-                    shot.Save(Path.Combine(outDir, hide ? "menu-hidden.png" : "menu-raw.png"));
+                    await Snap(tag + "-activate");
+                    // убрать следы принудительной перерисовки перед следующим проходом
+                    w.WindowState = WindowState.Minimized;
+                    await Task.Delay(500);
+                    w.WindowState = WindowState.Normal;
+                    await Task.Delay(500);
                 }
                 w.Topmost = false;
                 var ql = new PreviewWindow(w.Items.First());
