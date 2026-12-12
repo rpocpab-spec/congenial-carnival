@@ -1,0 +1,81 @@
+name: recon
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/recon.yml]
+permissions:
+  contents: write
+jobs:
+  finder:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Catalina from Apple
+        run: |
+          mkdir w && cd w
+          cat > url.py <<'PY'
+          import gzip,plistlib,re,urllib.request as u
+          def get(x): return u.urlopen(x).read()
+          c=plistlib.loads(gzip.decompress(get('https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog.gz')))
+          best=None
+          for p in c['Products'].values():
+              for k in p.get('Packages',[]):
+                  if k['URL'].endswith('/InstallESDDmg.pkg'):
+                      d=get(p['Distributions']['English']).decode()
+                      m=re.search(r'<key>VERSION</key>\s*<string>(10\.15[\d.]*)',d)
+                      if m and (not best or p['PostDate']>best[0]): best=(p['PostDate'],k['URL'])
+          print(best[1])
+          PY
+          URL=$(python3 url.py); echo "$URL"
+          curl -fsSL --retry 3 -o esd.pkg "$URL"
+          xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
+          hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
+      - name: Extract Finder and CoreTypes
+        run: |
+          cd w; mkdir root
+          cat > pbzx.py <<'PY'
+          import sys,struct,lzma
+          i=sys.stdin.buffer;o=sys.stdout.buffer
+          assert i.read(4)==b'pbzx'; i.read(8)
+          while True:
+              h=i.read(16)
+              if len(h)<16: break
+              d=i.read(struct.unpack('>QQ',h)[1])
+              o.write(lzma.decompress(d) if d[:6]==b'\xfd7zXZ\x00' else d)
+          PY
+          for p in mnt/Packages/Core.pkg mnt/Packages/Essentials.pkg; do
+            [ -f "$p" ] || continue
+            xar -xf "$p" Payload
+            python3 pbzx.py < Payload | bsdtar -xf - -C root '*CoreServices/Finder.app/*' '*CoreServices/CoreTypes.bundle/Contents/Resources/*' || true
+            rm Payload
+          done
+          find root -name Finder -type f | grep .
+      - name: Dump
+        run: |
+          brew tap blacktop/tap
+          brew trust --formula blacktop/tap/ipsw || true
+          brew install blacktop/tap/ipsw
+          cd w; O="$GITHUB_WORKSPACE/out"; mkdir -p "$O/icons" "$O/res"
+          APP=$(find root -type d -name Finder.app | head -1)
+          CT=$(find root -type d -name CoreTypes.bundle | head -1)
+          BIN="$APP/Contents/MacOS/Finder"
+          ipsw class-dump "$BIN" > "$O/Finder.h"
+          strings -a "$BIN" > "$O/strings.txt"
+          otool -tvV "$BIN" | gzip > "$O/Finder.s.gz"
+          cp "$APP/Contents/Info.plist" "$O/"
+          (cd "$APP" && find . -type f) > "$O/files.txt"
+          cp -R "$APP/Contents/Resources/"*.nib "$APP/Contents/Resources/Base.lproj" "$O/res/" || true
+          find "$APP" -name '*.car' | while read -r c; do xcrun assetutil --info "$c" > "$O/res/$(basename "$c").json"; done
+          for f in "$CT"/Contents/Resources/{Sidebar,Toolbar,Generic}*.icns "$CT"/Contents/Resources/*Folder*.icns; do
+            [ -f "$f" ] && sips -s format png -Z 256 "$f" --out "$O/icons/$(basename "$f" .icns).png" >/dev/null
+          done
+          cp "$APP/Contents/Resources/"*.icns "$O/icons/" || true
+          du -sh "$O"; ls "$O/icons" | wc -l; wc -l "$O/Finder.h"
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add out
+          git commit -m "recon: Catalina Finder [skip ci]"
+          git push
