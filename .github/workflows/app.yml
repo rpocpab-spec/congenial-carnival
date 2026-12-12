@@ -54,11 +54,11 @@ jobs:
           "after off, keys left: $left" | Add-Content ci/dialogs/registry.txt
           # углы окон: фоновый процесс должен менять их у чужой программы
           $env:MACEXPLORER_CORNERS_LOG = "$PWD\ci\dialogs\corners.txt"
-          Start-Process $exe -ArgumentList '--corners', 'on' -Wait
+          (Start-Process $exe -ArgumentList '--corners', 'on' -PassThru).WaitForExit(30000) | Out-Null
           Start-Sleep 4
           $n = Start-Process notepad -PassThru
           Start-Sleep 5
-          Start-Process $exe -ArgumentList '--corners', 'off' -Wait
+          (Start-Process $exe -ArgumentList '--corners', 'off' -PassThru).WaitForExit(30000) | Out-Null
           Start-Sleep 4
           $n | Stop-Process -ErrorAction SilentlyContinue
           $agents = @(Get-CimInstance Win32_Process -Filter "Name='MacExplorer.exe'" | Where-Object { $_.CommandLine -like '*--corners-agent*' }).Count
