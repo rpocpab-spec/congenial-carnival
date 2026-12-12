@@ -122,10 +122,28 @@ namespace MacExplorer
                 SetActive(true);
             };
             Loaded += (s, e) => { LayoutBar(); FitName(); };
+            StateChanged += (s, e) => { if (WindowState != WindowState.Minimized) SetTitleRow(WindowState != WindowState.Maximized); };
+            TopEdge.MouseEnter += (s, e) => SetTitleRow(true);
+            PreviewMouseMove += (s, e) => { if (WindowState == WindowState.Maximized && titleRow && e.GetPosition(this).Y > 62) SetTitleRow(false); };
             Open(start);
         }
 
         public bool Translucent { get; private set; }
+
+        bool titleRow = true;
+
+        // Как в Catalina: в полном экране строка заголовка с кнопками окна скрыта, панель инструментов поднимается наверх.
+        internal void SetTitleRow(bool show)
+        {
+            titleRow = show;
+            Toolbar.Height = show ? 54 : 34;
+            Lights.Visibility = TitlePanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            TopEdge.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+            foreach (FrameworkElement el in new FrameworkElement[] { BtnBack, BtnForward, Tools, SearchPanel }) Canvas.SetTop(el, show ? 25 : 6);
+            var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(this);
+            if (chrome != null && !chrome.IsFrozen) chrome.CaptionHeight = show ? 54 : 34;
+            if (show) LayoutBar();
+        }
 
         static Brush Argb(byte a, byte r, byte g, byte b) => new SolidColorBrush(Color.FromArgb(a, r, g, b));
 

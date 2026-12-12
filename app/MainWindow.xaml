@@ -103,6 +103,8 @@
         </LinearGradientBrush>
       </Border.Background>
       <Canvas x:Name="Bar">
+        <!-- в полном экране: верхняя кромка, по наведению возвращает строку заголовка -->
+        <Border x:Name="TopEdge" Height="5" Width="4000" Background="Transparent" Panel.ZIndex="5" Visibility="Collapsed" WindowChrome.IsHitTestVisibleInChrome="True"/>
         <StackPanel x:Name="Lights" Canvas.Left="8" Canvas.Top="5" Orientation="Horizontal" Background="Transparent" WindowChrome.IsHitTestVisibleInChrome="True">
           <Grid Width="12" Height="12" Margin="0,0,8,0"><Ellipse x:Name="BtnClose" Fill="#FF5F57" Stroke="#20000000" StrokeThickness="0.5"/><Path x:Name="SignClose" Data="M3.5,3.5 L8.5,8.5 M8.5,3.5 L3.5,8.5" Stroke="#80000000" StrokeThickness="1.2" IsHitTestVisible="False" Visibility="Hidden"/></Grid>
           <Grid Width="12" Height="12" Margin="0,0,8,0"><Ellipse x:Name="BtnMin" Fill="#FEBC2E" Stroke="#20000000" StrokeThickness="0.5"/><Path x:Name="SignMin" Data="M2.5,6 L9.5,6" Stroke="#80000000" StrokeThickness="1.4" IsHitTestVisible="False" Visibility="Hidden"/></Grid>
