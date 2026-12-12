@@ -24,6 +24,7 @@ namespace MacSafari
         static Task<CoreWebView2Environment> Environment_() => environment ?? (environment =
             CoreWebView2Environment.CreateAsync(null, ProfileDir, new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true }));
 
+        internal static bool Silent;
         readonly bool isPrivate;
         internal readonly List<Tab> tabs = new List<Tab>();
         internal Tab current;
@@ -133,7 +134,12 @@ namespace MacSafari
                 else await t.View.EnsureCoreWebView2Async(await Environment_());
             }
             catch (ObjectDisposedException) { return; }
-            catch (Exception e) { MessageBox.Show(this, "Не удалось запустить WebView2: " + e.Message, "Safari"); return; }
+            catch (Exception e)
+            {
+                if (Silent) File.AppendAllText(Path.Combine(Store.Root, "log.txt"), "FAIL webview " + e + "\r\n");
+                else MessageBox.Show(this, "Не удалось запустить WebView2: " + e.Message, "Safari");
+                return;
+            }
             var c = t.Core;
             c.Settings.IsStatusBarEnabled = false;
             c.NavigationStarting += (s, e) => { t.Loading = true; t.Progress = 0.15; t.StartPage = false; if (!e.Uri.StartsWith("data:")) t.Url = e.Uri; Refresh(t); };

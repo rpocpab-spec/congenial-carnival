@@ -21,12 +21,15 @@ namespace MacSafari
                 if (!ok) failed++;
                 File.AppendAllText(log, (ok ? "ok   " : "FAIL ") + name + " " + detail + "\r\n");
             }
+            void Say(string m) => File.AppendAllText(log, m + "\r\n");
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => Say("crash " + e.ExceptionObject);
             app.DispatcherUnhandledException += (s, e) => { Check("unhandled", false, e.Exception.ToString()); e.Handled = true; };
 
             var temp = Path.Combine(Path.GetTempPath(), "macsafari-test");
             if (Directory.Exists(temp)) Directory.Delete(temp, true);
             Directory.CreateDirectory(temp);
             Store.Root = temp;
+            BrowserWindow.Silent = true;
             BrowserWindow.ProfileDir = Path.Combine(temp, "profile");
             string Page(string name, string title, string color, string extra = "")
             {
@@ -35,7 +38,11 @@ namespace MacSafari
                 return new Uri(f).AbsoluteUri;
             }
 
-            var w = new BrowserWindow(false, Page("one", "Первая страница", "#eef4ff", "<p><a id=n target=_blank href='two.html'>ссылка в новой вкладке</a>"));
+            Say("start");
+            BrowserWindow w;
+            try { w = new BrowserWindow(false, Page("one", "Первая страница", "#eef4ff", "<p><a id=n target=_blank href='two.html'>ссылка в новой вкладке</a>")); }
+            catch (Exception ex) { Say("FAIL window " + ex); return 1; }
+            Say("window created");
             w.Left = 0; w.Top = 0; w.Width = 1100; w.Height = 700; w.WindowStartupLocation = WindowStartupLocation.Manual; w.Topmost = true;
 
             async Task Wait(Func<bool> until, int seconds = 20)
@@ -58,6 +65,7 @@ namespace MacSafari
             {
                 try
                 {
+                    Say("loaded");
                     var first = w.current;
                     await Wait(() => first.Title == "Первая страница" && !first.Loading);
                     Check("page loads", first.Title == "Первая страница", first.Title);
