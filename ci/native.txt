@@ -1,0 +1,4 @@
+dialog.cpp
+   Creating library out\dialog64.lib and object out\dialog64.exp
+dialog.cpp
+   Creating library out\dialog32.lib and object out\dialog32.exp
