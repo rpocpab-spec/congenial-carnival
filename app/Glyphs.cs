@@ -1,8 +1,10 @@
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
 namespace MacExplorer
@@ -29,10 +31,12 @@ namespace MacExplorer
 
         public static FrameworkElement Make(string data, double w, double h, bool fill, double thickness, params string[] files)
         {
-            foreach (var name in files)
+            var img = files.Select(Assets.Find).FirstOrDefault(i => i != null)
+                ?? files.Select(Assets.Embedded).FirstOrDefault(i => i != null);
+            if (img != null)
             {
-                var img = Assets.Find(name);
-                if (img == null) continue;
+                // мелкие шаблоны Catalina (@2x) показываем в их родном размере
+                if (img is BitmapSource b && b.PixelWidth <= 40) { w = b.PixelWidth / 2.0; h = b.PixelHeight / 2.0; }
                 var r = new Rectangle { Width = w, Height = h, OpacityMask = new ImageBrush(img) { Stretch = Stretch.Uniform } };
                 Follow(r, Shape.FillProperty);
                 return r;

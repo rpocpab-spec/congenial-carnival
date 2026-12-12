@@ -15,4 +15,7 @@
     <Reference Include="System.IO.Compression" />
     <Reference Include="System.IO.Compression.FileSystem" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Embedded\*.png" LogicalName="%(Filename).png" />
+  </ItemGroup>
 </Project>

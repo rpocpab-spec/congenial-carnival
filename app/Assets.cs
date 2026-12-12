@@ -68,6 +68,16 @@ namespace MacExplorer
             return img;
         }
 
+        /// <summary>Значок, встроенный в программу; файл в папке Icons имеет приоритет.</summary>
+        public static ImageSource Embedded(string name)
+        {
+            using var stream = typeof(Assets).Assembly.GetManifestResourceStream(name + ".png");
+            if (stream == null) return null;
+            var copy = new MemoryStream();
+            stream.CopyTo(copy);
+            return Decode(copy.ToArray());
+        }
+
         public static ImageSource Icon(string name, string fallback)
         {
             return Find(name) ?? Fallback(fallback);
