@@ -215,7 +215,7 @@ namespace MacExplorer
         static ControlTemplate buttonTemplate;
 
         /// <summary>Кнопка Catalina: белая, у главной — синий градиент.</summary>
-        Button MacButton(object content, double width, bool primary = false)
+        internal static Button MacButton(object content, double width, bool primary = false)
         {
             if (buttonTemplate == null)
                 buttonTemplate = Parse<ControlTemplate>(
@@ -355,6 +355,7 @@ namespace MacExplorer
 
             whereCompact = PopupButton(double.NaN, WhereMenu);
             Row(2, "Где:", whereCompact);
+            saveRowsGrid = g;
             whereLabel = g.Children.OfType<TextBlock>().Last();
 
             nameExpand = MacButton(null, 24);
@@ -367,6 +368,7 @@ namespace MacExplorer
         }
 
         Button tagButton;
+        Grid saveRowsGrid;
         TextBlock whereLabel;
 
         void SetSaveTag(int tag)
@@ -496,12 +498,13 @@ namespace MacExplorer
                 whereCompact.Visibility = whereLabel.Visibility = Compact ? Visibility.Visible : Visibility.Collapsed;
                 nameExpand.Content = Chevrons(Compact ? "M0,0 L4,4 L8,0" : "M0,4 L4,0 L8,4", 9, 5);
             }
+            if (pick.Save) saveRowsGrid.RowDefinitions[2].Height = new GridLength(Compact ? 30 : 0);
             if (Compact)
             {
                 MinWidth = MinHeight = 0;
                 ResizeMode = ResizeMode.NoResize;
                 Width = 500;
-                Height = 172 + (((StackPanel)((Border)pickerTop).Child).Children.Count > 2 ? 26 : 0);
+                Height = 162 + (((StackPanel)((Border)pickerTop).Child).Children.Count > 2 ? 26 : 0);
             }
             else
             {
@@ -766,7 +769,7 @@ namespace MacExplorer
                     if (files.Count > 0) Finish(files, Path.GetDirectoryName(files[0]), Path.GetFileName(files[0]));
                 }
             }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Не получилось"); }
+            catch (Exception ex) { Alert.Show(this, ex.Message, "Не получилось"); }
         }
 
         void AcceptSave()
@@ -783,11 +786,11 @@ namespace MacExplorer
                 if (Directory.Exists(full)) { Open(full); NameField.Text = ""; return; }
                 dir = Path.GetDirectoryName(full);
                 name = Path.GetFileName(full);
-                if (!Directory.Exists(dir)) { MessageBox.Show(this, "Такой папки нет: " + dir, "MacExplorer"); return; }
+                if (!Directory.Exists(dir)) { Alert.Show(this, "Такой папки нет: " + dir, "MacExplorer"); return; }
             }
             if (name.Length == 0 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
             {
-                MessageBox.Show(this, "В имени файла нельзя использовать символы \\ / : * ? \" < > |", "MacExplorer");
+                Alert.Show(this, "В имени файла нельзя использовать символы \\ / : * ? \" < > |", "MacExplorer");
                 return;
             }
             if (!Path.HasExtension(name)) name += pick.Extension();

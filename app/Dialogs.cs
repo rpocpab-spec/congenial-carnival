@@ -122,7 +122,7 @@ namespace MacExplorer
                         }
                         changed?.Invoke();
                     }
-                    catch (Exception ex) { MessageBox.Show(ex.Message); }
+                    catch (Exception ex) { Alert.Show(null, ex.Message, "Не получилось"); }
                 };
                 general.Children.Add(box);
                 return box;
@@ -137,7 +137,7 @@ namespace MacExplorer
                 if (e.Key != Key.Enter) return;
                 e.Handled = true;
                 try { path = FileOps.Rename(path, edit.Text); paths[0] = path; changed?.Invoke(); }
-                catch (Exception ex) { MessageBox.Show(ex.Message); }
+                catch (Exception ex) { Alert.Show(null, ex.Message, "Не получилось"); }
             };
             naming.Children.Add(edit);
 
@@ -214,17 +214,82 @@ namespace MacExplorer
         }
     }
 
+    /// <summary>Сообщение в стиле macOS вместо окна Windows.</summary>
+    static class Alert
+    {
+        public static void Show(Window owner, string text, string title)
+        {
+            owner = owner ?? Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+            var panel = new StackPanel { Margin = new Thickness(20) };
+            panel.Children.Add(new TextBlock { Text = title == "MacExplorer" ? "Проводник" : title, FontWeight = FontWeights.Bold, FontSize = 13, Margin = new Thickness(0, 0, 0, 6) });
+            panel.Children.Add(new TextBlock { Text = text, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 16) });
+            var ok = MainWindow.MacButton("OK", 80, true);
+            ok.HorizontalAlignment = HorizontalAlignment.Right;
+            ok.IsDefault = ok.IsCancel = true;
+            panel.Children.Add(ok);
+            var d = new Window
+            {
+                WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, Width = 400, SizeToContent = SizeToContent.Height,
+                FontFamily = Assets.Font, WindowStartupLocation = owner != null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen,
+                Content = new Border { Child = panel, Background = new SolidColorBrush(Color.FromRgb(0xEC, 0xEC, 0xEC)), BorderBrush = new SolidColorBrush(Color.FromRgb(0xB0, 0xB0, 0xB0)), BorderThickness = new Thickness(1) }
+            };
+            if (owner != null) d.Owner = owner;
+            ok.Click += (s, e) => d.Close();
+            d.ShowDialog();
+        }
+    }
+
+    /// <summary>Быстрый просмотр как в Catalina: своя серая шапка, без рамки и значка Windows.</summary>
     class PreviewWindow : Window
     {
         public PreviewWindow(Item item)
         {
-            Title = item.Name; Width = 640; Height = 480; FontFamily = Assets.Font; FontSize = 13;
+            Title = item.Name; Width = 640; Height = 480; MinWidth = 320; MinHeight = 240; FontFamily = Assets.Font; FontSize = 13;
+            WindowStyle = WindowStyle.None; ShowInTaskbar = false; UseLayoutRounding = true;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 38, ResizeBorderThickness = new Thickness(5), GlassFrameThickness = new Thickness(0, 0, 0, 1), CornerRadius = new CornerRadius(0), UseAeroCaptionButtons = false });
             KeyDown += (s, e) => { if (e.Key == Key.Escape || e.Key == Key.Space) { e.Handled = true; Close(); } };
+
+            var bar = new DockPanel { Height = 38, LastChildFill = true, Background = new LinearGradientBrush(Color.FromRgb(0xEA, 0xEA, 0xEA), Color.FromRgb(0xDA, 0xDA, 0xDA), 90) };
+            Button Round(string glyph, string tip, Action act)
+            {
+                var icon = new System.Windows.Shapes.Path { Data = Geometry.Parse(glyph), Stroke = new SolidColorBrush(Color.FromRgb(0x55, 0x55, 0x55)), StrokeThickness = 1.3, Width = 8, Height = 8, Stretch = Stretch.Uniform };
+                var b = MainWindow.MacButton(icon, 22);
+                b.ToolTip = tip;
+                b.Margin = new Thickness(10, 0, 0, 0);
+                b.Click += (s, e) => act();
+                DockPanel.SetDock(b, Dock.Left);
+                bar.Children.Add(b);
+                return b;
+            }
+            Round("M0,0 L8,8 M8,0 L0,8", "Закрыть", Close);
+            Round("M0,3 V0 H3 M5,0 H8 V3 M8,5 V8 H5 M3,8 H0 V5", "Во весь экран", () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
+            var open = MainWindow.MacButton("Открыть", 86);
+            open.Margin = new Thickness(0, 0, 10, 0);
+            open.Click += (s, e) =>
+            {
+                try { Process.Start(new ProcessStartInfo(item.Path) { UseShellExecute = true }); Close(); }
+                catch (Exception ex) { Alert.Show(this, ex.Message, "Не получилось"); }
+            };
+            DockPanel.SetDock(open, Dock.Right);
+            bar.Children.Add(open);
+            bar.Children.Add(new TextBlock { Text = item.Name, FontWeight = FontWeights.SemiBold, Foreground = new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x3A)), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 12, 0), TextTrimming = TextTrimming.CharacterEllipsis });
+            var top = new Border { Child = bar, BorderBrush = new SolidColorBrush(Color.FromRgb(0xB4, 0xB4, 0xB4)), BorderThickness = new Thickness(0, 0, 0, 1) };
+
+            var root = new DockPanel { Background = Brushes.White };
+            DockPanel.SetDock(top, Dock.Top);
+            root.Children.Add(top);
+            root.Children.Add(Body(item));
+            Content = root;
+            StateChanged += (s, e) => root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
+        }
+
+        static UIElement Body(Item item)
+        {
             var text = new[] { "txt", "md", "log", "json", "xml", "csv", "ini", "cfg", "cs", "js", "ts", "py", "html", "css", "yml", "yaml", "bat", "ps1", "h", "m", "c", "cpp" };
             if (!item.IsDir && Item.IsImage(item.Path) && Item.LoadImage(item.Path, 1280) is var img && img != null)
-                Content = new Image { Source = img, Margin = new Thickness(12), StretchDirection = StretchDirection.DownOnly };
-            else if (!item.IsDir && text.Contains(item.Ext))
+                return new Image { Source = img, Margin = new Thickness(12), StretchDirection = StretchDirection.DownOnly };
+            if (!item.IsDir && text.Contains(item.Ext))
             {
                 string body;
                 try
@@ -234,16 +299,13 @@ namespace MacExplorer
                     body = new string(buf, 0, r.ReadBlock(buf, 0, buf.Length));
                 }
                 catch (Exception ex) { body = ex.Message; }
-                Content = new TextBox { Text = body, IsReadOnly = true, IsReadOnlyCaretVisible = false, Focusable = false, BorderThickness = new Thickness(0), Padding = new Thickness(10), TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontFamily = new FontFamily("Consolas") };
+                return new TextBox { Text = body, IsReadOnly = true, IsReadOnlyCaretVisible = false, Focusable = false, BorderThickness = new Thickness(0), Padding = new Thickness(10), TextWrapping = TextWrapping.Wrap, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FontFamily = new FontFamily("Consolas") };
             }
-            else
-            {
-                var p = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-                p.Children.Add(new Image { Source = item.Icon, Width = 160, Height = 160 });
-                p.Children.Add(new TextBlock { Text = item.Name, FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 4) });
-                p.Children.Add(new TextBlock { Text = item.Kind + (item.IsDir ? "" : " — " + item.SizeText), Foreground = Brushes.Gray, HorizontalAlignment = HorizontalAlignment.Center });
-                Content = p;
-            }
+            var p = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            p.Children.Add(new Image { Source = item.Icon, Width = 160, Height = 160 });
+            p.Children.Add(new TextBlock { Text = item.Name, FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 12, 0, 4) });
+            p.Children.Add(new TextBlock { Text = item.Kind + (item.IsDir ? "" : " — " + item.SizeText), Foreground = Brushes.Gray, HorizontalAlignment = HorizontalAlignment.Center });
+            return p;
         }
     }
 }

@@ -121,6 +121,7 @@ namespace MacExplorer
             SourceInitialized += (s, e) =>
             {
                 Backdrop.HideSystemButtons(this);
+                if (pick == null) BuildNativeMenu(new System.Windows.Interop.WindowInteropHelper(this).Handle);
                 Translucent = Backdrop.Apply(this);
                 SetActive(true);
                 if (pick != null) PickerPlace();
@@ -223,7 +224,7 @@ namespace MacExplorer
         static void Try(Action a)
         {
             try { a(); }
-            catch (Exception ex) { MessageBox.Show(ex.Message, "Не получилось"); }
+            catch (Exception ex) { Alert.Show(null, ex.Message, "Не получилось"); }
         }
 
         // ---------- навигация и загрузка ----------
@@ -422,6 +423,7 @@ namespace MacExplorer
 
         void UpdateChrome()
         {
+            RefreshMenu();
             if (pick != null) PickerChrome();
             var name = System.IO.Path.GetFileName(Folder.TrimEnd('\\'));
             if (name.Length == 0) name = Folder;
@@ -801,15 +803,15 @@ namespace MacExplorer
                 if (DefaultManager.Enabled)
                 {
                     DefaultManager.Disable();
-                    MessageBox.Show(this, "Папки, диски и Win+E снова открываются в проводнике Windows.", "MacExplorer");
+                    Alert.Show(this, "Папки, диски и Win+E снова открываются в проводнике Windows.", "MacExplorer");
                 }
                 else
                 {
                     DefaultManager.Enable();
-                    MessageBox.Show(this, "Теперь папки, диски и Win+E открываются здесь.\n\nПрежде чем удалять программу, снимите эту галочку.", "MacExplorer");
+                    Alert.Show(this, "Теперь папки, диски и Win+E открываются здесь.\n\nПрежде чем удалять программу, снимите эту галочку.", "MacExplorer");
                 }
             }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Ошибка"); }
+            catch (Exception ex) { Alert.Show(this, ex.Message, "Ошибка"); }
         }
 
         void ToggleDialogs()
@@ -819,15 +821,15 @@ namespace MacExplorer
                 if (FileDialogs.Enabled)
                 {
                     FileDialogs.Disable();
-                    MessageBox.Show(this, "Программы снова открывают обычные окна Windows.", "MacExplorer");
+                    Alert.Show(this, "Программы снова открывают обычные окна Windows.", "MacExplorer");
                 }
                 else
                 {
                     FileDialogs.Enable();
-                    MessageBox.Show(this, "Окна «Открыть» и «Сохранить» теперь в стиле Catalina.\n\nУже запущенные программы перезапустите. Если зажать Shift в момент открытия, появится обычное окно Windows.", "MacExplorer");
+                    Alert.Show(this, "Окна «Открыть» и «Сохранить» теперь в стиле Catalina.\n\nУже запущенные программы перезапустите. Если зажать Shift в момент открытия, появится обычное окно Windows.", "MacExplorer");
                 }
             }
-            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Ошибка"); }
+            catch (Exception ex) { Alert.Show(this, ex.Message, "Ошибка"); }
         }
 
         void TogglePathBar()
