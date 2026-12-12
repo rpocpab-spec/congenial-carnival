@@ -117,6 +117,18 @@ namespace MacExplorer
                 w.Open(Path.Combine(root, "Проекты"));
                 await w.Loaded_;
                 Check("navigate", w.Items.Count == 1);
+
+                Check("drive argument", DefaultManager.FromArgument("C:\"") == "C:\\" && DefaultManager.FromArgument("D:") == "D:\\");
+                DefaultManager.Enable();
+                Check("default on", DefaultManager.Enabled);
+                var me = System.Diagnostics.Process.GetCurrentProcess();
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(root, "Проекты")) { UseShellExecute = true });
+                await Task.Delay(5000);
+                var others = System.Diagnostics.Process.GetProcessesByName(me.ProcessName).Where(p => p.Id != me.Id).ToList();
+                Check("folder opens in this program", others.Count == 1 && others[0].MainWindowTitle.Length >= 0);
+                foreach (var p in others) p.Kill();
+                DefaultManager.Disable();
+                Check("default off", !DefaultManager.Enabled);
             }
             catch (Exception ex) { failed++; File.AppendAllText(log, "CRASH " + ex + "\n"); }
             File.AppendAllText(log, "failed=" + failed + "\n");

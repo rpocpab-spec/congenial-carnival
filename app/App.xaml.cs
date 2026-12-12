@@ -19,7 +19,9 @@ namespace MacExplorer
             };
             Assets.Init();
             if (test) { SelfTest.Run(args[1]); return; }
-            var start = args.Length > 0 && Directory.Exists(args[0]) ? args[0] : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            DefaultManager.Repair();
+            var path = args.Length > 0 ? DefaultManager.FromArgument(args[0]) : null;
+            var start = path != null && Directory.Exists(path) ? path : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             new MainWindow(start).Show();
         }
     }

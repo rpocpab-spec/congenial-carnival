@@ -761,6 +761,24 @@ namespace MacExplorer
             foreach (var i in sel) { i.Dim = cut ? 0.66 : 1; if (cut) cutPaths.Add(i.Path); }
         }
 
+        void ToggleDefault()
+        {
+            try
+            {
+                if (DefaultManager.Enabled)
+                {
+                    DefaultManager.Disable();
+                    MessageBox.Show(this, "Папки, диски и Win+E снова открываются в проводнике Windows.", "MacExplorer");
+                }
+                else
+                {
+                    DefaultManager.Enable();
+                    MessageBox.Show(this, "Теперь папки, диски и Win+E открываются здесь.\n\nПрежде чем удалять программу, снимите эту галочку.", "MacExplorer");
+                }
+            }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Ошибка"); }
+        }
+
         void TogglePathBar()
         {
             settings.PathBar = !settings.PathBar;
@@ -877,6 +895,8 @@ namespace MacExplorer
             m.Items.Add(Entry("Показывать скрытые файлы", () => { hidden = !hidden; Reload(); }, "Ctrl+Shift+.", hidden));
             m.Items.Add(Entry("Строка пути", TogglePathBar, "Ctrl+Alt+P", settings.PathBar));
             m.Items.Add(Entry("Новое окно", () => new MainWindow(Folder).Show(), "Ctrl+N"));
+            m.Items.Add(new Separator());
+            m.Items.Add(Entry("Сделать основным проводником", ToggleDefault, null, DefaultManager.Enabled));
             return m;
         }
 
