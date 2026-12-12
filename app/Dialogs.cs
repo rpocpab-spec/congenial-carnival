@@ -70,7 +70,7 @@ namespace MacExplorer
             {
                 root.Children.Add(new Rectangle { Height = 1, Fill = Rgb(0xD0) });
                 var body = new StackPanel { Margin = new Thickness(10, 2, 10, 8) };
-                var mark = new Path { Data = Geometry.Parse("M0,0 L8,0 L4,6.5 Z"), Fill = Rgb(0x70), Width = 8, Height = 8, Margin = new Thickness(0, 1, 5, 0), VerticalAlignment = VerticalAlignment.Center };
+                var mark = new System.Windows.Shapes.Path { Data = Geometry.Parse("M0,0 L8,0 L4,6.5 Z"), Fill = Rgb(0x70), Width = 8, Height = 8, Margin = new Thickness(0, 1, 5, 0), VerticalAlignment = VerticalAlignment.Center };
                 var caption = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent, Margin = new Thickness(8, 4, 0, 2) };
                 caption.Children.Add(mark);
                 caption.Children.Add(new TextBlock { Text = title + ":", FontWeight = FontWeights.SemiBold });
