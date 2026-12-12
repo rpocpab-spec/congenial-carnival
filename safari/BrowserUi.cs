@@ -416,7 +416,7 @@ namespace MacSafari
             {
                 var path = d.ResultFilePath;
                 var state = d.State == CoreWebView2DownloadState.Completed ? "" : d.State == CoreWebView2DownloadState.Interrupted ? " — прервано"
-                    : d.TotalBytesToReceive > 0 ? $" — {d.BytesReceived * 100 / d.TotalBytesToReceive} %" : " — загружается";
+                    : d.TotalBytesToReceive > 0 ? $" — {d.BytesReceived * 100 / (long)d.TotalBytesToReceive.Value} %" : " — загружается";
                 return ((string, Action)?)(Path.GetFileName(path).Replace("_", "__") + state, () => Process.Start("explorer.exe", "/select,\"" + path + "\""));
             }).ToArray());
             menu.PlacementTarget = downloadsButton.Visibility == Visibility.Visible ? downloadsButton : (UIElement)grid;
