@@ -75,7 +75,11 @@ namespace MacExplorer
             Sidebar.SizeChanged += (s, e) => LayoutBar();
             ListMode.SizeChanged += (s, e) => FitName();
             Activated += (s, e) => SetActive(true);
-            Deactivated += (s, e) => SetActive(false);
+            Deactivated += (s, e) =>
+            {
+                SetActive(false);
+                if (Translucent) Dispatcher.BeginInvoke(new Action(() => Backdrop.KeepBackdrop(this)));
+            };
             PathPanel.Visibility = settings.PathBar ? Visibility.Visible : Visibility.Collapsed;
             ListMode.Background = Stripes();
 
@@ -124,13 +128,13 @@ namespace MacExplorer
 
         static Brush Argb(byte a, byte r, byte g, byte b) => new SolidColorBrush(Color.FromArgb(a, r, g, b));
 
-        // Значения материалов Catalina: боковая панель #F6F6F6, в активном окне просвечивает; заголовок почти непрозрачен.
+        // Значения материалов Catalina: боковая панель #F6F6F6, просвечивает и в неактивном окне; заголовок почти непрозрачен.
         void SetActive(bool on)
         {
-            Sidebar.Background = !on ? Argb(255, 0xF6, 0xF6, 0xF6) : Translucent ? Argb(0x9E, 0xDD, 0xDE, 0xE2) : Argb(255, 0xDE, 0xDF, 0xE3);
+            Sidebar.Background = Translucent ? Argb(0x9E, 0xDD, 0xDE, 0xE2) : Argb(255, 0xDE, 0xDF, 0xE3);
             byte alpha = (byte)(Translucent ? 0xF2 : 0xFF);
-            Brush bar = !on ? Argb(255, 0xF6, 0xF6, 0xF6)
-                : new LinearGradientBrush(Color.FromArgb(alpha, 0xE7, 0xE7, 0xE7), Color.FromArgb(alpha, 0xD3, 0xD3, 0xD3), 90);
+            Brush bar = !on ? new SolidColorBrush(Color.FromArgb(alpha, 0xF6, 0xF6, 0xF6))
+                : (Brush)new LinearGradientBrush(Color.FromArgb(alpha, 0xE7, 0xE7, 0xE7), Color.FromArgb(alpha, 0xD3, 0xD3, 0xD3), 90);
             Toolbar.Background = bar;
             StatusPanel.Background = bar;
             BtnClose.Fill = on ? Argb(255, 0xFF, 0x5F, 0x57) : Argb(255, 0xDC, 0xDC, 0xDC);

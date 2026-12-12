@@ -14,6 +14,18 @@ namespace MacExplorer
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
         [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr hwnd, int index, int value);
 
+        [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        /// <summary>
+        /// Windows гасит размытие у неактивного окна. Сообщаем системной рамке, что окно активно (WM_NCACTIVATE),
+        /// сама программа при этом остаётся неактивной и ввод не перехватывает.
+        /// </summary>
+        public static void KeepBackdrop(Window w)
+        {
+            var h = new WindowInteropHelper(w).Handle;
+            if (h != IntPtr.Zero) SendMessage(h, 0x0086, (IntPtr)1, IntPtr.Zero);
+        }
+
         public static bool Supported => Environment.OSVersion.Version.Build >= 22621;
 
         /// <summary>Убирает системные кнопки окна: вместо них свои три кружка.</summary>
