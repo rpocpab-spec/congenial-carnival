@@ -17,6 +17,7 @@ jobs:
           #import <ImageIO/ImageIO.h>
           #import <objc/message.h>
           #import <dlfcn.h>
+          #import <objc/runtime.h>
           static void save(CGImageRef cg, NSString *path) {
             CGImageDestinationRef d = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], CFSTR("public.png"), 1, NULL);
             if (!d) return;
@@ -40,26 +41,33 @@ jobs:
                 return 0;
               }
               id store = ((id (*)(id, SEL, id))objc_msgSend)([NSClassFromString(@"CUICommonAssetStorage") alloc], NSSelectorFromString(@"initWithPath:"), @(argv[1]));
+              for (NSString *cn in @[@"CUICommonAssetStorage", @"CUIStructuredThemeStore", @"CUIThemeRendition", @"CUIRenditionKey"]) {
+                unsigned int c = 0; Method *m = class_copyMethodList(NSClassFromString(cn), &c);
+                for (unsigned int i = 0; i < c; i++) { const char *s = sel_getName(method_getName(m[i])); if (strcasestr(s, "key") || strcasestr(s, "asset") || strcasestr(s, "enumer") || strcasestr(s, "CSIData") || strcasestr(s, "slice")) printf("%s %s %s\n", cn.UTF8String, s, method_getTypeEncoding(m[i])); }
+              }
+              fflush(stdout);
+              NSArray *keys = call0(store, "allAssetKeys");
+              printf("keys %lu %s\n", (unsigned long)keys.count, [[[keys firstObject] description] UTF8String]); fflush(stdout);
               NSRegularExpression *want = [NSRegularExpression regularExpressionWithPattern:@"^(WindowFrame|SegmentedControl_(Separated|Toolbar|Textured)|Button_(Toolbar|Textured)|SearchField|TextField_Rounded|ScrollBar|Menu|Popover|Progress)" options:0 error:nil];
               NSMutableString *list = [NSMutableString string];
-              __block int n = 0;
-              void (^block)(void *, void *) = ^(void *key, void *value) {
+              int n = 0;
+              for (id keyObj in keys) {
                 @autoreleasepool {
-                  NSData *data = [NSData dataWithBytes:*(void **)&value ? [(__bridge NSData *)value bytes] : NULL length:[(__bridge NSData *)value length]];
+                  const void *key = [keyObj respondsToSelector:sel_registerName("keyList")] ? ((const void *(*)(id, SEL))objc_msgSend)(keyObj, sel_registerName("keyList")) : [(NSData *)keyObj bytes];
+                  NSData *data = ((id (*)(id, SEL, const void *))objc_msgSend)(store, sel_registerName("assetForKey:"), [keyObj isKindOfClass:[NSData class]] ? (const void *)(__bridge void *)keyObj : key);
+                  if (!data) continue;
                   id r = ((id (*)(id, SEL, id, const void *))objc_msgSend)([NSClassFromString(@"CUIThemeRendition") alloc], NSSelectorFromString(@"initWithCSIData:forKey:"), data, key);
                   NSString *name = call0(r, "name");
-                  if (!name || ![want firstMatchInString:name options:0 range:NSMakeRange(0, name.length)]) return;
+                  if (!name || ![want firstMatchInString:name options:0 range:NSMakeRange(0, name.length)]) continue;
                   CGImageRef cg = [r respondsToSelector:NSSelectorFromString(@"unslicedImage")] ? ((CGImageRef (*)(id, SEL))objc_msgSend)(r, NSSelectorFromString(@"unslicedImage")) : NULL;
                   n++;
-                  // the key tells state, size and value apart
-                  unsigned short *k = (unsigned short *)key;
+                  const unsigned short *k = key;
                   NSMutableString *kk = [NSMutableString string];
                   for (int i = 0; i < 32 && k[i]; i += 2) [kk appendFormat:@"%d=%d ", k[i], k[i+1]];
                   [list appendFormat:@"%04d %@ | %@| %zux%zu | %@\n", n, name, kk, cg ? CGImageGetWidth(cg) : 0, cg ? CGImageGetHeight(cg) : 0, [r description]];
                   if (cg) save(cg, [NSString stringWithFormat:@"%@/%04d_%@.png", out, n, [name stringByDeletingPathExtension]]);
                 }
-              };
-              ((void (*)(id, SEL, id))objc_msgSend)(store, NSSelectorFromString(@"enumerateKeysAndObjectsUsingBlock:"), block);
+              }
               [list writeToFile:[out stringByAppendingPathComponent:@"list.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
               printf("%d renditions\n", n);
             }
