@@ -1,0 +1,43 @@
+name: app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['app/**', '.github/workflows/app.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: pwsh
+        run: |
+          dotnet build app/MacExplorer.csproj -c Release -o build 2>&1 | Tee-Object build.log
+          $code = $LASTEXITCODE
+          New-Item -ItemType Directory -Force ci | Out-Null
+          Select-String -Path build.log -Pattern 'error|warn' | ForEach-Object { $_.Line } | Sort-Object -Unique | Set-Content ci/build.txt
+          exit $code
+      - name: Self test without and with user icons
+        shell: pwsh
+        run: |
+          function RunTest($name) {
+            $p = Start-Process build/MacExplorer.exe -ArgumentList '--selftest', "$PWD/ci/$name" -PassThru
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); "TIMEOUT" | Add-Content ci/$name/log.txt }
+          }
+          RunTest plain
+          Copy-Item out/icons/* build/Icons/
+          Copy-Item out/fonts/SFNS.ttf build/Fonts/
+          RunTest user
+      - name: Commit result
+        if: always()
+        shell: bash
+        run: |
+          rm -rf dist; mkdir -p dist
+          cp build/MacExplorer.exe dist/ 2>/dev/null || true
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add -A ci dist
+          git commit -m "app: build result [skip ci]"
+          git push

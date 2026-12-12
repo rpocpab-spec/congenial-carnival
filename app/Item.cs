@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace MacExplorer
+{
+    public class Item : INotifyPropertyChanged
+    {
+        public event PropertyChangedEventHandler PropertyChanged;
+        void Raise(string n) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(n));
+
+        public string Path { get; private set; }
+        public string Name { get; private set; }
+        public bool IsDir { get; private set; }
+        public long Size { get; private set; }
+        public DateTime Modified { get; private set; }
+
+        ImageSource icon;
+        bool thumbAsked;
+        public ImageSource Icon
+        {
+            get
+            {
+                if (icon == null) icon = IconFor(Path, IsDir);
+                if (!thumbAsked && !IsDir && IsImage(Path)) { thumbAsked = true; LoadThumb(); }
+                return icon;
+            }
+        }
+
+        bool editing;
+        public bool IsEditing { get => editing; set { editing = value; Raise(nameof(IsEditing)); } }
+        public string EditName { get; set; }
+
+        public string DateText => FormatDate(Modified);
+        public string SizeText => IsDir ? "--" : FormatSize(Size);
+        public string Kind => IsDir ? "Папка"
+            : IsImage(Path) ? "Изображение " + Ext.ToUpperInvariant()
+            : Ext == "exe" ? "Приложение"
+            : Ext == "" ? "Документ" : "Документ " + Ext.ToUpperInvariant();
+        public string Ext => System.IO.Path.GetExtension(Path).TrimStart('.').ToLowerInvariant();
+
+        public static Item From(FileSystemInfo f)
+        {
+            var dir = (f.Attributes & FileAttributes.Directory) != 0;
+            return new Item { Path = f.FullName, Name = f.Name, IsDir = dir, Size = dir ? 0 : ((FileInfo)f).Length, Modified = f.LastWriteTime };
+        }
+
+        public static bool IsImage(string p)
+        {
+            var e = System.IO.Path.GetExtension(p).ToLowerInvariant();
+            return e == ".png" || e == ".jpg" || e == ".jpeg" || e == ".gif" || e == ".bmp" || e == ".tif" || e == ".tiff";
+        }
+
+        static readonly SemaphoreSlim gate = new SemaphoreSlim(3);
+        async void LoadThumb()
+        {
+            await gate.WaitAsync();
+            try
+            {
+                var bmp = await Task.Run(() => LoadImage(Path, 128));
+                if (bmp != null) { icon = bmp; Raise(nameof(Icon)); }
+            }
+            finally { gate.Release(); }
+        }
+
+        public static BitmapImage LoadImage(string path, int width)
+        {
+            try
+            {
+                using var s = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                var b = new BitmapImage();
+                b.BeginInit();
+                b.CacheOption = BitmapCacheOption.OnLoad;
+                b.DecodePixelWidth = width;
+                b.StreamSource = s;
+                b.EndInit();
+                b.Freeze();
+                return b;
+            }
+            catch { return null; }
+        }
+
+        static bool Same(string a, Environment.SpecialFolder f) =>
+            string.Equals(a.TrimEnd('\\'), Environment.GetFolderPath(f), StringComparison.OrdinalIgnoreCase);
+
+        public static ImageSource IconFor(string path, bool dir)
+        {
+            if (!dir)
+            {
+                var e = System.IO.Path.GetExtension(path).ToLowerInvariant();
+                var n = e == ".exe" ? "GenericApplicationIcon" : e == ".url" ? "GenericURLIcon"
+                    : e == ".ttf" || e == ".otf" ? "GenericFontIcon" : "GenericDocumentIcon";
+                return Assets.Find(n) ?? Assets.Icon("GenericDocumentIcon", "file");
+            }
+            var name = "GenericFolderIcon";
+            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (path.Length <= 3) return Assets.Icon("SidebarInternalDisk", "disk");
+            if (Same(path, Environment.SpecialFolder.UserProfile)) name = "HomeFolderIcon";
+            else if (Same(path, Environment.SpecialFolder.DesktopDirectory)) name = "DesktopFolderIcon";
+            else if (Same(path, Environment.SpecialFolder.MyDocuments)) name = "DocumentsFolderIcon";
+            else if (Same(path, Environment.SpecialFolder.MyPictures)) name = "PicturesFolderIcon";
+            else if (Same(path, Environment.SpecialFolder.MyMusic)) name = "MusicFolderIcon";
+            else if (Same(path, Environment.SpecialFolder.MyVideos)) name = "MovieFolderIcon";
+            else if (Same(path, Environment.SpecialFolder.ProgramFiles)) name = "ApplicationsFolderIcon";
+            else if (Same(path, Environment.SpecialFolder.Windows)) name = "SystemFolderIcon";
+            else if (string.Equals(path, System.IO.Path.Combine(profile, "Downloads"), StringComparison.OrdinalIgnoreCase)) name = "DownloadsFolder";
+            return Assets.Find(name) ?? Assets.Icon("GenericFolderIcon", "folder");
+        }
+
+        public static string FormatSize(long b)
+        {
+            if (b < 1000) return b + " Б";
+            double v = b;
+            string[] u = { "КБ", "МБ", "ГБ", "ТБ" };
+            int i = -1;
+            do { v /= 1000; i++; } while (v >= 999.5 && i < 3);
+            return v.ToString(i == 0 ? "0" : "0.#") + " " + u[i];
+        }
+
+        public static string FormatDate(DateTime d)
+        {
+            var t = d.ToString("HH:mm");
+            if (d.Date == DateTime.Today) return "Сегодня, " + t;
+            if (d.Date == DateTime.Today.AddDays(-1)) return "Вчера, " + t;
+            return d.ToString("d MMM yyyy 'г.,' HH:mm", System.Globalization.CultureInfo.GetCultureInfo("ru-RU"));
+        }
+
+        public static List<Item> List(string dir, bool hidden)
+        {
+            return new DirectoryInfo(dir).EnumerateFileSystemInfos()
+                .Where(f => hidden || (f.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0 && !f.Name.StartsWith("."))
+                .Select(From).ToList();
+        }
+
+        public static List<Item> Search(string root, string query, bool hidden, CancellationToken ct)
+        {
+            var found = new List<Item>();
+            var queue = new Queue<string>();
+            queue.Enqueue(root);
+            while (queue.Count > 0 && found.Count < 1000 && !ct.IsCancellationRequested)
+            {
+                try
+                {
+                    foreach (var i in List(queue.Dequeue(), hidden))
+                    {
+                        if (i.Name.IndexOf(query, StringComparison.CurrentCultureIgnoreCase) >= 0) found.Add(i);
+                        if (i.IsDir && (File.GetAttributes(i.Path) & FileAttributes.ReparsePoint) == 0) queue.Enqueue(i.Path);
+                    }
+                }
+                catch { }
+            }
+            return found;
+        }
+    }
+}

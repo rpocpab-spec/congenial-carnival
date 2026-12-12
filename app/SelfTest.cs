@@ -1,0 +1,103 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace MacExplorer
+{
+    static class SelfTest
+    {
+        public static async void Run(string outDir)
+        {
+            Directory.CreateDirectory(outDir);
+            var log = Path.Combine(outDir, "log.txt");
+            File.WriteAllText(log, "font: " + Assets.Font.Source + "\n");
+            int failed = 0;
+            void Check(string what, bool ok) { if (!ok) failed++; File.AppendAllText(log, (ok ? "ok   " : "FAIL ") + what + "\n"); }
+            try
+            {
+                FileOps.Quiet = true;
+                var root = Path.Combine(Path.GetTempPath(), "Загрузки");
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+                foreach (var d in new[] { "Проекты", "Фото отпуска", "Архив" }) Directory.CreateDirectory(Path.Combine(root, d));
+                File.WriteAllText(Path.Combine(root, "Проекты", "план.txt"), "план");
+                foreach (var f in new[] { "Отчёт.pdf", "заметки.txt", "setup.exe", "таблица.xlsx" })
+                    File.WriteAllBytes(Path.Combine(root, f), new byte[f.Length * 31337]);
+                var pix = new byte[200 * 150 * 4];
+                for (int i = 0; i < pix.Length; i += 4) { pix[i] = (byte)(i / 800 % 256); pix[i + 1] = 140; pix[i + 2] = 60; pix[i + 3] = 255; }
+                var enc = new PngBitmapEncoder();
+                enc.Frames.Add(BitmapFrame.Create(BitmapSource.Create(200, 150, 96, 96, PixelFormats.Bgra32, null, pix, 800)));
+                using (var s = File.Create(Path.Combine(root, "закат.png"))) enc.Save(s);
+
+                var w = new MainWindow(root) { Width = 971, Height = 460 };
+                w.Show();
+                var names = new[] { "icons", "list", "columns", "gallery" };
+                for (int v = 0; v < 4; v++)
+                {
+                    w.SetView(v);
+                    await w.Loaded_;
+                    await Task.Delay(700);
+                    w.SelectIndex(v == 2 ? 2 : 1);
+                    await Task.Delay(900);
+                    Check("view " + names[v] + " items=" + w.Items.Count, w.Items.Count == 8);
+                    Shot(w, Path.Combine(outDir, names[v] + ".png"));
+                }
+                var info = new InfoWindow(new System.Collections.Generic.List<string> { Path.Combine(root, "Проекты") });
+                info.Show();
+                await Task.Delay(1000);
+                Shot(info, Path.Combine(outDir, "info.png"));
+                info.Close();
+
+                var made = FileOps.NewFolder(root);
+                Check("new folder", Directory.Exists(made));
+                var renamed = FileOps.Rename(made, "Готово");
+                Check("rename folder", Directory.Exists(renamed) && !Directory.Exists(made));
+                var note = Path.Combine(root, "заметки.txt");
+                FileOps.Transfer(new[] { note }, renamed, false);
+                Check("copy", File.Exists(note) && File.Exists(Path.Combine(renamed, "заметки.txt")));
+                FileOps.Transfer(new[] { note }, root, false);
+                Check("duplicate", File.Exists(Path.Combine(root, "заметки — копия.txt")));
+                FileOps.Transfer(new[] { Path.Combine(root, "Отчёт.pdf") }, renamed, true);
+                Check("move", !File.Exists(Path.Combine(root, "Отчёт.pdf")) && File.Exists(Path.Combine(renamed, "Отчёт.pdf")));
+                bool refused = false;
+                try { FileOps.Rename(note, "setup.exe"); } catch (IOException) { refused = true; }
+                Check("rename does not overwrite", refused);
+                refused = false;
+                try { FileOps.Transfer(new[] { renamed }, renamed, false); } catch (IOException) { refused = true; }
+                Check("folder into itself refused", refused);
+                FileOps.Trash(new[] { renamed });
+                Check("trash", !Directory.Exists(renamed));
+                Check("search", Item.Search(root, "план", false, default).Any(i => i.Name == "план.txt"));
+                await Task.Delay(1500);
+                Check("auto refresh", w.Items.Count == 8);
+                w.Open(Path.Combine(root, "Проекты"));
+                await w.Loaded_;
+                Check("navigate", w.Items.Count == 1);
+            }
+            catch (Exception ex) { failed++; File.AppendAllText(log, "CRASH " + ex + "\n"); }
+            File.AppendAllText(log, "failed=" + failed + "\n");
+            Environment.Exit(failed == 0 ? 0 : 1);
+        }
+
+        static void Shot(Window w, string path)
+        {
+            var root = (FrameworkElement)w.Content;
+            int width = (int)Math.Ceiling(root.ActualWidth), height = (int)Math.Ceiling(root.ActualHeight);
+            var visual = new DrawingVisual();
+            using (var dc = visual.RenderOpen())
+            {
+                dc.DrawRectangle(w.Background ?? Brushes.White, null, new Rect(0, 0, width, height));
+                dc.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, width, height));
+            }
+            var bmp = new RenderTargetBitmap(width * 2, height * 2, 192, 192, PixelFormats.Pbgra32);
+            bmp.Render(visual);
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(bmp));
+            using var s = File.Create(path);
+            enc.Save(s);
+        }
+    }
+}
