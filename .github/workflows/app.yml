@@ -51,6 +51,18 @@ jobs:
           Start-Process $exe -ArgumentList '--dialogs', 'off' -Wait
           $left = @(Test-Path "HKCU:\Software\Classes\CLSID\{DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7}") + (Test-Path HKCU:\Software\MacExplorer)
           "after off, keys left: $left" | Add-Content ci/dialogs/registry.txt
+          # углы окон: фоновый процесс должен менять их у чужой программы
+          $env:MACEXPLORER_CORNERS_LOG = "$PWD\ci\dialogs\corners.txt"
+          Start-Process $exe -ArgumentList '--corners', 'on' -Wait
+          Start-Sleep 4
+          $n = Start-Process notepad -PassThru
+          Start-Sleep 5
+          Start-Process $exe -ArgumentList '--corners', 'off' -Wait
+          Start-Sleep 4
+          $n | Stop-Process -ErrorAction SilentlyContinue
+          $agents = @(Get-CimInstance Win32_Process -Filter "Name='MacExplorer.exe'" | Where-Object { $_.CommandLine -like '*--corners-agent*' }).Count
+          $run = (Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -ErrorAction SilentlyContinue).MacExplorerCorners
+          "after off: agents=$agents run=$run" | Add-Content ci/dialogs/corners.txt
           $global:LASTEXITCODE = 0
       - name: Commit result
         if: always()

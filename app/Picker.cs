@@ -849,7 +849,7 @@ namespace MacExplorer
                         }
                 }
                 await Task.Delay(500);
-                SelfTest.Shot(this, Path.Combine(p[0], (pick.Save ? "save" : pick.Folders ? "folder" : "open") + ".png"));
+                SelfTest.Shot(this, Path.Combine(p[0], (pick.Save ? "save" : pick.Folders ? "folder" : pickOk.IsEnabled ? "open" : "open-disabled") + ".png"));
                 if (pick.Save)
                 {
                     ToggleExpanded();

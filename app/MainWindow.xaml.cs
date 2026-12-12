@@ -716,8 +716,36 @@ namespace MacExplorer
             var sel = Selected();
             if (sel.Count == 0) return;
             if (sel.Count == 1 && sel[0].IsDir) { Open(sel[0].Path); return; }
-            foreach (var i in sel.Where(i => !i.IsDir))
+            foreach (var i in sel.Where(i => !i.IsDir && i.Ext == "zip")) Unzip(i.Path);
+            foreach (var i in sel.Where(i => !i.IsDir && i.Ext != "zip"))
                 Try(() => Process.Start(new ProcessStartInfo(i.Path) { UseShellExecute = true, WorkingDirectory = System.IO.Path.GetDirectoryName(i.Path) }));
+        }
+
+        /// <summary>Двойной щелчок по zip распаковывает его, как «Утилита архивирования».</summary>
+        internal async void Unzip(string zip)
+        {
+            var status = Status.Text;
+            Status.Text = "Распаковка «" + System.IO.Path.GetFileName(zip) + "»…";
+            Cursor = Cursors.AppStarting;
+            try
+            {
+                var made = await Task.Run(() => FileOps.Unzip(zip));
+                if (Eq(Folder.TrimEnd('\\'), System.IO.Path.GetDirectoryName(made).TrimEnd('\\')) || view == 2 || view == 1)
+                {
+                    Reload();
+                    await Loaded_;
+                    Select(new List<string> { made });
+                }
+                else Status.Text = status;
+            }
+            catch (InvalidDataException)
+            {
+                // архив с паролем или неизвестным сжатием — пусть открывает проводник Windows
+                Process.Start("explorer.exe", "\"" + zip + "\"");
+                Status.Text = status;
+            }
+            catch (Exception ex) { Status.Text = status; Alert.Show(this, ex.Message, "Не получилось распаковать"); }
+            finally { Cursor = null; }
         }
 
         internal void BeginRename()
@@ -827,6 +855,24 @@ namespace MacExplorer
                 {
                     FileDialogs.Enable();
                     Alert.Show(this, "Окна «Открыть» и «Сохранить» теперь в стиле Catalina.\n\nУже запущенные программы перезапустите. Если зажать Shift в момент открытия, появится обычное окно Windows.", "MacExplorer");
+                }
+            }
+            catch (Exception ex) { Alert.Show(this, ex.Message, "Ошибка"); }
+        }
+
+        void ToggleCorners()
+        {
+            try
+            {
+                if (Corners.Enabled)
+                {
+                    Corners.Disable();
+                    Alert.Show(this, "Окна снова скругляются так, как в Windows.", "MacExplorer");
+                }
+                else
+                {
+                    Corners.Enable();
+                    Alert.Show(this, "Окна всех программ получают малое скругление, как в Catalina. Это будет включаться вместе с Windows.\n\nНекоторые окна (например, программ от имени администратора) могут остаться прежними.", "MacExplorer");
                 }
             }
             catch (Exception ex) { Alert.Show(this, ex.Message, "Ошибка"); }
@@ -951,6 +997,7 @@ namespace MacExplorer
             m.Items.Add(new Separator());
             m.Items.Add(Entry("Сделать основным проводником", ToggleDefault, null, DefaultManager.Enabled));
             m.Items.Add(Entry("Заменить окна «Открыть» и «Сохранить»", ToggleDialogs, null, FileDialogs.Enabled));
+            m.Items.Add(Entry("Углы окон как в Catalina", ToggleCorners, null, Corners.Enabled));
             return m;
         }
 

@@ -75,7 +75,8 @@ namespace MacExplorer
                 Item_("Строка пути\tCtrl+Alt+P", TogglePathBar, () => settings.PathBar),
                 null,
                 Item_("Сделать основным проводником", ToggleDefault, () => DefaultManager.Enabled),
-                Item_("Заменить окна «Открыть» и «Сохранить»", ToggleDialogs, () => FileDialogs.Enabled));
+                Item_("Заменить окна «Открыть» и «Сохранить»", ToggleDialogs, () => FileDialogs.Enabled),
+                Item_("Углы окон как в Catalina", ToggleCorners, () => Corners.Enabled));
             Menu("Сортировать",
                 Item_("Имя", () => SortBy("Name"), () => sortKey == "Name"),
                 Item_("Дата изменения", () => SortBy("Date"), () => sortKey == "Date"),

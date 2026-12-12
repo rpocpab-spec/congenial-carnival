@@ -64,6 +64,59 @@ namespace MacExplorer
             }
         }
 
+        /// <summary>
+        /// Распаковка как в Catalina: рядом с архивом, один элемент как есть, несколько — в папку с именем архива,
+        /// ничего не перезаписывая. Возвращает путь к тому, что появилось.
+        /// </summary>
+        public static string Unzip(string zipPath)
+        {
+            zipPath = Path.GetFullPath(zipPath);
+            var parent = Path.GetDirectoryName(zipPath);
+            var temp = Path.Combine(parent, ".unzip-" + Guid.NewGuid().ToString("N").Substring(0, 8));
+            var root = temp + "\\";
+            try
+            {
+                Directory.CreateDirectory(temp).Attributes |= FileAttributes.Hidden;
+                // имена без пометки UTF-8 в архивах из Windows записаны в кодировке консоли
+                var oem = System.Text.Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
+                using (var zip = System.IO.Compression.ZipFile.Open(zipPath, System.IO.Compression.ZipArchiveMode.Read, oem))
+                    foreach (var entry in zip.Entries)
+                    {
+                        var name = entry.FullName.Replace('/', '\\');
+                        if (name.StartsWith("__MACOSX\\")) continue;
+                        var target = Path.GetFullPath(Path.Combine(temp, name));
+                        if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new IOException("В архиве недопустимый путь: " + entry.FullName);
+                        if (name.EndsWith("\\")) { Directory.CreateDirectory(target); continue; }
+                        Directory.CreateDirectory(Path.GetDirectoryName(target));
+                        System.IO.Compression.ZipFileExtensions.ExtractToFile(entry, target, false);
+                    }
+                var top = new DirectoryInfo(temp).GetFileSystemInfos();
+                if (top.Length == 1)
+                {
+                    var one = Numbered(parent, top[0].Name, top[0] is DirectoryInfo);
+                    if (top[0] is DirectoryInfo d) d.MoveTo(one); else ((FileInfo)top[0]).MoveTo(one);
+                    return one;
+                }
+                var all = Numbered(parent, Path.GetFileNameWithoutExtension(zipPath), true);
+                Directory.Move(temp, all);
+                new DirectoryInfo(all).Attributes &= ~FileAttributes.Hidden;
+                return all;
+            }
+            finally
+            {
+                if (Directory.Exists(temp)) Directory.Delete(temp, true);
+            }
+        }
+
+        static string Numbered(string dir, string name, bool isDir)
+        {
+            var path = Path.Combine(dir, name);
+            var stem = isDir ? name : Path.GetFileNameWithoutExtension(name);
+            var ext = isDir ? "" : Path.GetExtension(name);
+            for (int i = 2; File.Exists(path) || Directory.Exists(path); i++) path = Path.Combine(dir, stem + " " + i + ext);
+            return path;
+        }
+
         public static void Trash(IEnumerable<string> paths)
         {
             foreach (var p in paths.ToList())

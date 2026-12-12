@@ -121,6 +121,10 @@ namespace MacExplorer
                 Check("trash", !Directory.Exists(renamed));
                 FileOps.Zip(new System.Collections.Generic.List<string> { Path.Combine(root, "Проекты") }, Path.Combine(root, "Архив"));
                 Check("zip", File.Exists(Path.Combine(root, "Архив", "Проекты.zip")));
+                var packed = Path.Combine(root, "Архив", "Проекты.zip");
+                var first = FileOps.Unzip(packed);
+                Check("unzip single folder: " + first, first.EndsWith("Архив\\Проекты") && File.Exists(Path.Combine(first, "план.txt")));
+                Check("unzip again does not overwrite", FileOps.Unzip(packed).EndsWith("Проекты 2"));
                 Check("search", Item.Search(root, "план", false, default).Any(i => i.Name == "план.txt"));
                 await Task.Delay(1500);
                 Check("auto refresh", w.Items.Count == 8);
@@ -189,6 +193,12 @@ namespace MacExplorer
                 var others = System.Diagnostics.Process.GetProcessesByName(me.ProcessName).Where(p => p.Id != me.Id).ToList();
                 Check("folder opens in this program", others.Count == 1 && others[0].MainWindowTitle.Length >= 0);
                 foreach (var p in others) p.Kill();
+                File.Copy(Path.Combine(root, "Архив", "Проекты.zip"), Path.Combine(root, "Архив", "снаружи.zip"));
+                Directory.Delete(Path.Combine(root, "Архив", "Проекты"), true);
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(root, "Архив", "снаружи.zip")) { UseShellExecute = true });
+                await Task.Delay(6000);
+                Check("zip opened from outside is unpacked by us", Directory.Exists(Path.Combine(root, "Архив", "Проекты")));
+                foreach (var p in System.Diagnostics.Process.GetProcessesByName(me.ProcessName).Where(p => p.Id != me.Id)) p.Kill();
                 DefaultManager.Disable();
                 Check("default off", !DefaultManager.Enabled);
             }

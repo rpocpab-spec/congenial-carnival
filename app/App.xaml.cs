@@ -25,14 +25,28 @@ namespace MacExplorer
                 Shutdown();
                 return;
             }
+            if (args.Length == 1 && args[0] == "--corners-agent") { Corners.Agent(this); return; }
+            if (args.Length == 2 && args[0] == "--corners")
+            {
+                if (args[1] == "on") Corners.Enable(); else Corners.Disable();
+                Shutdown();
+                return;
+            }
+            Corners.ForOwnWindows();
             Assets.Init();
             if (picking) { Picker.Run(args[1], args[2]); return; }
             if (test) { SelfTest.Run(args[1]); return; }
             DefaultManager.Repair();
             FileDialogs.Repair();
+            Corners.Repair();
             var path = args.Length > 0 ? DefaultManager.FromArgument(args[0]) : null;
             var start = path != null && Directory.Exists(path) ? path : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            new MainWindow(start).Show();
+            // открыли архив (из браузера, Claude и т. п.): показываем его папку и распаковываем рядом
+            bool archive = path != null && File.Exists(path) && path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+            if (archive) start = Path.GetDirectoryName(Path.GetFullPath(path));
+            var window = new MainWindow(start);
+            window.Show();
+            if (archive) window.Unzip(path);
         }
     }
 }
