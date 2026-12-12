@@ -32,7 +32,7 @@ namespace MacExplorer
                 enc.Frames.Add(BitmapFrame.Create(BitmapSource.Create(200, 150, 96, 96, PixelFormats.Bgra32, null, pix, 800)));
                 using (var s = File.Create(Path.Combine(root, "закат.png"))) enc.Save(s);
 
-                var w = new MainWindow(root) { Width = 971, Height = 460 };
+                var w = new MainWindow(root) { Width = 971, Height = 436 };
                 w.Show();
                 var names = new[] { "icons", "list", "columns", "gallery" };
                 for (int v = 0; v < 4; v++)
@@ -55,6 +55,13 @@ namespace MacExplorer
                 Shot(w, Path.Combine(outDir, "rename.png"));
                 System.Windows.Input.Keyboard.ClearFocus();
                 await Task.Delay(300);
+                var folder = w.Items.First(i => i.Name == "Проекты");
+                w.ToggleFolder(folder);
+                await Task.Delay(500);
+                Check("disclosure expands folder", folder.IsExpanded);
+                Shot(w, Path.Combine(outDir, "tree.png"));
+                w.ToggleFolder(folder);
+                await Task.Delay(300);
                 // настоящий снимок экрана: за окном яркий фон, чтобы увидеть размытие
                 var behind = new Window { WindowStyle = WindowStyle.None, Left = 0, Top = 0, Width = 1024, Height = 560,
                     Background = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Colors.Red, 0), new GradientStop(Colors.Lime, 0.15), new GradientStop(Colors.Blue, 0.3), new GradientStop(Colors.Yellow, 1) }, 90) };
@@ -70,7 +77,7 @@ namespace MacExplorer
                 }
                 catch (Exception ex) { File.AppendAllText(log, "no screen capture: " + ex.Message + "\n"); }
                 behind.Close(); w.Topmost = false;
-                var info = new InfoWindow(new System.Collections.Generic.List<string> { Path.Combine(root, "Проекты") });
+                var info = new InfoWindow(new System.Collections.Generic.List<string> { Path.Combine(root, "заметки.txt") }, null);
                 info.Show();
                 await Task.Delay(1000);
                 Shot(info, Path.Combine(outDir, "info.png"));
@@ -95,6 +102,8 @@ namespace MacExplorer
                 Check("folder into itself refused", refused);
                 FileOps.Trash(new[] { renamed });
                 Check("trash", !Directory.Exists(renamed));
+                FileOps.Zip(new System.Collections.Generic.List<string> { Path.Combine(root, "Проекты") }, Path.Combine(root, "Архив"));
+                Check("zip", File.Exists(Path.Combine(root, "Архив", "Проекты.zip")));
                 Check("search", Item.Search(root, "план", false, default).Any(i => i.Name == "план.txt"));
                 await Task.Delay(1500);
                 Check("auto refresh", w.Items.Count == 8);

@@ -10,7 +10,9 @@ namespace MacExplorer
     {
         public int View = 1;
         public bool Hidden;
-        public double SidebarWidth = 180;
+        public double SidebarWidth = 238;
+        public bool PathBar;
+        public Dictionary<string, int> Tags = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         public List<string> Favorites = new List<string>();
 
         static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MacExplorer");
@@ -27,8 +29,10 @@ namespace MacExplorer
                     if (p.Length != 2) continue;
                     if (p[0] == "view") s.View = Math.Max(0, Math.Min(3, int.Parse(p[1])));
                     if (p[0] == "hidden") s.Hidden = p[1] == "True";
-                    if (p[0] == "sidebar") s.SidebarWidth = double.Parse(p[1], CultureInfo.InvariantCulture);
+                    if (p[0] == "sidebar2") s.SidebarWidth = double.Parse(p[1], CultureInfo.InvariantCulture);
                     if (p[0] == "fav") s.Favorites.Add(p[1]);
+                    if (p[0] == "path") s.PathBar = p[1] == "True";
+                    if (p[0] == "tag" && p[1].IndexOf('|') > 0) s.Tags[p[1].Substring(p[1].IndexOf('|') + 1)] = int.Parse(p[1].Substring(0, p[1].IndexOf('|')));
                 }
             }
             catch { }
@@ -40,8 +44,8 @@ namespace MacExplorer
             try
             {
                 Directory.CreateDirectory(Dir);
-                File.WriteAllLines(FilePath, new[] { "view=" + View, "hidden=" + Hidden, "sidebar=" + SidebarWidth.ToString(CultureInfo.InvariantCulture) }
-                    .Concat(Favorites.Distinct().Select(f => "fav=" + f)));
+                File.WriteAllLines(FilePath, new[] { "view=" + View, "path=" + PathBar, "hidden=" + Hidden, "sidebar2=" + SidebarWidth.ToString(CultureInfo.InvariantCulture) }
+                    .Concat(Favorites.Distinct().Select(f => "fav=" + f)).Concat(Tags.Select(p => "tag=" + p.Value + "|" + p.Key)));
             }
             catch { }
         }

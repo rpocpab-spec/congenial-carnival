@@ -24,8 +24,10 @@ namespace MacExplorer
         int historyAt = -1;
         int view = 1;
         bool hidden;
-        string sortKey = "Name";
-        bool sortDesc;
+        string sortKey = "Date";
+        bool sortDesc = true;
+        readonly HashSet<string> expanded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        GridViewColumn nameColumn;
         CancellationTokenSource loading;
         FileSystemWatcher watcher;
         readonly DispatcherTimer refresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
@@ -49,28 +51,39 @@ namespace MacExplorer
             BtnMax.MouseLeftButtonUp += (s, e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
             StateChanged += (s, e) => Root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
 
-            SetButton(BtnBack, "NSGoLeftTemplate", "‹");
-            SetButton(BtnForward, "NSGoRightTemplate", "›");
-            SetButton(View0, "NSIconViewTemplate", "▦");
-            SetButton(View1, "NSListViewTemplate", "≡");
-            SetButton(View2, "NSColumnViewTemplate", "▥");
-            SetButton(View3, "NSFlowViewTemplate", "▣");
-            SetButton(BtnSort, "NSSortTemplate", "⇅");
-            SetButton(BtnAction, "NSActionTemplate", "⚙");
-            SetButton(BtnInfo, "ToolbarInfo", "ⓘ");
+            BtnBack.Content = Glyphs.Make(Glyphs.Left, 6, 11, false, 1.8, "GoLeft", "NSGoLeftTemplate");
+            BtnForward.Content = Glyphs.Make(Glyphs.Right, 6, 11, false, 1.8, "GoRight", "NSGoRightTemplate");
+            View0.Content = Glyphs.Make(Glyphs.Grid, 14, 10, false, 1, "NSIconViewTemplate");
+            View1.Content = Glyphs.Make(Glyphs.Lines, 13, 11, false, 1.2, "NSListViewTemplate");
+            View2.Content = Glyphs.Make(Glyphs.ColumnsView, 16, 11, false, 1.1, "NSColumnViewTemplate");
+            View3.Content = Glyphs.Make(Glyphs.Gallery, 14, 11.5, false, 1.1, "NSFlowViewTemplate");
+            BtnSort.Content = Glyphs.WithChevron(Glyphs.Make(Glyphs.Arrange, 14, 14, false, 1, "ToolbarArrangeBy"));
+            BtnAction.Content = Glyphs.WithChevron(Glyphs.Make(Glyphs.Gear, 13, 13, true, 0, "NSActionTemplate"));
+            BtnShare.Content = Glyphs.Make(Glyphs.Share, 11, 15, false, 1.1, "NSShareTemplate");
+            BtnTags.Content = Glyphs.Make(Glyphs.Tag, 17, 10, false, 1.1, "ToolbarTagIcon");
+            Lights.MouseEnter += (s, e) => SignClose.Visibility = SignMin.Visibility = SignMax.Visibility = Visibility.Visible;
+            Lights.MouseLeave += (s, e) => SignClose.Visibility = SignMin.Visibility = SignMax.Visibility = Visibility.Hidden;
             BtnBack.Click += (s, e) => Go(-1);
             BtnForward.Click += (s, e) => Go(1);
             var views = new[] { View0, View1, View2, View3 };
             for (int i = 0; i < 4; i++) { int n = i; views[i].Click += (s, e) => SetView(n); }
             BtnSort.Click += (s, e) => Popup(BtnSort, SortMenu());
             BtnAction.Click += (s, e) => Popup(BtnAction, ActionMenu());
-            BtnInfo.Click += (s, e) => ShowInfo();
+            BtnShare.Click += (s, e) => Popup(BtnShare, ShareMenu());
+            BtnTags.Click += (s, e) => Popup(BtnTags, TagMenu());
+            SizeChanged += (s, e) => LayoutBar();
+            Sidebar.SizeChanged += (s, e) => LayoutBar();
+            ListMode.SizeChanged += (s, e) => FitName();
+            Activated += (s, e) => SetActive(true);
+            Deactivated += (s, e) => SetActive(false);
+            PathPanel.Visibility = settings.PathBar ? Visibility.Visible : Visibility.Collapsed;
+            ListMode.Background = Stripes();
 
             BuildColumns();
             foreach (var box in new ListBox[] { ListMode, IconMode, Strip }) Wire(box);
             Sidebar.SelectionChanged += (s, e) =>
             {
-                if (Sidebar.SelectedItem is ListBoxItem li && li.Tag is string p && !Eq(p, Folder)) Open(p);
+                if (!syncing && Sidebar.SelectedItem is ListBoxItem li && li.Tag is string p && !Eq(p, Folder)) Open(p);
             };
             Sidebar.AllowDrop = true;
             BuildSidebar();
@@ -101,14 +114,66 @@ namespace MacExplorer
             {
                 Backdrop.HideSystemButtons(this);
                 Translucent = Backdrop.Apply(this);
-                if (!Translucent) return;
-                Sidebar.Background = new SolidColorBrush(Color.FromArgb(0x9C, 0xE6, 0xE8, 0xEE));
-                Toolbar.Background = new LinearGradientBrush(Color.FromArgb(0xD8, 0xE9, 0xE9, 0xE9), Color.FromArgb(0xD8, 0xD5, 0xD5, 0xD5), 90);
+                SetActive(true);
             };
+            Loaded += (s, e) => { LayoutBar(); FitName(); };
             Open(start);
         }
 
         public bool Translucent { get; private set; }
+
+        static Brush Argb(byte a, byte r, byte g, byte b) => new SolidColorBrush(Color.FromArgb(a, r, g, b));
+
+        // Значения материалов Catalina: боковая панель #F6F6F6, в активном окне просвечивает; заголовок почти непрозрачен.
+        void SetActive(bool on)
+        {
+            Sidebar.Background = !on ? Argb(255, 0xF6, 0xF6, 0xF6) : Translucent ? Argb(0x9E, 0xDD, 0xDE, 0xE2) : Argb(255, 0xDE, 0xDF, 0xE3);
+            byte alpha = (byte)(Translucent ? 0xF2 : 0xFF);
+            Brush bar = !on ? Argb(255, 0xF6, 0xF6, 0xF6)
+                : new LinearGradientBrush(Color.FromArgb(alpha, 0xE7, 0xE7, 0xE7), Color.FromArgb(alpha, 0xD3, 0xD3, 0xD3), 90);
+            Toolbar.Background = bar;
+            StatusPanel.Background = bar;
+            BtnClose.Fill = on ? Argb(255, 0xFF, 0x5F, 0x57) : Argb(255, 0xDC, 0xDC, 0xDC);
+            BtnMin.Fill = on ? Argb(255, 0xFE, 0xBC, 0x2E) : Argb(255, 0xDC, 0xDC, 0xDC);
+            BtnMax.Fill = on ? Argb(255, 0x28, 0xC8, 0x40) : Argb(255, 0xDC, 0xDC, 0xDC);
+            TitlePanel.Opacity = on ? 1 : 0.45;
+            Tools.Opacity = on ? 1 : 0.6;
+            Resources["Sel"] = on ? Argb(255, 0x21, 0x65, 0xDA) : Argb(255, 0xDC, 0xDC, 0xDC);
+            Resources["SelLine"] = on ? Argb(255, 0x5C, 0x8F, 0xE4) : Argb(255, 0xDC, 0xDC, 0xDC);
+            Resources["SelText"] = on ? Brushes.White : Brushes.Black;
+        }
+
+        static Brush Stripes()
+        {
+            var g = new DrawingGroup();
+            g.Children.Add(new GeometryDrawing(Brushes.White, null, new RectangleGeometry(new Rect(0, 0, 10, 19))));
+            g.Children.Add(new GeometryDrawing(Argb(255, 0xF5, 0xF5, 0xF7), null, new RectangleGeometry(new Rect(0, 19, 10, 19))));
+            return new DrawingBrush(g) { TileMode = TileMode.Tile, ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(0, 25, 10, 38), Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
+        }
+
+        void LayoutBar()
+        {
+            double width = Bar.ActualWidth;
+            if (width <= 0) return;
+            double side = Sidebar.ActualWidth;
+            double toolsLeft = Math.Max(68, side + 4.5);
+            const double toolsWidth = 110 + 54 + 54 + 46 + 46;
+            toolsLeft = Math.Max(68, Math.Min(toolsLeft, width - toolsWidth - 120));
+            Canvas.SetLeft(Tools, toolsLeft);
+            double search = Math.Max(90, Math.Min(323, width - 8 - (toolsLeft + toolsWidth + 8)));
+            SearchPanel.Width = search;
+            Canvas.SetLeft(SearchPanel, width - 8 - search);
+            TitlePanel.Measure(new Size(width, 20));
+            Canvas.SetLeft(TitlePanel, Math.Max(68, (width - TitlePanel.DesiredSize.Width) / 2));
+        }
+
+        void FitName()
+        {
+            if (nameColumn == null || ListMode.ActualWidth <= 0) return;
+            var others = ((GridView)ListMode.View).Columns.Where(x => x != nameColumn).Sum(x => x.ActualWidth > 0 ? x.ActualWidth : x.Width);
+            var scroll = ListMode.Items.Count * 19 + 25 > ListMode.ActualHeight ? 11 : 0;
+            nameColumn.Width = Math.Max(200, ListMode.ActualWidth - others - scroll - 3);
+        }
 
         static bool Eq(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
@@ -236,17 +301,67 @@ namespace MacExplorer
         {
             sortDesc = sortKey == key && !sortDesc;
             sortKey = key;
+            MarkSort();
             var keep = Selected().Select(i => i.Path).ToList();
             Show(Sort(Items));
             Select(keep);
         }
+
+        void Decorate(Item i, int depth)
+        {
+            i.Depth = depth;
+            i.IsExpanded = i.IsDir && expanded.Contains(i.Path) && SearchBox.Text.Length == 0;
+            i.Tag = settings.Tags.TryGetValue(i.Path, out var t) ? t : -1;
+            if (cutPaths.Contains(i.Path) || i.IsHidden) i.Dim = 0.66;
+        }
+
+        List<Item> Flatten(List<Item> items, int depth)
+        {
+            var list = new List<Item>();
+            foreach (var i in items)
+            {
+                Decorate(i, depth);
+                list.Add(i);
+                if (!i.IsExpanded || depth > 20) continue;
+                try { list.AddRange(Flatten(Sort(Item.List(i.Path, hidden)), depth + 1)); }
+                catch { }
+            }
+            return list;
+        }
+
+        internal void ToggleFolder(Item item)
+        {
+            if (!item.IsDir || view != 1 || SearchBox.Text.Length > 0) return;
+            if (!expanded.Remove(item.Path)) expanded.Add(item.Path);
+            var keep = Selected().Select(i => i.Path).ToList();
+            var scroll = FindChild<ScrollViewer>(ListMode);
+            var offset = scroll?.VerticalOffset ?? 0;
+            Show(Items);
+            Select(keep);
+            scroll?.ScrollToVerticalOffset(offset);
+        }
+
+        static T FindChild<T>(DependencyObject d) where T : DependencyObject
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++)
+            {
+                var c = VisualTreeHelper.GetChild(d, i);
+                if (c is T t) return t;
+                var deeper = FindChild<T>(c);
+                if (deeper != null) return deeper;
+            }
+            return null;
+        }
+
+        readonly HashSet<string> cutPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         ListBox Primary => view == 0 ? IconMode : view == 3 ? Strip : ListMode;
 
         void Show(List<Item> items)
         {
             Items = items;
-            ListMode.ItemsSource = view == 1 ? items : null;
+            foreach (var i in items) Decorate(i, 0);
+            ListMode.ItemsSource = view == 1 ? Flatten(items, 0) : null;
             IconMode.ItemsSource = view == 0 ? items : null;
             Strip.ItemsSource = view == 3 ? items : null;
             ListMode.Visibility = view == 1 ? Visibility.Visible : Visibility.Collapsed;
@@ -255,6 +370,7 @@ namespace MacExplorer
             GalleryMode.Visibility = view == 3 ? Visibility.Visible : Visibility.Collapsed;
             if (view == 2) ShowRootColumn();
             else active = Primary;
+            FitName();
             if (view == 3) { GalleryImage.Source = null; GalleryName.Text = ""; if (items.Count > 0) Strip.SelectedIndex = 0; }
             UpdateStatus();
         }
@@ -285,10 +401,12 @@ namespace MacExplorer
             if (name.Length == 0) name = Folder;
             Title = TitleText.Text = name;
             TitleIcon.Source = Item.IconFor(Folder, true);
+            LayoutBar();
+            SyncSidebar();
             BtnBack.IsEnabled = historyAt > 0;
             BtnForward.IsEnabled = historyAt < history.Count - 1;
             var views = new[] { View0, View1, View2, View3 };
-            for (int i = 0; i < 4; i++) views[i].Tag = i == view ? "on" : null;
+            for (int i = 0; i < 4; i++) views[i].Tag = i == view ? "on" : "";
 
             PathBar.Children.Clear();
             var chain = new List<DirectoryInfo>();
@@ -329,35 +447,61 @@ namespace MacExplorer
         void BuildColumns()
         {
             var g = new GridView { ColumnHeaderContainerStyle = (Style)FindResource("Header") };
-            GridViewColumn Col(string title, string key, double width, string path, DataTemplate tpl = null, bool right = false)
+            GridViewColumn Col(string key, double width, string path, DataTemplate tpl = null, bool right = false)
             {
-                var c = new GridViewColumn { Header = new GridViewColumnHeader { Content = title, Tag = key, Style = (Style)FindResource("Header") }, Width = width };
-                if (tpl != null) c.CellTemplate = tpl;
+                var col = new GridViewColumn { Header = new GridViewColumnHeader { Tag = key, Style = (Style)FindResource("Header") }, Width = width };
+                if (tpl != null) col.CellTemplate = tpl;
                 else
                 {
                     var f = new FrameworkElementFactory(typeof(TextBlock));
                     f.SetBinding(TextBlock.TextProperty, new Binding(path));
-                    f.SetValue(TextBlock.OpacityProperty, 0.75);
-                    f.SetValue(TextBlock.MarginProperty, new Thickness(2, 0, right ? 8 : 0, 0));
+                    f.SetValue(TextBlock.OpacityProperty, 0.62);
+                    f.SetValue(TextBlock.MarginProperty, new Thickness(3, 0, 0, 0));
                     f.SetValue(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis);
                     if (right)
                     {
                         f.SetValue(TextBlock.TextAlignmentProperty, TextAlignment.Right);
-                        f.SetValue(FrameworkElement.WidthProperty, width - 26);
+                        f.SetValue(FrameworkElement.WidthProperty, width - 27);
+                        f.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
                     }
-                    c.CellTemplate = new DataTemplate { VisualTree = f };
+                    col.CellTemplate = new DataTemplate { VisualTree = f };
                 }
-                return c;
+                g.Columns.Add(col);
+                return col;
             }
-            g.Columns.Add(Col("Имя", "Name", 340, null, (DataTemplate)FindResource("NameCell")));
-            g.Columns.Add(Col("Дата изменения", "Date", 180, "DateText"));
-            g.Columns.Add(Col("Размер", "Size", 90, "SizeText", null, true));
-            g.Columns.Add(Col("Тип", "Kind", 150, "Kind"));
+            nameColumn = Col("Name", 341, null, (DataTemplate)FindResource("NameCell"));
+            Col("Date", 179, "DateText");
+            Col("Size", 97, "SizeText", null, true);
+            Col("Kind", 116, "Kind");
             ListMode.View = g;
+            MarkSort();
             ListMode.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler((s, e) =>
             {
                 if (e.OriginalSource is GridViewColumnHeader h && h.Tag is string key) SortBy(key);
             }));
+        }
+
+        void MarkSort()
+        {
+            var titles = new Dictionary<string, string> { { "Name", "Имя" }, { "Date", "Дата изменения" }, { "Size", "Размер" }, { "Kind", "Тип" } };
+            foreach (var col in ((GridView)ListMode.View).Columns)
+            {
+                var h = (GridViewColumnHeader)col.Header;
+                var key = (string)h.Tag;
+                var p = new DockPanel();
+                if (key == sortKey)
+                {
+                    var mark = new System.Windows.Shapes.Path
+                    {
+                        Data = Geometry.Parse(sortDesc ? Glyphs.Down : "M0.5,4 L4,0.5 L7.5,4"), Stroke = Brushes.DimGray, StrokeThickness = 1.2,
+                        VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 3, 0)
+                    };
+                    DockPanel.SetDock(mark, Dock.Right);
+                    p.Children.Add(mark);
+                }
+                p.Children.Add(new TextBlock { Text = titles[key], FontWeight = key == sortKey ? FontWeights.SemiBold : FontWeights.Normal });
+                h.Content = p;
+            }
         }
 
         ListBox MakeColumn(string dir, List<Item> items)
@@ -421,6 +565,17 @@ namespace MacExplorer
             return null;
         }
 
+        static bool IsDisclosure(object source)
+        {
+            var d = source as DependencyObject;
+            while (d is Visual && !(d is ListBoxItem))
+            {
+                if (d is FrameworkElement f && f.Tag as string == "disclosure") return true;
+                d = VisualTreeHelper.GetParent(d);
+            }
+            return false;
+        }
+
         static bool InChrome(object source)
         {
             var d = source as DependencyObject;
@@ -449,13 +604,14 @@ namespace MacExplorer
             };
             box.MouseDoubleClick += (s, e) =>
             {
-                if (e.ChangedButton == MouseButton.Left && !InChrome(e.OriginalSource) && ItemAt(e.OriginalSource) != null) OpenSelected();
+                if (e.ChangedButton == MouseButton.Left && !InChrome(e.OriginalSource) && !IsDisclosure(e.OriginalSource) && ItemAt(e.OriginalSource) != null) OpenSelected();
             };
             box.PreviewMouseLeftButtonDown += (s, e) =>
             {
                 dragItem = null; collapseOnUp = false;
                 if (InChrome(e.OriginalSource)) return;
                 var item = ItemAt(e.OriginalSource);
+                if (item != null && item.IsDir && IsDisclosure(e.OriginalSource)) { e.Handled = true; ToggleFolder(item); return; }
                 active = box;
                 if (item == null) { box.UnselectAll(); box.Focus(); return; }
                 dragStart = e.GetPosition(this);
@@ -549,6 +705,10 @@ namespace MacExplorer
             Try(() =>
             {
                 var dst = FileOps.Rename(item.Path, item.EditName);
+                if (dst != item.Path)
+                {
+                    if (settings.Tags.TryGetValue(item.Path, out var t)) { settings.Tags.Remove(item.Path); settings.Tags[dst] = t; settings.Save(); }
+                }
                 if (dst != item.Path) { Reload(); Loaded_.ContinueWith(_ => Select(new List<string> { dst }), TaskScheduler.FromCurrentSynchronizationContext()); }
             });
         }
@@ -595,7 +755,68 @@ namespace MacExplorer
             Loaded_.ContinueWith(_ => { Select(new List<string> { path }); BeginRename(); }, TaskScheduler.FromCurrentSynchronizationContext());
         }
 
-        void Copy(bool cut) => FileOps.ToClipboard(Selected().Select(i => i.Path), cut);
+        void Copy(bool cut)
+        {
+            var sel = Selected();
+            FileOps.ToClipboard(sel.Select(i => i.Path), cut);
+            cutPaths.Clear();
+            foreach (var i in Items) i.Dim = i.IsHidden ? 0.66 : 1;
+            foreach (var i in sel) { i.Dim = cut ? 0.66 : 1; if (cut) cutPaths.Add(i.Path); }
+        }
+
+        void TogglePathBar()
+        {
+            settings.PathBar = !settings.PathBar;
+            PathPanel.Visibility = settings.PathBar ? Visibility.Visible : Visibility.Collapsed;
+            settings.Save();
+        }
+
+        static readonly (string Name, string Color)[] TagColors =
+        {
+            ("Красный", "#FF5F57"), ("Оранжевый", "#FF9F0A"), ("Жёлтый", "#FFD60A"), ("Зелёный", "#32D74B"),
+            ("Синий", "#0A84FF"), ("Фиолетовый", "#BF5AF2"), ("Серый", "#98989D")
+        };
+        public static Brush TagBrushFor(int i) => i < 0 || i >= TagColors.Length ? null : (Brush)new BrushConverter().ConvertFromString(TagColors[i].Color);
+
+        void SetTag(int tag)
+        {
+            foreach (var i in Selected())
+            {
+                if (tag < 0) settings.Tags.Remove(i.Path); else settings.Tags[i.Path] = tag;
+                i.Tag = tag;
+            }
+            settings.Save();
+        }
+
+        ContextMenu TagMenu()
+        {
+            var m = new ContextMenu();
+            bool any = Selected().Count > 0;
+            for (int n = 0; n < TagColors.Length; n++)
+            {
+                int tag = n;
+                var item = Entry(TagColors[n].Name, () => SetTag(tag), null, false, any);
+                var p = new StackPanel { Orientation = Orientation.Horizontal };
+                p.Children.Add(new System.Windows.Shapes.Ellipse { Width = 11, Height = 11, Fill = TagBrushFor(n), Margin = new Thickness(0, 0, 7, 0) });
+                p.Children.Add(new TextBlock { Text = TagColors[n].Name });
+                item.Header = p;
+                m.Items.Add(item);
+            }
+            m.Items.Add(new Separator());
+            m.Items.Add(Entry("Убрать тег", () => SetTag(-1), null, false, any));
+            return m;
+        }
+
+        ContextMenu ShareMenu()
+        {
+            var m = new ContextMenu();
+            var sel = Selected();
+            m.Items.Add(Entry("Скопировать файлы", () => Copy(false), null, false, sel.Count > 0));
+            m.Items.Add(Entry("Скопировать путь", () => Clipboard.SetText(sel.Count > 0 ? string.Join("\r\n", sel.Select(i => i.Path)) : Folder)));
+            m.Items.Add(Entry("Сжать в ZIP", () => { FileOps.Zip(sel.Select(i => i.Path).ToList(), TargetDir); Reload(); }, null, false, sel.Count > 0));
+            m.Items.Add(Entry("Показать в проводнике Windows", () => Process.Start("explorer.exe", sel.Count > 0 ? "/select,\"" + sel[0].Path + "\"" : "\"" + Folder + "\"")));
+            return m;
+        }
         void Paste(bool move) { FileOps.Paste(TargetDir, move); Reload(); }
         void Trash() { FileOps.Trash(Selected().Select(i => i.Path)); Reload(); }
         void Duplicate()
@@ -607,7 +828,7 @@ namespace MacExplorer
         void ShowInfo()
         {
             var sel = Selected();
-            new InfoWindow(sel.Count > 0 ? sel.Select(i => i.Path).ToList() : new List<string> { Folder }) { Owner = this }.Show();
+            new InfoWindow(sel.Count > 0 ? sel.Select(i => i.Path).ToList() : new List<string> { Folder }, Reload) { Owner = this }.Show();
         }
 
         void QuickLook()
@@ -657,6 +878,7 @@ namespace MacExplorer
             var m = ContextFor();
             m.Items.Add(new Separator());
             m.Items.Add(Entry("Показывать скрытые файлы", () => { hidden = !hidden; Reload(); }, "Ctrl+Shift+.", hidden));
+            m.Items.Add(Entry("Строка пути", TogglePathBar, "Ctrl+Alt+P", settings.PathBar));
             m.Items.Add(Entry("Новое окно", () => new MainWindow(Folder).Show(), "Ctrl+N"));
             m.Items.Add(Entry("Открыть папку значков", () => Process.Start("explorer.exe", "\"" + Assets.IconDir + "\"")));
             m.Items.Add(Entry("Открыть папку шрифтов", () => Process.Start("explorer.exe", "\"" + Assets.FontDir + "\"")));
@@ -688,6 +910,7 @@ namespace MacExplorer
             else if (ctrl && shift && key == Key.OemPeriod) a = () => { hidden = !hidden; Reload(); };
             else if (ctrl && key == Key.N) a = () => new MainWindow(Folder).Show();
             else if (ctrl && key == Key.W) a = Close;
+            else if (ctrl && alt && key == Key.P) a = TogglePathBar;
             else if (ctrl && key == Key.A) a = () => active?.SelectAll();
             else if (ctrl && alt && key == Key.C) a = () => Clipboard.SetText(string.Join("\r\n", Selected().Select(i => i.Path)));
             else if (ctrl && key == Key.C) a = () => Copy(false);
@@ -700,6 +923,8 @@ namespace MacExplorer
             else if (key == Key.F5) a = Reload;
             else if ((key == Key.Enter || key == Key.F2) && !ctrl) a = BeginRename;
             else if (key == Key.Space) a = QuickLook;
+            else if (view == 1 && (key == Key.Right || key == Key.Left) && mods == ModifierKeys.None && Selected().Count == 1 && Selected()[0].IsDir
+                     && Selected()[0].IsExpanded != (key == Key.Right)) a = () => ToggleFolder(Selected()[0]);
             if (a == null) return;
             e.Handled = true;
             Try(a);
@@ -707,21 +932,33 @@ namespace MacExplorer
 
         // ---------- боковая панель ----------
 
+        bool syncing;
+
+        void SyncSidebar()
+        {
+            syncing = true;
+            Sidebar.SelectedItem = Sidebar.Items.Cast<ListBoxItem>().FirstOrDefault(li => li.Tag is string p && Eq(p.TrimEnd('\\'), Folder.TrimEnd('\\')));
+            syncing = false;
+        }
+
         void BuildSidebar()
         {
+            syncing = true;
             Sidebar.Items.Clear();
             void Header(string text) => Sidebar.Items.Add(new ListBoxItem
             {
-                Content = new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Brushes.Gray, Margin = new Thickness(8, 6, 0, 2) },
-                IsEnabled = false, Style = (Style)FindResource("Row")
+                Content = new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Argb(0x80, 0, 0, 0), Margin = new Thickness(9, 9, 0, 3) },
+                Height = 26, IsEnabled = false, Style = SidebarStyle()
             });
-            void Add(string name, string path, string icon, bool custom = false)
+            void Add(string name, string path, string icon, string shape, bool custom = false)
             {
                 if (string.IsNullOrEmpty(path) || !Directory.Exists(path)) return;
-                var p = new DockPanel { Height = 22, Margin = new Thickness(12, 0, 6, 0) };
-                p.Children.Add(new Image { Source = Assets.Find(icon) ?? Item.IconFor(path, true), Width = 18, Height = 18, Margin = new Thickness(0, 0, 6, 0) });
-                p.Children.Add(new TextBlock { Text = name, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-                var li = new ListBoxItem { Content = p, Tag = path, Style = SidebarStyle(), AllowDrop = true };
+                var p = new DockPanel { Margin = new Thickness(19, 0, 6, 0) };
+                var glyph = SidebarGlyph(icon, shape);
+                glyph.Margin = new Thickness(0, 0, 10, 0);
+                p.Children.Add(glyph);
+                p.Children.Add(new TextBlock { Text = name, FontSize = 14, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+                var li = new ListBoxItem { Content = p, Tag = path, Height = 32, Margin = new Thickness(0, 1, 0, 1), Style = SidebarStyle(), AllowDrop = true };
                 li.DragOver += (s, e) => { e.Effects = Effect(e, path); e.Handled = true; };
                 li.Drop += (s, e) => Drop_(e, path);
                 if (custom)
@@ -735,15 +972,15 @@ namespace MacExplorer
             string F(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
             var home = F(Environment.SpecialFolder.UserProfile);
             Header("Избранное");
-            Add(System.IO.Path.GetFileName(home), home, "SidebarHomeFolder");
-            Add("Программы", F(Environment.SpecialFolder.ProgramFiles), "SidebarApplicationsFolder");
-            Add("Рабочий стол", F(Environment.SpecialFolder.DesktopDirectory), "SidebarDesktopFolder");
-            Add("Документы", F(Environment.SpecialFolder.MyDocuments), "SidebarDocumentsFolder");
-            Add("Загрузки", System.IO.Path.Combine(home, "Downloads"), "SidebarDownloadsFolder");
-            Add("Изображения", F(Environment.SpecialFolder.MyPictures), "SidebarPicturesFolder");
-            Add("Фильмы", F(Environment.SpecialFolder.MyVideos), "SidebarMoviesFolder");
-            Add("Музыка", F(Environment.SpecialFolder.MyMusic), "SidebarMusicFolder");
-            foreach (var f in settings.Favorites) Add(System.IO.Path.GetFileName(f.TrimEnd('\\')), f, "SidebarGenericFolder", true);
+            Add(System.IO.Path.GetFileName(home), home, "SidebarHomeFolder", Glyphs.Home);
+            Add("Программы", F(Environment.SpecialFolder.ProgramFiles), "SidebarApplicationsFolder", Glyphs.Folder);
+            Add("Изображения", F(Environment.SpecialFolder.MyPictures), "SidebarPicturesFolder", Glyphs.Folder);
+            Add("Фильмы", F(Environment.SpecialFolder.MyVideos), "SidebarMoviesFolder", Glyphs.Folder);
+            Add("Музыка", F(Environment.SpecialFolder.MyMusic), "SidebarMusicFolder", Glyphs.Folder);
+            Add("Загрузки", System.IO.Path.Combine(home, "Downloads"), "SidebarDownloadsFolder", Glyphs.Folder);
+            Add("Рабочий стол", F(Environment.SpecialFolder.DesktopDirectory), "SidebarDesktopFolder", Glyphs.Folder);
+            Add("Документы", F(Environment.SpecialFolder.MyDocuments), "SidebarDocumentsFolder", Glyphs.Folder);
+            foreach (var f in settings.Favorites) Add(System.IO.Path.GetFileName(f.TrimEnd('\\')), f, "SidebarGenericFolder", Glyphs.Folder, true);
             Header("Места");
             foreach (var d in DriveInfo.GetDrives())
             {
@@ -752,20 +989,46 @@ namespace MacExplorer
                     : d.DriveType == DriveType.Network ? "SidebarServerDrive" : "SidebarInternalDisk";
                 var label = "";
                 try { label = d.VolumeLabel; } catch { }
-                Add((label.Length > 0 ? label : "Диск") + " (" + d.Name.TrimEnd('\\') + ")", d.Name, icon);
+                Add((label.Length > 0 ? label : "Диск") + " (" + d.Name.TrimEnd('\\') + ")", d.Name, icon, Glyphs.Disk);
             }
+            syncing = false;
+            if (Folder != null) SyncSidebar();
+        }
+
+        // значок боковой панели в Catalina: чёрный с прозрачностью по форме картинки; у выбранного плотнее
+        static FrameworkElement SidebarGlyph(string icon, string shape)
+        {
+            var img = Assets.Find(icon);
+            System.Windows.Shapes.Shape s;
+            DependencyProperty paint;
+            if (img != null)
+            {
+                s = new System.Windows.Shapes.Rectangle { Width = 22, Height = 22, OpacityMask = new ImageBrush(img) { Stretch = Stretch.Uniform } };
+                paint = System.Windows.Shapes.Shape.FillProperty;
+            }
+            else
+            {
+                s = new System.Windows.Shapes.Path { Data = Geometry.Parse(shape), Width = 22, Height = 22, Stretch = Stretch.Uniform, StrokeThickness = 1.4 };
+                paint = System.Windows.Shapes.Shape.StrokeProperty;
+            }
+            var style = new Style(typeof(System.Windows.Shapes.Shape));
+            style.Setters.Add(new Setter(paint, Argb(0x99, 0, 0, 0)));
+            var on = new DataTrigger { Binding = new Binding("IsSelected") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(ListBoxItem), 1) }, Value = true };
+            on.Setters.Add(new Setter(paint, Argb(0xDD, 0, 0, 0)));
+            style.Triggers.Add(on);
+            s.Style = style;
+            return s;
         }
 
         Style SidebarStyle()
         {
-            var s = new Style(typeof(ListBoxItem), (Style)FindResource("Row"));
-            var t = new Trigger { Property = ListBoxItem.IsSelectedProperty, Value = true };
-            t.Setters.Add(new Setter(ForegroundProperty, Brushes.Black));
-            s.Triggers.Add(t);
+            var s = new Style(typeof(ListBoxItem));
+            s.Setters.Add(new Setter(ForegroundProperty, Argb(0xD6, 0, 0, 0)));
+            s.Setters.Add(new Setter(FocusVisualStyleProperty, null));
             var template = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(
                 "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='ListBoxItem'>" +
-                "<Border x:Name='b' Background='Transparent' Padding='0,1'><ContentPresenter/></Border>" +
-                "<ControlTemplate.Triggers><Trigger Property='IsSelected' Value='True'><Setter TargetName='b' Property='Background' Value='#C3C5CB'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
+                "<Border x:Name='b' Background='Transparent'><ContentPresenter VerticalAlignment='Center'/></Border>" +
+                "<ControlTemplate.Triggers><Trigger Property='IsSelected' Value='True'><Setter TargetName='b' Property='Background' Value='#38000000'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
             s.Setters.Add(new Setter(TemplateProperty, template));
             return s;
         }

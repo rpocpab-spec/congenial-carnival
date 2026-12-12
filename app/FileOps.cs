@@ -51,6 +51,19 @@ namespace MacExplorer
             }
         }
 
+        public static void Zip(List<string> paths, string dir)
+        {
+            if (paths.Count == 0) return;
+            var name = paths.Count == 1 ? Path.GetFileName(paths[0]) + ".zip" : "Архив.zip";
+            using var zip = System.IO.Compression.ZipFile.Open(FreeName(dir, name, false), System.IO.Compression.ZipArchiveMode.Create);
+            foreach (var p in paths)
+            {
+                var root = Path.GetDirectoryName(p).TrimEnd('\\') + "\\";
+                var files = Directory.Exists(p) ? Directory.EnumerateFiles(p, "*", System.IO.SearchOption.AllDirectories) : new[] { p };
+                foreach (var file in files) System.IO.Compression.ZipFileExtensions.CreateEntryFromFile(zip, file, file.Substring(root.Length).Replace('\\', '/'));
+            }
+        }
+
         public static void Trash(IEnumerable<string> paths)
         {
             foreach (var p in paths.ToList())

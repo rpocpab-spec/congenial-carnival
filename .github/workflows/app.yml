@@ -29,6 +29,7 @@ jobs:
           }
           RunTest plain
           Copy-Item out/icons/* build/Icons/
+          if (Test-Path out/toolbar) { Copy-Item out/toolbar/* build/Icons/ }
           Copy-Item out/fonts/SFNS.ttf build/Fonts/
           RunTest user
       - name: Commit result
@@ -41,4 +42,5 @@ jobs:
           git config user.email actions@users.noreply.github.com
           git add -A ci dist
           git commit -m "app: build result [skip ci]"
+          git pull --rebase
           git push

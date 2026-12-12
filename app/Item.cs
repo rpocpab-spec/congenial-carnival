@@ -21,6 +21,18 @@ namespace MacExplorer
         public long Size { get; private set; }
         public DateTime Modified { get; private set; }
 
+        public bool IsHidden { get; private set; }
+        public int Depth { get; set; }
+        public double Indent => Depth * 18;
+        bool open;
+        public bool IsExpanded { get => open; set { open = value; Raise(nameof(IsExpanded)); } }
+        int tag = -1;
+        public int Tag { get => tag; set { tag = value; Raise(nameof(TagBrush)); Raise(nameof(TagVisibility)); } }
+        public Brush TagBrush => MainWindow.TagBrushFor(tag);
+        public System.Windows.Visibility TagVisibility => tag < 0 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+        double dim = 1;
+        public double Dim { get => dim; set { dim = value; Raise(nameof(Dim)); } }
+
         ImageSource icon;
         bool thumbAsked;
         public ImageSource Icon
@@ -49,7 +61,7 @@ namespace MacExplorer
         public static Item From(FileSystemInfo f)
         {
             var dir = (f.Attributes & FileAttributes.Directory) != 0;
-            return new Item { Path = f.FullName, Name = f.Name, IsDir = dir, Size = dir ? 0 : ((FileInfo)f).Length, Modified = f.LastWriteTime };
+            return new Item { IsHidden = (f.Attributes & FileAttributes.Hidden) != 0, Path = f.FullName, Name = f.Name, IsDir = dir, Size = dir ? 0 : ((FileInfo)f).Length, Modified = f.LastWriteTime };
         }
 
         public static bool IsImage(string p)
