@@ -31,7 +31,7 @@ jobs:
           curl -fsSL --retry 3 -o esd.pkg "$URL"
           xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
           hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
-      - name: Extract Finder and CoreTypes
+      - name: Extract FinderKit and DesktopServicesPriv
         run: |
           cd w; mkdir root
           cat > pbzx.py <<'PY'
@@ -47,35 +47,32 @@ jobs:
           for p in mnt/Packages/Core.pkg mnt/Packages/Essentials.pkg; do
             [ -f "$p" ] || continue
             xar -xf "$p" Payload
-            python3 pbzx.py < Payload | bsdtar -xf - -C root '*CoreServices/Finder.app/*' '*CoreServices/CoreTypes.bundle/Contents/Resources/*' || true
+            python3 pbzx.py < Payload | bsdtar -xf - -C root '*PrivateFrameworks/FinderKit.framework/*' '*PrivateFrameworks/DesktopServicesPriv.framework/*' || true
             rm Payload
           done
-          find root -name Finder -type f | grep .
+          find root -type f \( -name FinderKit -o -name DesktopServicesPriv \) | grep .
       - name: Dump
         run: |
           brew tap blacktop/tap
           brew trust --formula blacktop/tap/ipsw || true
           brew install blacktop/tap/ipsw
-          cd w; O="$GITHUB_WORKSPACE/out"; mkdir -p "$O/icons" "$O/res"
-          APP=$(find root -type d -name Finder.app | head -1)
-          CT=$(find root -type d -name CoreTypes.bundle | head -1)
-          BIN="$APP/Contents/MacOS/Finder"
-          ipsw class-dump "$BIN" > "$O/Finder.h"
-          strings -a "$BIN" > "$O/strings.txt"
-          otool -tvV "$BIN" | gzip > "$O/Finder.s.gz"
-          cp "$APP/Contents/Info.plist" "$O/"
-          (cd "$APP" && find . -type f) > "$O/files.txt"
-          cp -R "$APP/Contents/Resources/"*.nib "$APP/Contents/Resources/Base.lproj" "$O/res/" || true
-          find "$APP" -name '*.car' | while read -r c; do xcrun assetutil --info "$c" > "$O/res/$(basename "$c").json"; done
-          for f in "$CT"/Contents/Resources/{Sidebar,Toolbar,Generic}*.icns "$CT"/Contents/Resources/*Folder*.icns; do
-            [ -f "$f" ] && sips -s format png -Z 256 "$f" --out "$O/icons/$(basename "$f" .icns).png" >/dev/null
+          cd w
+          for n in FinderKit DesktopServicesPriv; do
+            BIN=$(find root -type f -name $n | head -1); [ -n "$BIN" ] || continue
+            O="$GITHUB_WORKSPACE/out/$n"; mkdir -p "$O/res"
+            cp "$BIN" "$O/$n.bin"
+            ipsw class-dump "$BIN" --arch x86_64 > "$O/$n.h" || true
+            otool -arch x86_64 -tvV "$BIN" | gzip > "$O/$n.s.gz"
+            R=$(dirname "$BIN")/Resources
+            find "$R" \( -name '*.nib' -o -name '*.plist' \) -not -path '*.lproj/*' -exec cp -R {} "$O/res/" \; || true
+            cp -R "$R/Base.lproj" "$O/res/" || true
+            [ -f "$R/Assets.car" ] && xcrun assetutil --info "$R/Assets.car" > "$O/res/Assets.car.json"
+            head -c 600 "$O/$n.h"; wc -l "$O/$n.h"
           done
-          cp "$APP/Contents/Resources/"*.icns "$O/icons/" || true
-          du -sh "$O"; ls "$O/icons" | wc -l; wc -l "$O/Finder.h"
       - name: Commit
         run: |
           git config user.name github-actions
           git config user.email actions@users.noreply.github.com
           git add out
-          git commit -m "recon: Catalina Finder [skip ci]"
+          git commit -m "recon: Catalina FinderKit [skip ci]"
           git push
