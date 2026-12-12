@@ -22,7 +22,7 @@ namespace MacSafari
         static Task<CoreWebView2Environment> environment;
 
         static Task<CoreWebView2Environment> Environment_() => environment ?? (environment =
-            CoreWebView2Environment.CreateAsync(null, ProfileDir, new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true }));
+            CoreWebView2Environment.CreateAsync(null, ProfileDir, new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true, ScrollBarStyle = CoreWebView2ScrollbarStyle.FluentOverlay }));
 
         internal static bool Silent;
         readonly bool isPrivate;
@@ -32,16 +32,17 @@ namespace MacSafari
 
         readonly DockPanel root = new DockPanel();
         readonly Grid toolbar = new Grid { Height = 38 };
-        readonly Grid tabBar = new Grid { Height = 25 };
-        readonly Grid tabStrip = new Grid();
+        internal readonly TabStrip tabStrip;
+        bool translucent;
+        readonly Grid tabBar = new Grid();
         readonly Border tabBarBorder, favBarBorder, sidebar;
         readonly StackPanel favBar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 8, 0) };
         readonly Grid content = new Grid { Background = Brushes.White };
         readonly Grid pages = new Grid();
-        internal readonly ScrollViewer startPage = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Background = Brushes.White };
-        internal readonly ScrollViewer overview = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Visibility = Visibility.Collapsed };
+        internal readonly ScrollViewer startPage = Ui.Scroll();
+        internal readonly ScrollViewer overview = Ui.Scroll();
         readonly StackPanel sideList = new StackPanel { Margin = new Thickness(8) };
-        readonly Button back, forward, side, share, grid, downloadsButton, keyButton, plus;
+        readonly MacButton back, forward, side, share, grid, downloadsButton, keyButton, plus, newTabButton;
         bool sideHistory;
 
         public BrowserWindow(bool isPrivate = false, string url = null)
@@ -54,60 +55,96 @@ namespace MacSafari
             RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
             WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 38, ResizeBorderThickness = new Thickness(5), GlassFrameThickness = new Thickness(0, 0, 0, 1), CornerRadius = new CornerRadius(0), UseAeroCaptionButtons = false });
 
-            back = Ui.Button(Ui.Icon("GoLeft", 0.75), 29, () => current?.Core?.GoBack(), "Назад");
-            forward = Ui.Button(Ui.Icon("GoRight", 0.75), 29, () => current?.Core?.GoForward(), "Вперёд");
-            side = Ui.Button(Ui.Glyph("M0.5,0.5 H14.5 V11.5 H0.5 Z M5.5,0.5 V11.5 M2,3 H4 M2,5 H4 M2,7 H4"), 32, ToggleSidebar, "Боковое меню");
-            share = Ui.Button(Ui.Glyph("M3.5,4.5 H0.5 V15.5 H11.5 V4.5 H8.5 M6,10 V0.8 M3,3.5 L6,0.5 L9,3.5"), 32, ShowShare, "Поделиться");
-            grid = Ui.Button(Ui.Icon("ToolbarButtonTabOverviewTemplate"), 32, ToggleOverview, "Все вкладки");
-            downloadsButton = Ui.Button(Ui.Glyph("M8,0.5 a7.5,7.5 0 1,0 0.01,0 Z M8,4 V11 M5,8.5 L8,11.5 L11,8.5"), 30, ShowDownloads, "Загрузки");
+            tabStrip = new TabStrip(this);
+            back = Ui.Button(Ui.Icon("GoLeft", 0.7), 26, () => current?.Core?.GoBack(), "Назад");
+            forward = Ui.Button(Ui.Icon("GoRight", 0.7), 26, () => current?.Core?.GoForward(), "Вперёд");
+            var sideIcon = Ui.Icon("Sidebar"); 
+            side = Ui.Button(sideIcon, 39, ToggleSidebar, "Боковое меню");
+            share = Ui.Button(Ui.Icon("Share"), 38, ShowShare, "Поделиться");
+            grid = Ui.Button(Ui.Icon("ToolbarButtonTabOverviewTemplate"), 39, ToggleOverview, "Все вкладки");
+            downloadsButton = Ui.Button(Ui.Icon("ToolbarDownloadsArrowTemplate"), 38, ShowDownloads, "Загрузки");
             downloadsButton.Visibility = Visibility.Collapsed;
-            keyButton = Ui.Button(Ui.Glyph("M4.5,3.5 a3,3 0 1,0 0.01,0 Z M7.5,6.5 H15 V9.5 M12,6.5 V8.5"), 30, ShowPasswords, "Пароли iCloud");
+            keyButton = Ui.Button(new System.Windows.Shapes.Path { Data = Geometry.Parse("M4.5,3.5 a3,3 0 1,0 0.01,0 Z M7.5,6.5 H15 V9.5 M12,6.5 V8.5"), Stroke = Ui.Rgb(0xA6000000), StrokeThickness = 1.3, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, 30, ShowPasswords, "Пароли iCloud");
             keyButton.Visibility = Visibility.Collapsed;
-            plus = Ui.Button(Ui.Glyph("M0,5.5 H11 M5.5,0 V11"), 26, () => NewTab(null, true), "Новая вкладка", true);
+            plus = Ui.Button(Ui.Icon("Plus", 0.6), 25, () => NewTab(null, true), "Новая вкладка", true);
+            newTabButton = Ui.Button(Ui.Icon("Plus", 0.6), 25, () => NewTab(null, true), "Новая вкладка", true);
+            newTabButton.Height = 25; newTabButton.HorizontalAlignment = HorizontalAlignment.Right; newTabButton.VerticalAlignment = VerticalAlignment.Bottom;
+            newTabButton.Background = Ui.Rgb(0x14000000);
 
             BuildToolbar();
             var toolbarBorder = new Border { Child = toolbar };
             DockPanel.SetDock(toolbarBorder, Dock.Top);
             root.Children.Add(toolbarBorder);
 
-            favBarBorder = new Border { Height = 22, Child = favBar, BorderThickness = new Thickness(0, 0, 0, 1), BorderBrush = Ui.Rgb(0xFFBFBDBF) };
+            favBarBorder = new Border { Height = 22, ClipToBounds = true, Child = favBar, BorderThickness = new Thickness(0, 0, 0, 1), BorderBrush = Ui.Rgb(0xFFBFBDBF) };
             DockPanel.SetDock(favBarBorder, Dock.Top);
             root.Children.Add(favBarBorder);
 
             tabBar.ColumnDefinitions.Add(new ColumnDefinition());
-            tabBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(26) });
+            tabBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(25) });
             tabBar.Children.Add(tabStrip);
-            Grid.SetColumn(plus, 1); plus.Height = 24; tabBar.Children.Add(plus);
-            tabBarBorder = new Border { Child = tabBar, BorderThickness = new Thickness(0, 1, 0, 1), BorderBrush = Ui.Rgb(0xFFB4B2B4), Background = Ui.Rgb(0xFFBEBCBE) };
+            Grid.SetColumn(plus, 1); plus.Height = 23; tabBar.Children.Add(plus);
+            tabBarBorder = new Border { Height = 25, ClipToBounds = true, Visibility = Visibility.Collapsed, Child = tabBar, BorderThickness = new Thickness(0, 1, 0, 1), BorderBrush = Ui.Rgb(0xFFACACAC), Background = Ui.Rgb(0xFFBEBEBE) };
             DockPanel.SetDock(tabBarBorder, Dock.Top);
             root.Children.Add(tabBarBorder);
 
             sidebar = new Border
             {
-                Width = 300, Visibility = Visibility.Collapsed, BorderThickness = new Thickness(0, 0, 1, 0), BorderBrush = Ui.Rgb(0xFFD0D0D0), Background = Ui.Rgb(0xFFF1F0F1),
-                Child = new ScrollViewer { Content = sideList, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
+                Width = 300, ClipToBounds = true, Visibility = Visibility.Collapsed, BorderThickness = new Thickness(0, 0, 1, 0), BorderBrush = Ui.Rgb(0xFFD0D0D0), Background = Ui.Rgb(0xFFF1F0F1),
+                Child = Ui.Scroll(sideList)
             };
             DockPanel.SetDock(sidebar, Dock.Left);
             root.Children.Add(sidebar);
 
             overview.Background = Ui.Rgb(0xFFDCDADC);
+            overview.Visibility = Visibility.Collapsed;
+            startPage.Visibility = Visibility.Collapsed;
             content.Children.Add(pages);
             content.Children.Add(startPage);
             content.Children.Add(overview);
+            DockPanel.SetDock(BuildFindBar(), Dock.Top);
+            root.Children.Add(findBar);
             root.Children.Add(content);
             Content = root;
 
             Activated += (s, e) => Paint();
             Deactivated += (s, e) => Paint();
+            Activated += (s, e) => { if (translucent) Backdrop.KeepBackdrop(this); };
+            Deactivated += (s, e) => { if (translucent) Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => Backdrop.KeepBackdrop(this))); };
+            Icons.Changed += IconsChanged;
             StateChanged += (s, e) => root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
             PreviewKeyDown += OnKey;
             Loaded += (s, e) => Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => started.TrySetResult(true)));
-            SourceInitialized += (s, e) => BuildNativeMenu(new System.Windows.Interop.WindowInteropHelper(this).Handle);
-            Closed += (s, e) => { Store.Save(); foreach (var t in tabs) t.View.Dispose(); };
+            SourceInitialized += (s, e) =>
+            {
+                var h = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+                Backdrop.HideSystemButtons(this);
+                Backdrop.ComposedFrame(this);
+                BuildNativeMenu(h);
+                int small = 3; // скругление углов поменьше, как в Catalina
+                DwmSetWindowAttribute(h, 33, ref small, 4);
+                translucent = Backdrop.Apply(this);
+                if (translucent)
+                {
+                    startPage.Background = Ui.Rgb(0xC0B6B5B9);
+                    overview.Background = Ui.Rgb(0xC0D4D3D6);
+                    sidebar.Background = Ui.Rgb(0xD0ECEBEE);
+                }
+            };
+            startPage.Background = Ui.Rgb(0xFFC6C5C9);
+            Closing += (s, e) =>
+            {
+                if (!isPrivate) Store.Data.Session = tabs.Where(x => !x.StartPage && !x.Pinned).Select(x => x.Url).ToList();
+            };
+            Closed += (s, e) => { Icons.Changed -= IconsChanged; Store.Save(); foreach (var t in tabs) t.View.Dispose(); };
 
             if (!isPrivate && url == null)
                 foreach (var pinned in Store.Data.Pinned.ToList()) { var p = NewTab(pinned, false); p.Pinned = true; }
-            NewTab(url, true);
+            var session = !isPrivate && url == null && Store.Data.OpenAtStart == 1 && !Application.Current.Windows.OfType<BrowserWindow>().Any(x => x != this)
+                ? Store.Data.Session.ToList() : new System.Collections.Generic.List<string>();
+            if (session.Count > 0) foreach (var u in session) NewTab(u, true);
+            else NewTab(url, true);
+            tabsAnimate = true;
             Paint();
             UpdateFavorites();
         }
@@ -116,9 +153,14 @@ namespace MacSafari
 
         internal Tab NewTab(string url, bool select, Tab parent = null)
         {
+            // что открывать в новой вкладке — из настроек
+            bool blank = false;
+            if (url == null && current != null && Store.Data.NewTabs == 1) url = Store.Data.Homepage;
+            else if (url == null && current != null && Store.Data.NewTabs == 2) blank = true;
             var t = new Tab { Parent = parent, View = new WebView2 { Visibility = Visibility.Hidden } };
+            if (blank) { url = "about:blank"; }
             if (isPrivate) t.View.CreationProperties = new CoreWebView2CreationProperties { UserDataFolder = ProfileDir + "-private", IsInPrivateModeEnabled = true };
-            if (url != null) { t.StartPage = false; t.Url = url; t.Title = url; t.Pending = url; }
+            if (url != null) { t.StartPage = false; t.Url = url; t.Title = blank ? "Без названия" : url; t.Pending = url; }
             tabs.Add(t);
             pages.Children.Add(t.View);
             var ready = Start(t);
@@ -147,7 +189,30 @@ namespace MacSafari
             }
             var c = t.Core;
             c.Settings.IsStatusBarEnabled = false;
-            c.NavigationStarting += (s, e) => { t.Loading = true; t.Progress = 0.15; t.StartPage = false; if (!e.Uri.StartsWith("data:")) t.Url = e.Uri; Refresh(t); };
+            c.ContextMenuRequested += OnPageMenu;
+            c.FaviconChanged += async (s, e) =>
+            {
+                try
+                {
+                    if (string.IsNullOrEmpty(c.FaviconUri)) t.Favicon = null;
+                    else
+                    {
+                        using (var picture = await c.GetFaviconAsync(CoreWebView2FaviconImageFormat.Png))
+                        {
+                            var ms = new MemoryStream();
+                            await picture.CopyToAsync(ms);
+                            ms.Position = 0;
+                            var b = new BitmapImage();
+                            b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.StreamSource = ms; b.EndInit(); b.Freeze();
+                            t.Favicon = b;
+                        }
+                    }
+                    UpdateTabs();
+                }
+                catch (Exception) { }
+            };
+            if (Store.Data.Downloads != null) try { c.Profile.DefaultDownloadFolderPath = Store.Data.Downloads; } catch (Exception) { }
+            c.NavigationStarting += (s, e) => { t.ReaderAvailable = t.ReaderOn = false; t.Loading = true; t.Progress = 0.15; t.StartPage = false; if (!e.Uri.StartsWith("data:")) t.Url = e.Uri; Refresh(t); };
             c.ContentLoading += (s, e) => { t.Progress = 0.6; Refresh(t); };
             c.DOMContentLoaded += (s, e) => { t.Progress = 0.85; Refresh(t); };
             c.NavigationCompleted += (s, e) =>
@@ -156,6 +221,7 @@ namespace MacSafari
                 if (e.IsSuccess && !isPrivate) Store.Visit(c.Source, c.DocumentTitle);
                 Refresh(t);
                 if (t == current) Snapshot(t);
+                if (e.IsSuccess) { DetectReader(t); if (!isPrivate) OfferIcon(t); }
             };
             c.SourceChanged += (s, e) => { if (c.Source != "about:blank") t.Url = c.Source; Refresh(t); };
             c.DocumentTitleChanged += (s, e) => { if (!string.IsNullOrEmpty(c.DocumentTitle)) t.Title = c.DocumentTitle; Refresh(t); };
@@ -181,10 +247,12 @@ namespace MacSafari
 
         internal void Select(Tab t)
         {
-            if (current != null && current != t) Snapshot(current);
+            if (current != null && current != t) { Snapshot(current); if (tabsAnimate) Anim.Set(progress, WidthProperty, 0); }
+            if (current != t) HideFind();
             current = t;
             if (address.IsKeyboardFocused) { suggestions.IsOpen = false; Keyboard.ClearFocus(); }
             overview.Visibility = Visibility.Collapsed;
+            address.Opacity = 0;
             foreach (var x in tabs) x.View.Visibility = x == t && !t.StartPage ? Visibility.Visible : Visibility.Hidden;
             Refresh(t);
             if (t.StartPage) Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusAddress));
@@ -241,7 +309,38 @@ namespace MacSafari
             UpdateTabs();
         }
 
-        void SavePinned()
+        /// <summary>Вкладка уезжает в отдельное окно (перетаскиванием вниз или из меню).</summary>
+        internal void Detach(Tab t)
+        {
+            if (tabs.Count < 2) return;
+            var w = new BrowserWindow(isPrivate, t.StartPage ? null : t.Url);
+            w.Show();
+            CloseTab(t);
+        }
+
+        void IconsChanged()
+        {
+            if (current != null && current.StartPage) FillStartPage();
+        }
+
+        async void OfferIcon(Tab t)
+        {
+            try
+            {
+                var href = await t.Core.ExecuteScriptAsync("(function(){var l=document.querySelector('link[rel^=\\'apple-touch-icon\\']');return l?l.href:''})()");
+                if (href.Length > 2) Icons.Offer(t.Url, href.Trim('"'));
+            }
+            catch (Exception) { }
+        }
+
+        internal void ApplyDownloads()
+        {
+            foreach (var t in tabs) if (t.Core != null && Store.Data.Downloads != null) try { t.Core.Profile.DefaultDownloadFolderPath = Store.Data.Downloads; } catch (Exception) { }
+        }
+
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+        internal void SavePinned()
         {
             if (isPrivate) return;
             Store.Data.Pinned = tabs.Where(x => x.Pinned && !x.StartPage).Select(x => x.Url).ToList();
@@ -250,7 +349,9 @@ namespace MacSafari
 
         void Step(int d) => Select(tabs[(tabs.IndexOf(current) + d + tabs.Count) % tabs.Count]);
 
-        async void Snapshot(Tab t)
+        async void Snapshot(Tab t) => await SnapshotAsync(t);
+
+        async Task SnapshotAsync(Tab t)
         {
             if (t.StartPage || t.Core == null || t.View.Visibility != Visibility.Visible) return;
             try
@@ -273,7 +374,7 @@ namespace MacSafari
             if (text.Length == 0) return null;
             if (text.StartsWith("http://") || text.StartsWith("https://") || text.StartsWith("file:") || text.StartsWith("about:") || text.StartsWith("edge:") || text.StartsWith("chrome-extension:")) return text;
             if (!text.Contains(" ") && (text.Contains(".") || text.StartsWith("localhost"))) return "https://" + text;
-            return "https://www.google.com/search?q=" + Uri.EscapeDataString(text);
+            return Store.Engine.Query + Uri.EscapeDataString(text);
         }
 
         internal void Go(string url)
@@ -287,7 +388,7 @@ namespace MacSafari
             t.View.Focus();
         }
 
-        void Home() { current.StartPage = true; current.Url = ""; current.Title = "Начальная страница"; Select(current); }
+        void Home() { current.StartPage = true; current.Url = ""; current.Title = "Избранное"; current.Favicon = null; Select(current); }
 
         void Zoom(double factor)
         {
@@ -315,7 +416,7 @@ namespace MacSafari
                 else if (k == Key.W) run = shift ? (Action)Close : CloseKey;
                 else if (k == Key.N) run = () => new BrowserWindow(shift).Show();
                 else if (k == Key.L) run = shift ? (Action)ToggleSidebar : FocusAddress;
-                else if (k == Key.R && !shift) run = Reload;
+                else if (k == Key.R) run = shift ? (Action)ToggleReader : Reload;
                 else if (k == Key.D && !shift) run = AddFavorite;
                 else if (k == Key.Y || k == Key.H) run = () => ShowSidebar(true);
                 else if (k == Key.B && shift) run = ToggleFavoritesBar;
@@ -325,11 +426,15 @@ namespace MacSafari
                 else if (k == Key.OemPlus || k == Key.Add) run = () => Zoom(1.1);
                 else if (k == Key.OemMinus || k == Key.Subtract) run = () => Zoom(1 / 1.1);
                 else if (k == Key.D0) run = () => Zoom(0);
-                else if (k >= Key.D1 && k <= Key.D9) run = () => { int i = k - Key.D1; if (i < tabs.Count) Select(tabs[i]); };
+                else if (k == Key.F) run = ShowFind;
+                else if (k == Key.G && findBar.Visibility == Visibility.Visible) run = () => Find(shift);
+                else if (k == Key.OemComma) run = () => Prefs.Show(this);
+                else if (k >= Key.D1 && k <= Key.D9 && !Store.Data.NoNumberKeys) run = () => { int i = k - Key.D1; if (i < tabs.Count) Select(tabs[i]); };
                 else if (k == Key.OemOpenBrackets) run = () => current.Core?.GoBack();
                 else if (k == Key.OemCloseBrackets) run = () => current.Core?.GoForward();
             }
             else if (k == Key.F5) run = Reload;
+            else if (k == Key.Escape && findBar.Visibility == Visibility.Visible) run = HideFind;
             if (run == null) return;
             e.Handled = true;
             Dispatcher.BeginInvoke(DispatcherPriority.Normal, run);

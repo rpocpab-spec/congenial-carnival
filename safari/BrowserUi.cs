@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -17,74 +16,114 @@ namespace MacSafari
 {
     public partial class BrowserWindow
     {
+        const string Placeholder = "Поиск или имя веб-сайта";
         internal TextBox address;
-        TextBlock shown;
-        Border field, progress;
-        Button reload;
-        Image lockIcon, magnifier;
+        StackPanel shown;
+        Grid field;
+        Slice fieldBack;
+        Border ring, progress;
+        Grid progressClip;
+        MacButton reload, sound, reader;
+        Image magnifier;
         internal Popup suggestions;
         readonly StackPanel suggestionList = new StackPanel();
         List<Link> found = new List<Link>();
         int chosen = -1;
-        readonly List<CoreWebView2DownloadOperation> downloads = new List<CoreWebView2DownloadOperation>();
+        readonly TranslateTransform slide = new TranslateTransform();
+        StackPanel rightButtons;
 
         void BuildToolbar()
         {
             var left = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left };
             left.Children.Add(Ui.TrafficLights(this));
-            back.Margin = new Thickness(12, 0, 1, 0);
+            back.Margin = new Thickness(5, 0, 1, 0);
             left.Children.Add(back); left.Children.Add(forward);
-            side.Margin = new Thickness(8, 0, 0, 0);
+            side.Margin = new Thickness(9, 0, 0, 0);
             left.Children.Add(side);
+            keyButton.Margin = new Thickness(8, 0, 0, 0);
+            left.Children.Add(keyButton);
 
-            var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 8, 0) };
-            foreach (var b in new[] { downloadsButton, keyButton, share, grid }) { b.Margin = new Thickness(8, 0, 0, 0); right.Children.Add(b); }
+            rightButtons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+            foreach (var b in new[] { downloadsButton, share, grid }) { b.Margin = new Thickness(8, 0, 0, 0); rightButtons.Children.Add(b); }
 
-            address = new TextBox { BorderThickness = new Thickness(0), Background = Brushes.Transparent, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(22, 0, 22, 0), Opacity = 0 };
-            shown = Ui.Text("", 13);
-            shown.HorizontalAlignment = HorizontalAlignment.Center;
-            shown.Margin = new Thickness(24, 0, 24, 0);
-            shown.IsHitTestVisible = false;
-            progress = new Border { Height = 2, Background = Ui.Rgb(0xFF3B97FC), VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Left, IsHitTestVisible = false };
-            lockIcon = Ui.Icon("SmartSearchFieldLock", 0.5); lockIcon.Width = 8; lockIcon.Height = 10;
-            lockIcon.HorizontalAlignment = HorizontalAlignment.Left;
+            address = new TextBox { BorderThickness = new Thickness(0), Background = Brushes.Transparent, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 22, 0), Opacity = 0, Padding = new Thickness(0), RenderTransform = slide };
+            var hint = Ui.Text(Placeholder, 13, Ui.Tertiary);
+            hint.Margin = new Thickness(23, 0, 0, 0); hint.IsHitTestVisible = false; hint.Visibility = Visibility.Collapsed;
+            address.TextChanged += (s, e) => hint.Visibility = address.IsKeyboardFocused && address.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            address.IsKeyboardFocusedChanged += (s, e) => hint.Visibility = address.IsKeyboardFocused && address.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            shown = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(24, 0, 24, 0), IsHitTestVisible = false };
+
+            progress = new Border { Height = 2, Background = Ui.Rgb(0xFF3B99FC), VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Left, Width = 0 };
+            progressClip = new Grid { IsHitTestVisible = false, ClipToBounds = true, Margin = new Thickness(1, 1, 1, 0) };
+            progressClip.Children.Add(progress);
+
             magnifier = Ui.Icon("SearchMagGlassTemplate", 0.45);
+            magnifier.Width = 11; magnifier.Height = 11;
             magnifier.HorizontalAlignment = HorizontalAlignment.Left; magnifier.Margin = new Thickness(6, 0, 0, 0);
-            reload = Ui.Button(Ui.Icon("RefreshButton", 0.65), 20, Reload, null, true);
-            reload.Height = 18; reload.HorizontalAlignment = HorizontalAlignment.Right; reload.Margin = new Thickness(0, 0, 2, 0);
-            var inner = new Grid();
-            inner.Children.Add(progress); inner.Children.Add(shown); inner.Children.Add(address);
-            inner.Children.Add(magnifier); inner.Children.Add(reload);
-            field = new Border { Child = inner, Height = 22, CornerRadius = new CornerRadius(4), Background = Brushes.White, BorderBrush = Ui.Rgb(0x30000000), BorderThickness = new Thickness(0.5, 0.5, 0.5, 1), ClipToBounds = true };
+
+            var readerIcon = Ui.Icon("SmartSearchFieldReader", 0.75);
+            reader = Ui.Button(readerIcon, 22, ToggleReader, "Показать режим Reader", true);
+            reader.Height = 18; reader.HorizontalAlignment = HorizontalAlignment.Left; reader.Margin = new Thickness(2, 0, 0, 0); reader.Visibility = Visibility.Collapsed;
+
+            reload = Ui.Button(Ui.Icon("RefreshButton", 0.65), 18, Reload, null, true);
+            reload.Height = 18; reload.HorizontalAlignment = HorizontalAlignment.Right; reload.Margin = new Thickness(0, 0, 3, 0);
+            sound = Ui.Button(null, 20, () => { if (current?.Core != null) current.Core.IsMuted = !current.Core.IsMuted; }, "Выключить звук", true);
+            sound.Height = 18; sound.HorizontalAlignment = HorizontalAlignment.Right; sound.Margin = new Thickness(0, 0, 23, 0); sound.Visibility = Visibility.Collapsed;
+
+            fieldBack = new Slice("field_n");
+            ring = new Border { BorderThickness = new Thickness(3), BorderBrush = Ui.Rgb(0x803B99FC), CornerRadius = new CornerRadius(6), Margin = new Thickness(-3), IsHitTestVisible = false, Opacity = 0 };
+            field = new Grid { Height = 22, Width = 343, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
+            foreach (var e in new UIElement[] { fieldBack, progressClip, shown, hint, address, magnifier, reader, sound, reload, ring }) field.Children.Add(e);
             WindowChrome.SetIsHitTestVisibleInChrome(field, true);
 
-            field.PreviewMouseLeftButtonDown += (s, e) => { if (!address.IsKeyboardFocused && !(e.OriginalSource is DependencyObject d && IsInside(d, reload))) { e.Handled = true; FocusAddress(); } };
-            address.GotKeyboardFocus += (s, e) => { StartEditing(); };
-            address.LostKeyboardFocus += (s, e) => { suggestions.IsOpen = false; Refresh(current); };
+            field.PreviewMouseLeftButtonDown += (s, e) =>
+            {
+                if (!address.IsKeyboardFocused && !(e.OriginalSource is DependencyObject d && (IsInside(d, reload) || IsInside(d, reader) || IsInside(d, sound)))) { e.Handled = true; FocusAddress(); }
+            };
+            address.GotKeyboardFocus += (s, e) => StartEditing();
+            address.LostKeyboardFocus += (s, e) => { suggestions.IsOpen = false; Anim.To(ring, OpacityProperty, 0, 0.15); Refresh(current); };
             address.TextChanged += (s, e) => { if (address.IsKeyboardFocused) Suggest(); };
             address.PreviewKeyDown += AddressKey;
 
             suggestions = new Popup
             {
-                PlacementTarget = field, Placement = PlacementMode.Bottom, StaysOpen = true, AllowsTransparency = true, VerticalOffset = 2,
-                Child = new Border { Background = Ui.Rgb(0xFFF6F5F6), CornerRadius = new CornerRadius(6), BorderBrush = Ui.Rgb(0x40000000), BorderThickness = new Thickness(0.5), Padding = new Thickness(0, 4, 0, 4), Child = suggestionList }
+                PlacementTarget = field, Placement = PlacementMode.Bottom, StaysOpen = true, AllowsTransparency = true, VerticalOffset = 1, HorizontalOffset = -10,
+                Child = new Border
+                {
+                    Background = Ui.Rgb(0xF7F3F3F3), CornerRadius = new CornerRadius(5), BorderBrush = Ui.Rgb(0x40000000), BorderThickness = new Thickness(0.5), Padding = new Thickness(0, 4, 0, 5), Margin = new Thickness(10, 0, 10, 16), Child = suggestionList,
+                    Effect = new System.Windows.Media.Effects.DropShadowEffect { Opacity = 0.3, BlurRadius = 14, ShadowDepth = 4, Direction = 270 }
+                }
             };
-            field.Child = inner;
+            suggestions.Opened += (s, e) => Anim.FadeIn(suggestions.Child, 0.12);
 
             toolbar.Children.Add(left);
             toolbar.Children.Add(field);
-            toolbar.Children.Add(right);
-            // the field stays in the middle of the window and gives way to the buttons when it is narrow
-            toolbar.SizeChanged += (s, e) =>
-            {
-                double w = toolbar.ActualWidth, width = Math.Max(120, Math.Min(w * 0.46, w - 2 * 185));
-                field.Width = width;
-            };
+            toolbar.Children.Add(rightButtons);
+            Grid.SetColumn(newTabButton, 0);
+            toolbar.Children.Add(newTabButton);
+            toolbar.SizeChanged += (s, e) => PlaceField();
+            left.SizeChanged += (s, e) => PlaceField();
+            rightButtons.SizeChanged += (s, e) => PlaceField();
+        }
+
+        /// <summary>Адресная строка: 41 % ширины окна (не меньше 226), по центру, пока не упрётся в кнопки.</summary>
+        void PlaceField()
+        {
+            double w = toolbar.ActualWidth;
+            if (w <= 0) return;
+            var left = (StackPanel)toolbar.Children[0];
+            double from = left.ActualWidth + 12, to = w - rightButtons.ActualWidth - rightButtons.Margin.Right - 12;
+            double width = Math.Max(Math.Min(226, to - from), Math.Min(w * 0.41, to - from));
+            width = Math.Max(80, width);
+            double x = Math.Max(from, Math.Min((w - width) / 2, to - width));
+            field.Width = Math.Round(width);
+            field.Margin = new Thickness(Math.Round(x), 0, 0, 0);
         }
 
         static bool IsInside(DependencyObject d, DependencyObject parent)
         {
-            while (d != null) { if (d == parent) return true; d = d is Visual ? VisualTreeHelper.GetParent(d) : null; }
+            while (d != null) { if (d == parent) return true; d = d is Visual ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d); }
             return false;
         }
 
@@ -99,13 +138,25 @@ namespace MacSafari
 
         void StartEditing()
         {
+            if (address.Opacity == 1) return;
+            var url = current.StartPage ? "" : current.Url;
+            // текст из середины «уезжает» к левому краю пружиной (0,43 с; масса 3, жёсткость 1500, затухание 500)
+            var from = url.Length == 0 ? 0 : Math.Max(0, shown.TranslatePoint(new Point(), field).X - 20);
             address.Opacity = 1;
             shown.Visibility = Visibility.Hidden;
             magnifier.Visibility = Visibility.Visible;
-            var url = current.StartPage ? "" : current.Url;
+            reader.Visibility = Visibility.Collapsed;
+            fieldBack.Source = "field_focus";
             if (address.Text != url) address.Text = url;
             suggestions.IsOpen = false;
             address.SelectAll();
+            Anim.To(slide, TranslateTransform.XProperty, 0, 0.43, new Spring(3, 1500, 500, 0.43), from);
+            // кольцо фокуса сжимается к полю
+            var scale = new ScaleTransform(1, 1);
+            ring.RenderTransform = scale; ring.RenderTransformOrigin = new Point(0.5, 0.5);
+            Anim.To(scale, ScaleTransform.ScaleXProperty, 1, 0.25, Anim.Out, 1.04);
+            Anim.To(scale, ScaleTransform.ScaleYProperty, 1, 0.25, Anim.Out, 1.5);
+            Anim.To(ring, OpacityProperty, 1, 0.2);
         }
 
         void Suggest()
@@ -113,7 +164,7 @@ namespace MacSafari
             var q = address.Text.Trim();
             chosen = -1;
             found = q.Length == 0 || q == current.Url ? new List<Link>()
-                : Store.Data.Favorites.Concat(Store.Data.History)
+                : Store.Data.Favorites.Concat(Store.Flat(Store.EdgeBookmarks())).Concat(Store.Data.History)
                     .Where(l => l.Url.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0 || (l.Title ?? "").IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0)
                     .GroupBy(l => l.Url).Select(g => g.First()).Take(6).ToList();
             suggestions.IsOpen = q.Length > 0 && q != current.Url;
@@ -124,18 +175,27 @@ namespace MacSafari
         {
             suggestionList.Children.Clear();
             suggestionList.Width = field.ActualWidth;
+            void Header(string text)
+            {
+                var h = Ui.Text(text, 11, Ui.Secondary, true);
+                h.Margin = new Thickness(10, 3, 10, 2);
+                suggestionList.Children.Add(h);
+            }
             void Row(string text, string detail, int index, Action run)
             {
-                var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 0, 10, 0) };
+                var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(18, 0, 10, 0) };
                 var sel = index == chosen;
                 p.Children.Add(Ui.Text(text, 13, sel ? Brushes.White : null));
-                if (detail != null) p.Children.Add(Ui.Text("  — " + detail, 11, sel ? Brushes.White : Ui.Rgb(0x80000000)));
-                var row = new Border { Height = 22, Child = p, Background = sel ? Ui.Rgb(0xFF0A64E1) : Brushes.Transparent };
+                if (detail != null) p.Children.Add(Ui.Text("  — " + detail, 11, sel ? Brushes.White : Ui.Secondary));
+                var row = new Border { Height = 20, Child = p, Background = sel ? Ui.Highlight : Brushes.Transparent };
                 row.PreviewMouseLeftButtonDown += (s, e) => { e.Handled = true; suggestions.IsOpen = false; run(); };
                 suggestionList.Children.Add(row);
             }
-            Row(address.Text.Trim(), "Поиск Google", -1, () => Go("https://www.google.com/search?q=" + Uri.EscapeDataString(address.Text.Trim())));
-            for (int i = 0; i < found.Count; i++) { var l = found[i]; Row(l.Title, l.Url, i, () => Go(l.Url)); }
+            var engine = Store.Engine;
+            Header("Поиск " + engine.Name);
+            Row(address.Text.Trim(), null, -1, () => Go(engine.Query + Uri.EscapeDataString(address.Text.Trim())));
+            if (found.Count > 0) Header("Закладки и история");
+            for (int i = 0; i < found.Count; i++) { var l = found[i]; Row(l.Title, Host(l.Url), i, () => Go(l.Url)); }
         }
 
         void AddressKey(object sender, KeyEventArgs e)
@@ -160,9 +220,9 @@ namespace MacSafari
             }
         }
 
-        static string Host(string url)
+        internal static string Host(string url)
         {
-            if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Host.Length == 0) return url;
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Host.Length == 0) return url ?? "";
             return u.Host.StartsWith("www.") ? u.Host.Substring(4) : u.Host;
         }
 
@@ -174,138 +234,105 @@ namespace MacSafari
             if (!editing)
             {
                 address.Opacity = 0;
+                fieldBack.Source = IsActive ? "field_n" : "field_off";
                 shown.Visibility = Visibility.Visible;
                 magnifier.Visibility = t.StartPage ? Visibility.Visible : Visibility.Collapsed;
-                shown.Inlines.Clear();
-                if (t.StartPage) { shown.Text = "Выполните поиск или введите имя сайта"; shown.Foreground = Ui.Rgb(0x66000000); }
+                shown.Children.Clear();
+                if (t.StartPage)
+                {
+                    shown.HorizontalAlignment = HorizontalAlignment.Left; shown.Margin = new Thickness(23, 0, 0, 0);
+                    shown.Children.Add(Ui.Text(Placeholder, 13, Ui.Tertiary));
+                }
                 else
                 {
-                    shown.Foreground = Ui.Rgb(0xD8000000);
+                    shown.HorizontalAlignment = HorizontalAlignment.Center; shown.Margin = new Thickness(24, 0, 24, 0);
                     if (t.Url.StartsWith("https:"))
                     {
-                        var i = Ui.Icon("SmartSearchFieldLock", 0.5); i.Width = 8; i.Height = 10; i.Margin = new Thickness(0, 0, 4, 0);
-                        shown.Inlines.Add(new System.Windows.Documents.InlineUIContainer(i));
+                        var i = Ui.Icon("SmartSearchFieldLock", 0.45); i.Width = 8; i.Height = 10; i.Margin = new Thickness(0, 0, 4, 0);
+                        shown.Children.Add(i);
                     }
-                    shown.Inlines.Add(Host(t.Url));
+                    var host = Ui.Text(Host(t.Url), 13);
+                    host.MaxWidth = Math.Max(40, field.Width - 80);
+                    shown.Children.Add(host);
                 }
             }
-            progress.Width = t.Loading ? field.ActualWidth * t.Progress : 0;
+            SetProgress(t);
             reload.Visibility = t.StartPage ? Visibility.Collapsed : Visibility.Visible;
-            ((Image)reload.Content).Source = Ui.Image(t.Loading ? "StopButton" : "RefreshButton");
+            reload.SetContent(Ui.Icon(t.Loading ? "StopButton" : "RefreshButton", 0.65));
+            reader.Visibility = !editing && !t.StartPage && (t.ReaderAvailable || t.ReaderOn) ? Visibility.Visible : Visibility.Collapsed;
+            reader.SetContent(Ui.Icon(t.ReaderOn ? "SmartSearchFieldReaderSelected" : "SmartSearchFieldReader", t.ReaderOn ? 1 : 0.75));
+            var audio = !t.StartPage && t.Core != null && (t.Core.IsDocumentPlayingAudio || t.Core.IsMuted);
+            sound.Visibility = audio ? Visibility.Visible : Visibility.Collapsed;
+            if (audio) { var i = Ui.Icon(t.Core.IsMuted ? "SoundOff" : "SoundOn", 0.8); i.Width = 16; i.Height = 12; sound.SetContent(i); }
             back.IsEnabled = !t.StartPage && t.Core != null && t.Core.CanGoBack;
             forward.IsEnabled = !t.StartPage && t.Core != null && t.Core.CanGoForward;
             t.View.Visibility = !t.StartPage && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Hidden;
-            startPage.Visibility = t.StartPage && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
-            if (t.StartPage) FillStartPage();
-            Title = t.StartPage ? "Safari" : t.Title;
+            var wantStart = t.StartPage && overview.Visibility != Visibility.Visible;
+            if (wantStart && startPage.Visibility != Visibility.Visible) { openFolder = null; FillStartPage(); Anim.FadeIn(startPage, 0.2); }
+            startPage.Visibility = wantStart ? Visibility.Visible : Visibility.Collapsed;
+            // под начальной страницей окно полупрозрачно, под сайтом — белое
+            content.Background = translucent && (t.StartPage || overview.Visibility == Visibility.Visible) ? Brushes.Transparent : t.StartPage ? Ui.Rgb(0xFFC6C5C9) : Brushes.White;
+            Title = t.StartPage ? "Избранное" : t.Title;
+        }
+
+        Tab progressTab;
+
+        /// <summary>Синяя полоса загрузки: плавно растёт, в конце доходит до края и гаснет.</summary>
+        void SetProgress(Tab t)
+        {
+            double full = Math.Max(0, field.Width - 2);
+            if (t.Loading)
+            {
+                progressTab = t;
+                var to = full * t.Progress;
+                if (Math.Abs(progress.Width - to) < 0.5 && progress.Opacity == 1) return;
+                if (progress.Opacity < 1) { Anim.Set(progress, OpacityProperty, 1); Anim.Set(progress, WidthProperty, 0); }
+                Anim.To(progress, WidthProperty, to, 0.4, Anim.Out);
+            }
+            else if (progressTab == t)
+            {
+                progressTab = null;
+                Anim.To(progress, WidthProperty, full, 0.2, Anim.Out, () => Anim.To(progress, OpacityProperty, 0, 0.3));
+            }
+            else if (progressTab != null) { progressTab = null; Anim.Set(progress, WidthProperty, 0); }
         }
 
         void Paint()
         {
             var on = IsActive;
             var bar = (Border)toolbar.Parent;
-            bar.Background = isPrivate ? Ui.Rgb(0xFF4A484A) : on ? new LinearGradientBrush(Color.FromRgb(0xE9, 0xE7, 0xE9), Color.FromRgb(0xD4, 0xD2, 0xD4), 90) : (Brush)Ui.Rgb(0xFFF6F6F6);
-            favBarBorder.Background = on ? Ui.Rgb(0xFFD4D2D4) : Ui.Rgb(0xFFF6F6F6);
-            tabBarBorder.Background = on ? Ui.Rgb(0xFFBEBCBE) : Ui.Rgb(0xFFE3E3E3);
+            bar.Background = isPrivate ? Ui.Rgb(0xFF4A484A) : on ? new LinearGradientBrush(Color.FromRgb(0xEC, 0xEC, 0xEC), Color.FromRgb(0xD4, 0xD4, 0xD4), 90) : (Brush)Ui.Rgb(0xFFF6F6F6);
+            favBarBorder.Background = on ? Ui.Rgb(0xFFD4D4D4) : Ui.Rgb(0xFFF6F6F6);
+            tabBarBorder.Background = on ? Ui.Rgb(0xFFBEBEBE) : Ui.Rgb(0xFFE3E3E3);
+            if (current != null && !address.IsKeyboardFocused) fieldBack.Source = on ? "field_n" : "field_off";
             UpdateTabs();
         }
 
         // ---------------------------------------------------------------- tab bar
 
+        bool tabsAnimate;
+
         void UpdateTabs()
         {
             if (current == null) return;
             var visible = tabs.Count > 1 || Store.Data.AlwaysTabBar;
-            tabBarBorder.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            var was = tabBarBorder.Visibility == Visibility.Visible;
+            if (visible && !was)
+            {
+                tabBarBorder.Visibility = Visibility.Visible;
+                if (IsLoaded) Anim.To(tabBarBorder, HeightProperty, 25, 0.15, null, () => tabBarBorder.Height = 25, 0);
+            }
+            else if (!visible && was) tabBarBorder.Visibility = Visibility.Collapsed;
+            // с одной вкладкой «+» стоит в правом углу тулбара
+            newTabButton.Visibility = visible ? Visibility.Collapsed : Visibility.Visible;
+            rightButtons.Margin = new Thickness(0, 0, visible ? 8 : 33, 0);
             favBarBorder.Visibility = Store.Data.FavoritesBar ? Visibility.Visible : Visibility.Collapsed;
-            tabStrip.Children.Clear();
-            tabStrip.ColumnDefinitions.Clear();
-            for (int i = 0; i < tabs.Count; i++)
-            {
-                var t = tabs[i];
-                tabStrip.ColumnDefinitions.Add(new ColumnDefinition { Width = t.Pinned ? new GridLength(34) : new GridLength(1, GridUnitType.Star) });
-                var on = t == current;
-                var cell = new Grid();
-                var label = Ui.Text(t.Pinned ? Host(t.Url).Substring(0, 1).ToUpper() : t.Title, 11, Ui.Rgb(on ? 0xD8000000 : 0x99000000));
-                label.HorizontalAlignment = HorizontalAlignment.Center;
-                label.Margin = new Thickness(t.Pinned ? 0 : 22, 0, t.Pinned ? 0 : 22, 0);
-                cell.Children.Add(label);
-                var close = Ui.Button(Ui.Icon("TabCloseButton", 0.6), 16, () => CloseTab(t), null, true);
-                close.Height = 16; close.HorizontalAlignment = HorizontalAlignment.Left; close.Margin = new Thickness(4, 0, 0, 0);
-                close.Visibility = Visibility.Hidden;
-                if (!t.Pinned) cell.Children.Add(close);
-                if (t.Core != null && (t.Core.IsDocumentPlayingAudio || t.Core.IsMuted) && !t.Pinned)
-                {
-                    var sound = Ui.Button(Ui.Text(t.Core.IsMuted ? "🔇" : "🔊", 10), 18, () => t.Core.IsMuted = !t.Core.IsMuted, null, true);
-                    sound.Height = 16; sound.HorizontalAlignment = HorizontalAlignment.Right; sound.Margin = new Thickness(0, 0, 4, 0);
-                    cell.Children.Add(sound);
-                }
-                var tab = new Border
-                {
-                    Child = cell, BorderThickness = new Thickness(i == 0 ? 0 : 1, 0, 0, 0), BorderBrush = Ui.Rgb(0xFFA9A7A9), ToolTip = t.Title,
-                    Background = !IsActive ? Ui.Rgb(on ? 0xFFF6F6F6 : 0xFFE3E3E3) : Ui.Rgb(on ? 0xFFD4D2D4 : 0xFFBEBCBE)
-                };
-                WindowChrome.SetIsHitTestVisibleInChrome(tab, true);
-                tab.MouseEnter += (s, e) => close.Visibility = Visibility.Visible;
-                tab.MouseLeave += (s, e) => close.Visibility = Visibility.Hidden;
-                tab.MouseLeftButtonDown += (s, e) => Select(t);
-                tab.MouseDown += (s, e) => { if (e.ChangedButton == MouseButton.Middle) CloseTab(t); };
-                var menu = Ui.Menu(
-                    ("Новая вкладка", () => NewTab(null, true)),
-                    null,
-                    ("Закрыть вкладку", () => CloseTab(t)),
-                    ("Закрыть другие вкладки", () => { foreach (var x in tabs.Where(x => x != t && !x.Pinned).ToList()) CloseTab(x); }),
-                    null,
-                    (t.Pinned ? "Открепить вкладку" : "Закрепить вкладку", () => TogglePin(t)),
-                    ("Дублировать вкладку", () => NewTab(t.StartPage ? null : t.Url, true, t)));
-                tab.ContextMenu = menu;
-                Grid.SetColumn(tab, i);
-                tabStrip.Children.Add(tab);
-            }
+            tabStrip.Update(tabsAnimate);
         }
 
-        // ---------------------------------------------------------------- start page, favorites, sidebar, overview
+        internal void TabsChanged() => UpdateTabs();
 
-        FrameworkElement Tile(Link l)
-        {
-            var letter = Ui.Text(string.IsNullOrEmpty(l.Title) ? "•" : l.Title.Substring(0, 1).ToUpper(), 30, Brushes.White);
-            letter.HorizontalAlignment = HorizontalAlignment.Center;
-            var hues = new uint[] { 0xFF8E8E93, 0xFF4A90D9, 0xFFD9534F, 0xFF5CB85C, 0xFFF0AD4E, 0xFF7B68C8 };
-            var box = new Border { Width = 64, Height = 64, CornerRadius = new CornerRadius(10), Background = Ui.Rgb(hues[(l.Url.GetHashCode() & 0x7FFFFFFF) % hues.Length]), Child = letter };
-            var name = Ui.Text(l.Title, 11);
-            name.HorizontalAlignment = HorizontalAlignment.Center;
-            var p = new StackPanel { Width = 96, Margin = new Thickness(8, 0, 8, 16), Background = Brushes.Transparent, ToolTip = l.Url };
-            p.Children.Add(box); name.Margin = new Thickness(0, 6, 0, 0); p.Children.Add(name);
-            p.MouseLeftButtonUp += (s, e) => Go(l.Url);
-            p.ContextMenu = Ui.Menu(("Открыть в новой вкладке", () => NewTab(l.Url, true)),
-                Store.Data.Favorites.Contains(l) ? ("Удалить", (Action)(() => { Store.Data.Favorites.Remove(l); Store.Save(); UpdateFavorites(); FillStartPage(); })) : (((string, Action)?)null));
-            return p;
-        }
-
-        void FillStartPage()
-        {
-            var page = new StackPanel { MaxWidth = 700, Margin = new Thickness(20, 40, 20, 20), HorizontalAlignment = HorizontalAlignment.Center };
-            void Section(string title, IEnumerable<Link> links)
-            {
-                var list = links.Take(18).ToList();
-                if (list.Count == 0) return;
-                var h = Ui.Text(title, 17, null, true);
-                h.Margin = new Thickness(8, 0, 0, 14);
-                page.Children.Add(h);
-                var wrap = new WrapPanel { Width = 672, Margin = new Thickness(0, 0, 0, 12) };
-                foreach (var l in list) wrap.Children.Add(Tile(l));
-                page.Children.Add(wrap);
-            }
-            if (isPrivate)
-            {
-                var h = Ui.Text("Частный доступ включён", 17, null, true);
-                h.Margin = new Thickness(8, 0, 0, 14);
-                page.Children.Add(h);
-            }
-            Section("Избранное", Store.Data.Favorites.Concat(Store.EdgeBookmarks()));
-            if (!isPrivate) Section("Часто посещаемые", Store.Data.History.OrderByDescending(x => x.Visits).Take(6));
-            startPage.Content = page;
-        }
+        // ---------------------------------------------------------------- favorites bar, sidebar
 
         void AddFavorite()
         {
@@ -321,106 +348,87 @@ namespace MacSafari
             foreach (var l in Store.Data.Favorites.Concat(Store.EdgeBookmarks()).Take(30))
             {
                 var link = l;
-                var b = Ui.Button(Ui.Text(link.Title, 11, Ui.Rgb(0xB0000000)), double.NaN, () => Go(link.Url), link.Url, true);
-                b.Height = 18; b.Padding = new Thickness(7, 0, 7, 0);
+                MacButton b = null;
+                b = Ui.Button(Ui.Text(link.Children == null ? link.Title : link.Title + " ⌄", 11, Ui.Rgb(0xB0000000)), double.NaN, () =>
+                {
+                    if (link.Children == null) Go(link.Url);
+                    else Ui.ShowMenu(Ui.Menu(Store.Flat(link.Children).Take(30).Select(x => ((string, Action)?)(x.Title, () => Go(x.Url))).ToArray()), b);
+                }, link.Url, true);
+                b.Height = 18; b.Padding = new Thickness(7, 0, 7, 0); b.Margin = new Thickness(0, 0, 1, 0);
+                b.MouseEnter += (s, e) => b.Background = Ui.Rgb(0x18000000);
+                b.MouseLeave += (s, e) => b.Background = Brushes.Transparent;
                 favBar.Children.Add(b);
             }
         }
 
-        void ToggleFavoritesBar() { Store.Data.FavoritesBar = !Store.Data.FavoritesBar; Store.Save(); UpdateTabs(); }
-
-        void ToggleSidebar()
+        void ToggleFavoritesBar()
         {
-            if (sidebar.Visibility == Visibility.Visible) sidebar.Visibility = Visibility.Collapsed;
+            Store.Data.FavoritesBar = !Store.Data.FavoritesBar; Store.Save();
+            favBarBorder.Visibility = Visibility.Visible;
+            if (Store.Data.FavoritesBar) Anim.To(favBarBorder, HeightProperty, 22, 0.15, null, null, 0);
+            else Anim.To(favBarBorder, HeightProperty, 0, 0.15, null, () => { favBarBorder.Height = 22; UpdateTabs(); }, 22);
+        }
+
+        internal void ToggleSidebar()
+        {
+            if (sidebar.Visibility == Visibility.Visible) Anim.To(sidebar, WidthProperty, 0, 0.2, null, () => sidebar.Visibility = Visibility.Collapsed);
             else ShowSidebar(false);
         }
 
         internal void ShowSidebar(bool history)
         {
             sideHistory = history;
+            var opening = sidebar.Visibility != Visibility.Visible;
             sidebar.Visibility = Visibility.Visible;
+            if (opening) Anim.To(sidebar, WidthProperty, 300, 0.2, null, null, 0);
             sideList.Children.Clear();
             var head = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 10) };
             var a = Ui.Button(Ui.Text("Закладки", 11), 100, () => ShowSidebar(false));
             var b = Ui.Button(Ui.Text("История", 11), 100, () => ShowSidebar(true));
-            (history ? b : a).Background = Ui.Rgb(0xFFC9C7C9);
+            (history ? b : a).Back.Source = "btn_p";
             head.Children.Add(a); head.Children.Add(b);
             sideList.Children.Add(head);
-            foreach (var l in history ? Store.Data.History.Take(200) : Store.Data.Favorites.Concat(Store.EdgeBookmarks()).Take(500))
+            string day = null;
+            foreach (var l in history ? Store.Data.History.Take(300) : Store.Flat(Store.Data.Favorites.Concat(Store.EdgeBookmarks())).Take(500))
             {
                 var link = l;
-                var row = new Border { Background = Brushes.Transparent, Padding = new Thickness(6, 3, 6, 3), CornerRadius = new CornerRadius(4), ToolTip = link.Url, Child = Ui.Text(link.Title, 12) };
+                if (history)
+                {
+                    var d = link.Time.Date == DateTime.Today ? "Сегодня" : link.Time.Date == DateTime.Today.AddDays(-1) ? "Вчера" : link.Time.ToString("d MMMM");
+                    if (d != day) { var h = Ui.Text(d, 11, Ui.Secondary, true); h.Margin = new Thickness(6, 6, 6, 2); sideList.Children.Add(h); day = d; }
+                }
+                var row = new Border { Background = Brushes.Transparent, Height = 22, Padding = new Thickness(6, 0, 6, 0), CornerRadius = new CornerRadius(4), ToolTip = link.Url, Child = Ui.Text(link.Title, 13) };
                 row.MouseEnter += (s, e) => row.Background = Ui.Rgb(0x18000000);
                 row.MouseLeave += (s, e) => row.Background = Brushes.Transparent;
                 row.MouseLeftButtonUp += (s, e) => Go(link.Url);
+                row.ContextMenu = Ui.Menu(("Открыть в новой вкладке", () => NewTab(link.Url, true)), ("Скопировать ссылку", () => Clipboard.SetText(link.Url)));
                 sideList.Children.Add(row);
             }
         }
 
-        internal void ToggleOverview()
+        internal void ClearHistory(Window owner = null)
         {
-            if (overview.Visibility == Visibility.Visible) { Select(current); return; }
-            Snapshot(current);
-            var wrap = new WrapPanel { Margin = new Thickness(24), HorizontalAlignment = HorizontalAlignment.Center };
-            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(async () =>
-            {
-                await System.Threading.Tasks.Task.Delay(120);
-                foreach (var t in tabs)
-                {
-                    var tab = t;
-                    var card = new StackPanel { Width = 300, Margin = new Thickness(12), Background = Brushes.Transparent };
-                    var title = Ui.Text(tab.Title, 12);
-                    title.HorizontalAlignment = HorizontalAlignment.Center; title.Margin = new Thickness(0, 0, 0, 5);
-                    card.Children.Add(title);
-                    var picture = new Border { Height = 190, Background = Brushes.White, BorderBrush = Ui.Rgb(0x40000000), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5) };
-                    if (tab.Preview != null && !tab.StartPage) picture.Child = new Image { Source = tab.Preview, Stretch = Stretch.UniformToFill, VerticalAlignment = VerticalAlignment.Top, ClipToBounds = true };
-                    card.Children.Add(picture);
-                    card.MouseLeftButtonUp += (s, e) => Select(tab);
-                    wrap.Children.Add(card);
-                }
-            }));
-            overview.Content = wrap;
-            overview.Visibility = Visibility.Visible;
-            startPage.Visibility = Visibility.Collapsed;
-            // the web view is a separate window and would cover the overview
-            Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(async () =>
-            {
-                await System.Threading.Tasks.Task.Delay(100);
-                if (overview.Visibility == Visibility.Visible) foreach (var t in tabs) t.View.Visibility = Visibility.Hidden;
-            }));
+            var answer = MessageBox.Show(owner ?? this, "Очистить историю, файлы cookie и другие данные сайтов?\nЭто действие нельзя отменить.", "Очистить историю", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
+            if (answer != MessageBoxResult.OK) return;
+            Store.Data.History.Clear();
+            Store.Save();
+            tabs.FirstOrDefault(t => t.Core != null)?.Core.Profile.ClearBrowsingDataAsync();
+            if (sidebar.Visibility == Visibility.Visible) ShowSidebar(sideHistory);
+            if (current.StartPage) FillStartPage();
         }
 
-        // ---------------------------------------------------------------- share, downloads, passwords
+        // ---------------------------------------------------------------- share, passwords
 
         void ShowShare()
         {
             var url = current.StartPage ? null : current.Url;
             var menu = Ui.Menu(
-                ("Скопировать ссылку", url == null ? (Action)null : () => Clipboard.SetText(url)),
-                ("Отправить по почте", url == null ? (Action)null : () => Process.Start("mailto:?subject=" + Uri.EscapeDataString(current.Title) + "&body=" + Uri.EscapeDataString(url))),
                 ("Добавить в Избранное", url == null ? (Action)null : AddFavorite),
+                ("Отправить по почте", url == null ? (Action)null : () => Process.Start("mailto:?subject=" + Uri.EscapeDataString(current.Title) + "&body=" + Uri.EscapeDataString(url))),
+                ("Скопировать ссылку", url == null ? (Action)null : () => Clipboard.SetText(url)),
+                null,
                 ("Открыть в Microsoft Edge", url == null ? (Action)null : () => Process.Start("msedge.exe", "\"" + url + "\"")));
-            menu.PlacementTarget = share; menu.Placement = PlacementMode.Bottom; menu.IsOpen = true;
-        }
-
-        void OnDownload(object sender, CoreWebView2DownloadStartingEventArgs e)
-        {
-            e.Handled = true; // our own list instead of the Edge one
-            downloads.Insert(0, e.DownloadOperation);
-            downloadsButton.Visibility = Visibility.Visible;
-        }
-
-        void ShowDownloads()
-        {
-            var menu = downloads.Count == 0 ? Ui.Menu(("Нет загрузок", null)) : Ui.Menu(downloads.Take(15).Select(d =>
-            {
-                var path = d.ResultFilePath;
-                var state = d.State == CoreWebView2DownloadState.Completed ? "" : d.State == CoreWebView2DownloadState.Interrupted ? " — прервано"
-                    : d.TotalBytesToReceive > 0 ? $" — {d.BytesReceived * 100 / (long)d.TotalBytesToReceive.Value} %" : " — загружается";
-                return ((string, Action)?)(Path.GetFileName(path).Replace("_", "__") + state, () => Process.Start("explorer.exe", "/select,\"" + path + "\""));
-            }).ToArray());
-            menu.PlacementTarget = downloadsButton.Visibility == Visibility.Visible ? downloadsButton : (UIElement)grid;
-            menu.Placement = PlacementMode.Bottom; menu.IsOpen = true;
+            Ui.ShowMenu(menu, share);
         }
 
         async void ShowPasswords()

@@ -15,9 +15,12 @@ namespace MacSafari
         public bool Loading;
         public double Progress;
         public string Url = "";
-        public string Title = "Начальная страница";
+        public string Title = "Избранное";
         public string Pending;
         public ImageSource Preview;
+        public ImageSource Favicon;
+        public bool ReaderAvailable;
+        public bool ReaderOn;
         public CoreWebView2 Core => View.CoreWebView2;
     }
 }

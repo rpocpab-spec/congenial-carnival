@@ -43,6 +43,11 @@ namespace MacSafari
 
             (string, Action, Func<bool>)? Item_(string text, Action run, Func<bool> isChecked = null) => (text, run, isChecked);
 
+            Menu("Safari",
+                Item_("Настройки…\tCtrl+,", () => Prefs.Show(this)),
+                Item_("Очистить историю…", () => ClearHistory()),
+                null,
+                Item_("Завершить Safari", () => Application.Current.Shutdown()));
             Menu("Файл",
                 Item_("Новое окно\tCtrl+N", () => new BrowserWindow().Show()),
                 Item_("Новое частное окно\tCtrl+Shift+N", () => new BrowserWindow(true).Show()),
@@ -54,11 +59,13 @@ namespace MacSafari
                 null,
                 Item_("Напечатать…\tCtrl+P", () => current.Core?.ShowPrintUI()));
             Menu("Правка",
-                Item_("Скопировать ссылку", () => { if (!current.StartPage) Clipboard.SetText(current.Url); }));
+                Item_("Скопировать ссылку", () => { if (!current.StartPage) Clipboard.SetText(current.Url); }),
+                Item_("Найти…\tCtrl+F", ShowFind));
             Menu("Вид",
                 Item_("Строка избранного\tCtrl+Shift+B", ToggleFavoritesBar, () => Store.Data.FavoritesBar),
                 Item_("Всегда показывать строку вкладок", () => { Store.Data.AlwaysTabBar = !Store.Data.AlwaysTabBar; Store.Save(); UpdateTabs(); }, () => Store.Data.AlwaysTabBar),
                 Item_("Боковое меню\tCtrl+Shift+L", ToggleSidebar),
+                Item_("Показать режим Reader\tCtrl+Shift+R", ToggleReader, () => current.ReaderOn),
                 Item_("Обзор вкладок\tCtrl+Shift+\\", ToggleOverview),
                 Item_("Загрузки\tCtrl+J", ShowDownloads),
                 null,

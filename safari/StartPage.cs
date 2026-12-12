@@ -1,0 +1,135 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+
+namespace MacSafari
+{
+    /// <summary>
+    /// Начальная страница Safari 13: колонка 672, по шесть плиток 82×82 с шагом 118 и 151,
+    /// папки с мини-значками, «Часто посещаемые», разделитель между разделами.
+    /// </summary>
+    public partial class BrowserWindow
+    {
+        Link openFolder;
+
+        static string Sites(int n)
+        {
+            var m = n % 100;
+            var d = n % 10;
+            return n + (m >= 11 && m <= 14 ? " веб-сайтов" : d == 1 ? " веб-сайт" : d >= 2 && d <= 4 ? " веб-сайта" : " веб-сайтов");
+        }
+
+        static FrameworkElement Picture(Link l, double size, double radius)
+        {
+            var box = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius) };
+            var icon = Icons.Get(l.Url);
+            if (icon != null)
+            {
+                box.Background = new ImageBrush(icon) { Stretch = Stretch.UniformToFill };
+                return box;
+            }
+            var letter = Ui.Text(string.IsNullOrEmpty(l.Title) ? "•" : l.Title.Substring(0, 1).ToUpper(), size * 0.55, Brushes.White);
+            letter.HorizontalAlignment = HorizontalAlignment.Center;
+            box.Background = Ui.Rgb(0xFF8E8E93);
+            box.Child = letter;
+            return box;
+        }
+
+        FrameworkElement Tile(Link l)
+        {
+            var cell = new StackPanel { Width = 82, Height = 151, Margin = new Thickness(0, 0, 36, 0), Background = Brushes.Transparent };
+            FrameworkElement picture;
+            if (l.Children != null)
+            {
+                var mini = new UniformGrid { Columns = 3, Rows = 3, Width = 69, Height = 69, Margin = new Thickness(8, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+                foreach (var x in Store.Flat(l.Children).Take(9))
+                {
+                    var p = Picture(x, 19, 2);
+                    p.HorizontalAlignment = HorizontalAlignment.Left; p.VerticalAlignment = VerticalAlignment.Top;
+                    mini.Children.Add(p);
+                }
+                picture = new Border { Width = 82, Height = 82, CornerRadius = new CornerRadius(8), Background = Ui.Rgb(0xFFDAD9DC), Child = mini };
+            }
+            else picture = Picture(l, 82, 8);
+            var shadow = new Border { Width = 82, Height = 82, CornerRadius = new CornerRadius(8), Background = Brushes.White, Effect = new DropShadowEffect { Opacity = 0.2, ShadowDepth = 3, BlurRadius = 6, Direction = 270 } };
+            var stack = new Grid { Width = 82, Height = 82 };
+            stack.Children.Add(shadow); stack.Children.Add(picture);
+            cell.Children.Add(stack);
+
+            var name = new TextBlock { Text = l.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Ui.Label, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 33, Margin = new Thickness(-4, 7, -4, 0) };
+            cell.Children.Add(name);
+            if (l.Children != null)
+            {
+                var n = Ui.Text(Sites(Store.Flat(l.Children).Count()), 11, Ui.Secondary);
+                n.HorizontalAlignment = HorizontalAlignment.Center;
+                cell.Children.Add(n);
+            }
+            cell.ToolTip = l.Url;
+            var scale = new ScaleTransform();
+            stack.RenderTransform = scale; stack.RenderTransformOrigin = new Point(0.5, 0.5);
+            cell.MouseLeftButtonDown += (s, e) => stack.Opacity = 0.7;
+            cell.MouseLeave += (s, e) => stack.Opacity = 1;
+            cell.MouseLeftButtonUp += (s, e) =>
+            {
+                stack.Opacity = 1;
+                if (l.Children != null) { openFolder = l; FillStartPage(); }
+                else Go(l.Url);
+            };
+            if (l.Children == null)
+                cell.ContextMenu = Ui.Menu(("Открыть в новой вкладке", () => NewTab(l.Url, true)), ("Скопировать ссылку", () => Clipboard.SetText(l.Url)),
+                    Store.Data.Favorites.Contains(l) ? ("Удалить", (Action)(() => { Store.Data.Favorites.Remove(l); Store.Save(); UpdateFavorites(); FillStartPage(); })) : (((string, Action)?)null));
+            return cell;
+        }
+
+        void FillStartPage()
+        {
+            var page = new StackPanel { Width = 672, Margin = new Thickness(20, 0, 20, 20), HorizontalAlignment = HorizontalAlignment.Center };
+            void Section(string title, List<Link> links, bool? more, Action toggle, Action back = null)
+            {
+                if (links.Count == 0) return;
+                if (page.Children.Count > 0) page.Children.Add(new Border { Height = 1, Background = Ui.Rgb(0x19000000), Margin = new Thickness(0, 0, 0, 11) });
+                var head = new Grid { Height = 28, Margin = new Thickness(0, page.Children.Count == 0 ? 31 : 0, 0, page.Children.Count == 0 ? 19 : 18) };
+                var h = Ui.Text(back != null ? "‹  " + title : title, 20, null, true);
+                h.HorizontalAlignment = HorizontalAlignment.Left;
+                if (back != null) { h.Background = Brushes.Transparent; h.Cursor = Cursors.Hand; h.MouseLeftButtonUp += (s, e) => back(); }
+                head.Children.Add(h);
+                if (more != null && links.Count > 12)
+                {
+                    var m = Ui.Text(more.Value ? "Показать меньше ⌃" : "Показать больше ⌄", 13, Ui.Secondary);
+                    m.HorizontalAlignment = HorizontalAlignment.Right; m.Background = Brushes.Transparent;
+                    m.MouseLeftButtonUp += (s, e) => toggle();
+                    head.Children.Add(m);
+                }
+                page.Children.Add(head);
+                var wrap = new WrapPanel { Width = 708, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, -36, 0) };
+                foreach (var l in more == true || back != null ? links : links.Take(12).ToList()) wrap.Children.Add(Tile(l));
+                page.Children.Add(wrap);
+            }
+            if (isPrivate)
+            {
+                var h = Ui.Text("Частный доступ включён", 20, null, true);
+                h.Margin = new Thickness(0, 40, 0, 8);
+                page.Children.Add(h);
+                var t = Ui.Text("Safari не запоминает посещённые страницы, поисковые запросы и данные автозаполнения из этого окна.", 13, Ui.Secondary);
+                t.TextWrapping = TextWrapping.Wrap;
+                page.Children.Add(t);
+            }
+            else if (openFolder != null)
+                Section(openFolder.Title, openFolder.Children, null, null, () => { openFolder = null; FillStartPage(); });
+            else
+            {
+                Section("Избранное", Store.Data.Favorites.Concat(Store.EdgeBookmarks()).ToList(), Store.Data.MoreFavorites,
+                    () => { Store.Data.MoreFavorites = !Store.Data.MoreFavorites; Store.Save(); FillStartPage(); });
+                Section("Часто посещаемые", Store.Data.History.OrderByDescending(x => x.Visits).Take(Store.Data.MoreFrequent ? 24 : 12).ToList(), Store.Data.MoreFrequent,
+                    () => { Store.Data.MoreFrequent = !Store.Data.MoreFrequent; Store.Save(); FillStartPage(); });
+            }
+            startPage.Content = page;
+        }
+    }
+}

@@ -12,6 +12,8 @@ namespace MacSafari
         public string Url { get; set; }
         public int Visits { get; set; }
         public DateTime Time { get; set; }
+        /// <summary>Не null — это папка закладок.</summary>
+        public List<Link> Children { get; set; }
     }
 
     public class Data
@@ -21,6 +23,15 @@ namespace MacSafari
         public List<string> Pinned { get; set; } = new List<string>();
         public bool FavoritesBar { get; set; }
         public bool AlwaysTabBar { get; set; }
+        public int OpenAtStart { get; set; }          // 0 — новое окно, 1 — окна прошлого сеанса
+        public int NewTabs { get; set; }              // 0 — начальная страница, 1 — домашняя, 2 — пустая
+        public string Homepage { get; set; } = "https://www.apple.com/ru/";
+        public int Search { get; set; }
+        public string Downloads { get; set; }
+        public bool NoNumberKeys { get; set; }
+        public bool MoreFavorites { get; set; }
+        public bool MoreFrequent { get; set; }
+        public List<string> Session { get; set; } = new List<string>();
     }
 
     static class Store
@@ -62,7 +73,7 @@ namespace MacSafari
             if (Data.History.Count > 3000) Data.History.RemoveRange(3000, Data.History.Count - 3000);
         }
 
-        /// <summary>Bookmarks that iCloud for Windows keeps in Microsoft Edge (read only).</summary>
+        /// <summary>Bookmarks that iCloud for Windows keeps in Microsoft Edge (read only), with folders.</summary>
         public static List<Link> EdgeBookmarks()
         {
             var list = new List<Link>();
@@ -71,16 +82,34 @@ namespace MacSafari
                 var f = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Microsoft\Edge\User Data\Default\Bookmarks");
                 if (!File.Exists(f)) return list;
                 var roots = (Dictionary<string, object>)((Dictionary<string, object>)Json.DeserializeObject(File.ReadAllText(f)))["roots"];
-                void Walk(object node)
+                Link Walk(object node)
                 {
-                    if (!(node is Dictionary<string, object> d)) return;
-                    if (d.TryGetValue("type", out var t) && "url".Equals(t)) list.Add(new Link { Title = d["name"] as string, Url = d["url"] as string });
-                    if (d.TryGetValue("children", out var c) && c is object[] kids) foreach (var k in kids) Walk(k);
+                    if (!(node is Dictionary<string, object> d) || !d.TryGetValue("type", out var t)) return null;
+                    var link = new Link { Title = d["name"] as string };
+                    if ("url".Equals(t)) link.Url = d["url"] as string;
+                    else if (d.TryGetValue("children", out var c) && c is object[] kids)
+                    {
+                        link.Children = kids.Select(Walk).Where(x => x != null).ToList();
+                        if (link.Children.Count == 0) return null;
+                    }
+                    else return null;
+                    return link;
                 }
-                foreach (var r in roots.Values) Walk(r);
+                foreach (var r in roots.Values) { var w = Walk(r); if (w != null) list.AddRange(w.Children ?? new List<Link>()); }
             }
             catch (Exception) { }
             return list;
         }
+
+        public static IEnumerable<Link> Flat(IEnumerable<Link> links) =>
+            links.SelectMany(l => l.Children == null ? new[] { l } : Flat(l.Children));
+
+        public static readonly (string Name, string Query)[] Engines =
+        {
+            ("Google", "https://www.google.com/search?q="), ("Яндекс", "https://yandex.ru/search/?text="),
+            ("Bing", "https://www.bing.com/search?q="), ("DuckDuckGo", "https://duckduckgo.com/?q=")
+        };
+
+        public static (string Name, string Query) Engine => Engines[Math.Max(0, Math.Min(Engines.Length - 1, Data.Search))];
     }
 }

@@ -50,11 +50,13 @@ namespace MacSafari
                 for (int i = 0; i < seconds * 10 && !until(); i++) await Task.Delay(100);
                 await Task.Delay(700);
             }
-            void Shot(string name)
+            void Shot(string name, Window shot = null)
             {
+                var w_ = shot ?? w;
                 var m = PresentationSource.FromVisual(w).CompositionTarget.TransformToDevice;
-                var p = w.PointToScreen(new Point(0, 0));
-                using (var bmp = new System.Drawing.Bitmap((int)(w.ActualWidth * m.M11), (int)(w.ActualHeight * m.M22)))
+                var p = w_.PointToScreen(new Point(0, 0));
+                if (shot != null) shot.Topmost = true;
+                using (var bmp = new System.Drawing.Bitmap((int)(w_.ActualWidth * m.M11), (int)(w_.ActualHeight * m.M22)))
                 {
                     using (var g = System.Drawing.Graphics.FromImage(bmp)) g.CopyFromScreen((int)p.X, (int)p.Y, 0, 0, bmp.Size);
                     bmp.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png);
@@ -116,6 +118,44 @@ namespace MacSafari
                     w.ShowSidebar(true);
                     await Wait(() => false, 1);
                     Shot("7-history");
+
+                    w.ToggleSidebar();
+                    await Wait(() => false, 1);
+                    w.Activate();
+                    w.NewTab(Page("art", "Статья", "#fff", "<article>" + string.Concat(Enumerable.Repeat("<p>Это обычный абзац статьи, в нём достаточно слов, чтобы режим чтения посчитал страницу статьёй и показал только текст.</p>", 14)) + "</article>"), true);
+                    var article = w.current;
+                    await Wait(() => article.ReaderAvailable);
+                    Check("reader offered for an article", article.ReaderAvailable);
+                    Check("favicon or title in tab", article.Title == "Статья", article.Title);
+                    Shot("8-article");
+                    w.ToggleReader();
+                    await Wait(() => article.ReaderOn, 5);
+                    Check("reader opens", article.ReaderOn);
+                    Shot("9-reader");
+                    w.ToggleReader();
+                    await Wait(() => !article.ReaderOn, 5);
+                    w.ShowFind();
+                    await Wait(() => false, 1);
+                    Shot("10-find");
+                    w.HideFind();
+                    var before = w.tabs.Count;
+                    for (int i = 0; i < 9; i++) w.NewTab(Page("t" + i, "Вкладка " + i, "#fff"), true);
+                    await Wait(() => false, 3);
+                    var strip = w.tabStrip;
+                    Check("tabs keep the minimum width", strip.Place(w.current).Width >= 119.5, strip.Place(w.current).Width.ToString());
+                    Check("current tab stays visible", strip.Place(w.current).Left >= -0.5 && strip.Place(w.current).Right <= strip.ActualWidth + 0.5, strip.Place(w.current).ToString() + " " + strip.ActualWidth);
+                    Shot("11-many-tabs");
+                    while (w.tabs.Count > before) w.CloseTab(w.tabs[w.tabs.Count - 1]);
+                    var share = w.current;
+                    w.ShowDownloads();
+                    await Wait(() => false, 1);
+                    Shot("12-downloads");
+                    w.ClosePopups();
+                    Prefs.Show(w);
+                    await Wait(() => false, 1);
+                    var prefs = app.Windows.OfType<Prefs>().FirstOrDefault();
+                    Check("preferences window opens", prefs != null);
+                    if (prefs != null) { Shot("13-preferences", prefs); prefs.Close(); }
 
                     Check("iCloud extension loads", ICloud.Status == "подключено", ICloud.Status + " " + ICloud.PopupUrl);
 
