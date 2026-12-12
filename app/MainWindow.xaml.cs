@@ -117,6 +117,7 @@ namespace MacExplorer
             SourceInitialized += (s, e) =>
             {
                 Backdrop.HideSystemButtons(this);
+                BuildNativeMenu(new System.Windows.Interop.WindowInteropHelper(this).Handle);
                 Translucent = Backdrop.Apply(this);
                 SetActive(true);
             };
@@ -383,6 +384,8 @@ namespace MacExplorer
             active.ScrollIntoView(found[0]);
         }
 
+        public int CurrentView => view;
+
         public void SetView(int n)
         {
             var keep = Selected().Select(i => i.Path).ToList();
@@ -394,6 +397,7 @@ namespace MacExplorer
 
         void UpdateChrome()
         {
+            RefreshMenu();
             var name = System.IO.Path.GetFileName(Folder.TrimEnd('\\'));
             if (name.Length == 0) name = Folder;
             Title = TitleText.Text = name;

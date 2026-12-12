@@ -8,6 +8,7 @@
     <AssemblyName>MacExplorer</AssemblyName>
     <RootNamespace>MacExplorer</RootNamespace>
     <DebugType>none</DebugType>
+    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Microsoft.VisualBasic" />
