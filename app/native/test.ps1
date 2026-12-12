@@ -1,4 +1,4 @@
-﻿# Проверка подмены окон настоящими OpenFileDialog / SaveFileDialog (как их вызывает обычная программа).
+# Проверка подмены окон настоящими OpenFileDialog / SaveFileDialog (как их вызывает обычная программа).
 param([string]$Dll, [string]$Out, [string]$Exe)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force $Out | Out-Null
@@ -45,7 +45,7 @@ public static class Hook {
 }
 '@
 
-$dir = Join-Path $env:TEMP 'pick-test'
+$dir = [IO.Path]::GetFullPath((Join-Path $env:TEMP 'pick-test'))   # без коротких имён вида RUNNER~1
 New-Item -ItemType Directory -Force "$dir\Папка" | Out-Null
 'a' | Set-Content "$dir\alpha.txt"; 'c' | Set-Content "$dir\gamma.txt"; 'b' | Set-Content "$dir\beta.png"
 

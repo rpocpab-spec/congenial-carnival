@@ -128,15 +128,7 @@ namespace MacExplorer
                 await w.Loaded_;
                 Check("navigate", w.Items.Count == 1);
 
-                var handle = new System.Windows.Interop.WindowInteropHelper(w).Handle;
-                var bar = GetMenu(handle);
-                Check("native menu", bar != IntPtr.Zero && GetMenuItemCount(bar) == 6);
-                var titles = new System.Text.StringBuilder();
-                for (int n = 0; n < 6; n++) { var t = new System.Text.StringBuilder(64); GetMenuString(bar, n, t, 64, 0x400); titles.Append(t).Append(' '); }
-                Check("menu titles: " + titles, titles.ToString().StartsWith("Файл "));
-                SendMessage(handle, 0x0111, (IntPtr)GetMenuItemID(GetSubMenu(bar, 2), 0), IntPtr.Zero); // Вид > Значки
-                await Task.Delay(700);
-                Check("menu command switches view", w.CurrentView == 0);
+                Check("no window menu", GetMenu(new System.Windows.Interop.WindowInteropHelper(w).Handle) == IntPtr.Zero);
 
                 Check("drive argument", DefaultManager.FromArgument("C:\"") == "C:\\" && DefaultManager.FromArgument("D:") == "D:\\");
                 DefaultManager.Enable();
@@ -156,11 +148,6 @@ namespace MacExplorer
         }
 
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetMenu(IntPtr h);
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetMenuItemCount(IntPtr m);
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetSubMenu(IntPtr m, int pos);
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetMenuItemID(IntPtr m, int pos);
-        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetMenuString(IntPtr m, int item, System.Text.StringBuilder s, int max, int flags);
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
 
         internal static void Shot(Window w, string path)
         {

@@ -121,7 +121,6 @@ namespace MacExplorer
             SourceInitialized += (s, e) =>
             {
                 Backdrop.HideSystemButtons(this);
-                if (pick == null) BuildNativeMenu(new System.Windows.Interop.WindowInteropHelper(this).Handle);
                 Translucent = Backdrop.Apply(this);
                 SetActive(true);
                 if (pick != null) PickerPlace();
@@ -423,7 +422,6 @@ namespace MacExplorer
 
         void UpdateChrome()
         {
-            RefreshMenu();
             if (pick != null) PickerChrome();
             var name = System.IO.Path.GetFileName(Folder.TrimEnd('\\'));
             if (name.Length == 0) name = Folder;
