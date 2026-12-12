@@ -41,11 +41,8 @@ jobs:
                 return 0;
               }
               id store = ((id (*)(id, SEL, id))objc_msgSend)([NSClassFromString(@"CUICommonAssetStorage") alloc], NSSelectorFromString(@"initWithPath:"), @(argv[1]));
-              for (NSString *cn in @[@"CUICommonAssetStorage", @"CUIStructuredThemeStore", @"CUIThemeRendition", @"CUIRenditionKey"]) {
-                unsigned int c = 0; Method *m = class_copyMethodList(NSClassFromString(cn), &c);
-                for (unsigned int i = 0; i < c; i++) { const char *s = sel_getName(method_getName(m[i])); if (strcasestr(s, "key") || strcasestr(s, "asset") || strcasestr(s, "enumer") || strcasestr(s, "CSIData") || strcasestr(s, "slice")) printf("%s %s %s\n", cn.UTF8String, s, method_getTypeEncoding(m[i])); }
-              }
-              fflush(stdout);
+              id theme = ((id (*)(id, SEL, id))objc_msgSend)([NSClassFromString(@"CUIStructuredThemeStore") alloc], NSSelectorFromString(@"initWithURL:"), [NSURL fileURLWithPath:@(argv[1])]);
+              printf("theme store %s\n", [[theme description] UTF8String]); fflush(stdout);
               NSArray *keys = call0(store, "allAssetKeys");
               printf("keys %lu %s\n", (unsigned long)keys.count, [[[keys firstObject] description] UTF8String]); fflush(stdout);
               NSRegularExpression *want = [NSRegularExpression regularExpressionWithPattern:@"^(WindowFrame|SegmentedControl_(Separated|Toolbar|Textured)|Button_(Toolbar|Textured)|SearchField|TextField_Rounded|ScrollBar|Menu|Popover|Progress)" options:0 error:nil];
@@ -53,8 +50,8 @@ jobs:
               int n = 0;
               for (id keyObj in keys) {
                 @autoreleasepool {
-                  const void *key = [keyObj respondsToSelector:sel_registerName("keyList")] ? ((const void *(*)(id, SEL))objc_msgSend)(keyObj, sel_registerName("keyList")) : [(NSData *)keyObj bytes];
-                  NSData *data = ((id (*)(id, SEL, const void *))objc_msgSend)(store, sel_registerName("assetForKey:"), [keyObj isKindOfClass:[NSData class]] ? (const void *)(__bridge void *)keyObj : key);
+                  const void *key = ((const void *(*)(id, SEL))objc_msgSend)(keyObj, sel_registerName("keyList"));
+                  NSData *data = ((id (*)(id, SEL, const void *))objc_msgSend)(theme, sel_registerName("lookupAssetForKey:"), key);
                   if (!data) continue;
                   id r = ((id (*)(id, SEL, id, const void *))objc_msgSend)([NSClassFromString(@"CUIThemeRendition") alloc], NSSelectorFromString(@"initWithCSIData:forKey:"), data, key);
                   NSString *name = call0(r, "name");
