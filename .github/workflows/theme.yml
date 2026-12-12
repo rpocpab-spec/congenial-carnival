@@ -54,7 +54,7 @@ jobs:
                   const void *key = ((const void *(*)(id, SEL))objc_msgSend)(keyObj, sel_registerName("keyList"));
                   NSData *data = ((id (*)(id, SEL, const void *))objc_msgSend)(theme, sel_registerName("lookupAssetForKey:"), key);
                   if (!data) continue;
-                  id r = ((id (*)(id, SEL, id, const void *, int))objc_msgSend)([NSClassFromString(@"CUIThemeRendition") alloc], NSSelectorFromString(@"initWithCSIData:forKey:artworkStatus:"), data, key, 0);
+                  id r = ((id (*)(id, SEL, id, const void *, int))objc_msgSend)([NSClassFromString(@"CUIThemeRendition") alloc], NSSelectorFromString(@"initWithCSIData:forKey:version:"), data, key, 0);
                   NSString *name = call0(r, "name");
                   if (!name || ![want firstMatchInString:name options:0 range:NSMakeRange(0, name.length)]) continue;
                   CGImageRef cg = [r respondsToSelector:NSSelectorFromString(@"unslicedImage")] ? ((CGImageRef (*)(id, SEL))objc_msgSend)(r, NSSelectorFromString(@"unslicedImage")) : NULL;
