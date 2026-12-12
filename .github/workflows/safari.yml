@@ -76,6 +76,7 @@ jobs:
           }
           dump "$(find . -path '*Safari.app/Contents/MacOS/Safari' | head -1)" SafariApp
           dump "$(find . -path '*PrivateFrameworks/Safari.framework/Versions/A/Safari' | head -1)" SafariFramework
+          dump "$(find . -path '*PrivateFrameworks/SafariShared.framework/Versions/A/SafariShared' | head -1)" SafariShared
           cd ../..
           cat > car.m <<'OBJC'
           #import <Foundation/Foundation.h>
