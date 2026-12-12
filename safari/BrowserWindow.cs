@@ -101,6 +101,7 @@ namespace MacSafari
             Deactivated += (s, e) => Paint();
             StateChanged += (s, e) => root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
             PreviewKeyDown += OnKey;
+            Loaded += (s, e) => Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => started.TrySetResult(true)));
             SourceInitialized += (s, e) => BuildNativeMenu(new System.Windows.Interop.WindowInteropHelper(this).Handle);
             Closed += (s, e) => { Store.Save(); foreach (var t in tabs) t.View.Dispose(); };
 
@@ -126,8 +127,12 @@ namespace MacSafari
             return t;
         }
 
+        readonly TaskCompletionSource<bool> started = new TaskCompletionSource<bool>();
+
         async Task Start(Tab t)
         {
+            // WebView2 can only be created once the message loop runs
+            await started.Task;
             try
             {
                 if (isPrivate) await t.View.EnsureCoreWebView2Async();
