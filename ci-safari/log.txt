@@ -16,6 +16,9 @@ ok   reader opens
 ok   tabs keep the minimum width 120
 ok   current tab stays visible 855,0,120,23 975
 ok   preferences window opens 
+ok   extension from Edge is listed with its translated name 
+ok   extension turns on 
+ok   extension turns off 
 ok   iCloud extension loads подключено chrome-extension://piiiamjeimhbnemmkmhjacnapegofehg/popup.html
 ok   iCloud extension loads a second time подключено
 ok   private window loads Частная
