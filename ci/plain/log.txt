@@ -3,10 +3,13 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: заметки.txt
+ok   rename editor shows the name: setup.exe
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
+ok   full screen hides title row
+FAIL top edge brings title row back
+ok   restore shows title row
 translucent=True build=26100
 ok   new folder
 ok   rename folder
@@ -27,4 +30,4 @@ ok   drive argument
 ok   default on
 ok   folder opens in this program
 ok   default off
-failed=0
+failed=1
