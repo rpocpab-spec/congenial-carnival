@@ -19,7 +19,7 @@
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="MinWidth" Value="80"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
-      <EventSetter Event="IsVisibleChanged" Handler="NameBox_Visible"/>
+      <EventSetter Event="Loaded" Handler="NameBox_Loaded"/>
       <EventSetter Event="KeyDown" Handler="NameBox_KeyDown"/>
       <EventSetter Event="LostKeyboardFocus" Handler="NameBox_LostFocus"/>
       <Style.Triggers><DataTrigger Binding="{Binding IsEditing}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>

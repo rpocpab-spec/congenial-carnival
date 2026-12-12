@@ -543,10 +543,22 @@ namespace MacExplorer
             });
         }
 
-        void NameBox_Visible(object sender, DependencyPropertyChangedEventArgs e)
+        void NameBox_Loaded(object sender, RoutedEventArgs e)
         {
             var t = (TextBox)sender;
-            if (!t.IsVisible || !(t.DataContext is Item i)) return;
+            t.IsVisibleChanged -= NameBox_Visible;
+            t.IsVisibleChanged += NameBox_Visible;
+            if (t.IsVisible) FocusName(t);
+        }
+
+        void NameBox_Visible(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if ((bool)e.NewValue) FocusName((TextBox)sender);
+        }
+
+        void FocusName(TextBox t)
+        {
+            if (!(t.DataContext is Item i)) return;
             Dispatcher.BeginInvoke((Action)(() =>
             {
                 t.Focus();
