@@ -31,7 +31,7 @@ namespace MacExplorer
 
         public static FrameworkElement Make(string data, double w, double h, bool fill, double thickness, params string[] files)
         {
-            var img = files.Select(Assets.Find).FirstOrDefault(i => i != null)
+            var img = files.Select(Assets.FindFile).FirstOrDefault(i => i != null)
                 ?? files.Select(Assets.Embedded).FirstOrDefault(i => i != null);
             if (img != null)
             {

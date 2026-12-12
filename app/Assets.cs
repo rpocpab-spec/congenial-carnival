@@ -8,7 +8,7 @@ using System.Windows.Media.Imaging;
 
 namespace MacExplorer
 {
-    /// <summary>Пользовательские значки (папка Icons) и шрифты (папка Fonts) рядом с программой.</summary>
+    /// <summary>Встроенные значки и шрифт; папки Icons и Fonts рядом с программой могут их заменить.</summary>
     static class Assets
     {
         static readonly Dictionary<string, ImageSource> cache = new Dictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
@@ -19,12 +19,13 @@ namespace MacExplorer
 
         public static void Init()
         {
-            try { Directory.CreateDirectory(IconDir); Directory.CreateDirectory(FontDir); } catch { }
             LoadFont();
         }
 
         static void LoadFont()
         {
+            // встроенный SF; файл в папке Fonts рядом с программой имеет приоритет
+            Font = new FontFamily(new Uri("pack://application:,,,/"), "./Embedded/#System Font");
             if (!Directory.Exists(FontDir)) return;
             var files = Directory.GetFiles(FontDir)
                 .Where(f => f.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".otf", StringComparison.OrdinalIgnoreCase))
@@ -47,8 +48,10 @@ namespace MacExplorer
             return i < 0 ? order.Length : i;
         }
 
-        /// <summary>Значок по имени из Catalina; null, если файла нет.</summary>
-        public static ImageSource Find(string name)
+        /// <summary>Значок по имени из Catalina: из папки Icons, иначе встроенный; null, если нет нигде.</summary>
+        public static ImageSource Find(string name) => FindFile(name) ?? Embedded(name);
+
+        public static ImageSource FindFile(string name)
         {
             if (cache.TryGetValue(name, out var img)) return img;
             foreach (var ext in new[] { ".png", ".icns", ".ico" })
@@ -68,14 +71,15 @@ namespace MacExplorer
             return img;
         }
 
-        /// <summary>Значок, встроенный в программу; файл в папке Icons имеет приоритет.</summary>
+        /// <summary>Значок, встроенный в программу.</summary>
         public static ImageSource Embedded(string name)
         {
+            if (cache.TryGetValue("@" + name, out var img)) return img;
             using var stream = typeof(Assets).Assembly.GetManifestResourceStream(name + ".png");
             if (stream == null) return null;
             var copy = new MemoryStream();
             stream.CopyTo(copy);
-            return Decode(copy.ToArray());
+            return cache["@" + name] = Decode(copy.ToArray());
         }
 
         public static ImageSource Icon(string name, string fallback)

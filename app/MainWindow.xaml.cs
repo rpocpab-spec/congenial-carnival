@@ -880,8 +880,6 @@ namespace MacExplorer
             m.Items.Add(Entry("Показывать скрытые файлы", () => { hidden = !hidden; Reload(); }, "Ctrl+Shift+.", hidden));
             m.Items.Add(Entry("Строка пути", TogglePathBar, "Ctrl+Alt+P", settings.PathBar));
             m.Items.Add(Entry("Новое окно", () => new MainWindow(Folder).Show(), "Ctrl+N"));
-            m.Items.Add(Entry("Открыть папку значков", () => Process.Start("explorer.exe", "\"" + Assets.IconDir + "\"")));
-            m.Items.Add(Entry("Открыть папку шрифтов", () => Process.Start("explorer.exe", "\"" + Assets.FontDir + "\"")));
             return m;
         }
 
