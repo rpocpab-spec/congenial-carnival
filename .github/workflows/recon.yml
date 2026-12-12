@@ -31,7 +31,7 @@ jobs:
           curl -fsSL --retry 3 -o esd.pkg "$URL"
           xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
           hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
-      - name: Extract system fonts
+      - name: Extract SystemAppearance
         run: |
           cd w; mkdir root
           cat > pbzx.py <<'PY'
@@ -47,16 +47,20 @@ jobs:
           for p in mnt/Packages/Core.pkg mnt/Packages/Essentials.pkg; do
             [ -f "$p" ] || continue
             xar -xf "$p" Payload
-            python3 pbzx.py < Payload | bsdtar -xf - -C root '*System/Library/Fonts/SF*' || true
+            python3 pbzx.py < Payload | bsdtar -xf - -C root '*CoreServices/SystemAppearance.bundle/*' || true
             rm Payload
           done
-          find root -type f | grep .
-          mkdir -p "$GITHUB_WORKSPACE/out/fonts"
-          find root -type f -exec cp {} "$GITHUB_WORKSPACE/out/fonts/" \;
+          find root -type f -name '*.car' | grep .
+          O="$GITHUB_WORKSPACE/out/appearance"; mkdir -p "$O"
+          find root -type f -name '*.car' | while read -r c; do
+            n=$(basename "$c" .car)
+            xcrun assetutil --info "$c" | gzip > "$O/$n.json.gz"
+            cp "$c" "$O/$n.car"
+          done
       - name: Commit
         run: |
           git config user.name github-actions
           git config user.email actions@users.noreply.github.com
           git add out
-          git commit -m "recon: Catalina fonts [skip ci]"
+          git commit -m "recon: Catalina appearance [skip ci]"
           git push
