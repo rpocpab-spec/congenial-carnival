@@ -43,6 +43,8 @@ namespace MacSafari
                 if (Path.GetFileName(d) != "_metadata") Copy(d, Path.Combine(to, Path.GetFileName(d)));
         }
 
+        internal static void Forget() { loading = null; Status = "не проверялось"; }
+
         public static Task Load(CoreWebView2Profile profile) => loading ?? (loading = LoadOnce(profile));
 
         static async Task LoadOnce(CoreWebView2Profile profile)
@@ -51,9 +53,9 @@ namespace MacSafari
             {
                 var source = Find(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
                 if (source == null) { Status = "расширение «Пароли iCloud» не найдено в Edge и Chrome"; return; }
-                var target = Path.Combine(Store.Root, "icloud-passwords");
-                if (Directory.Exists(target)) Directory.Delete(target, true);
-                Copy(source, target);
+                // one folder per version: the engine keeps using the folder it was given earlier
+                var target = Path.Combine(Store.Root, "icloud-passwords", Path.GetFileName(source));
+                if (!File.Exists(Path.Combine(target, "manifest.json"))) Copy(source, target);
                 var ext = await profile.AddBrowserExtensionAsync(target);
                 var popup = Regex.Match(File.ReadAllText(Path.Combine(target, "manifest.json")), "\"default_popup\"\\s*:\\s*\"([^\"]+)\"");
                 if (popup.Success) PopupUrl = "chrome-extension://" + ext.Id + "/" + popup.Groups[1].Value.TrimStart('/');

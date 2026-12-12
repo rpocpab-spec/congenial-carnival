@@ -54,8 +54,7 @@ namespace MacSafari
                 null,
                 Item_("Напечатать…\tCtrl+P", () => current.Core?.ShowPrintUI()));
             Menu("Правка",
-                Item_("Скопировать ссылку", () => { if (!current.StartPage) Clipboard.SetText(current.Url); }),
-                Item_("Найти на странице…\tCtrl+F", () => current.Core?.ExecuteScriptAsync("window.find(prompt('Найти'))")));
+                Item_("Скопировать ссылку", () => { if (!current.StartPage) Clipboard.SetText(current.Url); }));
             Menu("Вид",
                 Item_("Строка избранного\tCtrl+Shift+B", ToggleFavoritesBar, () => Store.Data.FavoritesBar),
                 Item_("Всегда показывать строку вкладок", () => { Store.Data.AlwaysTabBar = !Store.Data.AlwaysTabBar; Store.Save(); UpdateTabs(); }, () => Store.Data.AlwaysTabBar),

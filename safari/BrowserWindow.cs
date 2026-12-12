@@ -183,6 +183,7 @@ namespace MacSafari
         {
             if (current != null && current != t) Snapshot(current);
             current = t;
+            if (address.IsKeyboardFocused) { suggestions.IsOpen = false; Keyboard.ClearFocus(); }
             overview.Visibility = Visibility.Collapsed;
             foreach (var x in tabs) x.View.Visibility = x == t && !t.StartPage ? Visibility.Visible : Visibility.Hidden;
             Refresh(t);
@@ -313,12 +314,11 @@ namespace MacSafari
                 if (k == Key.T) run = shift ? (Action)Reopen : () => NewTab(null, true);
                 else if (k == Key.W) run = shift ? (Action)Close : CloseKey;
                 else if (k == Key.N) run = () => new BrowserWindow(shift).Show();
-                else if (k == Key.L) run = FocusAddress;
+                else if (k == Key.L) run = shift ? (Action)ToggleSidebar : FocusAddress;
                 else if (k == Key.R && !shift) run = Reload;
                 else if (k == Key.D && !shift) run = AddFavorite;
                 else if (k == Key.Y || k == Key.H) run = () => ShowSidebar(true);
                 else if (k == Key.B && shift) run = ToggleFavoritesBar;
-                else if (k == Key.L) run = ToggleSidebar;
                 else if (k == Key.OemPipe || k == Key.OemBackslash) run = ToggleOverview;
                 else if (k == Key.J) run = ShowDownloads;
                 else if (k == Key.Tab) run = () => Step(shift ? -1 : 1);

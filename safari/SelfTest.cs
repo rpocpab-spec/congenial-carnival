@@ -43,7 +43,7 @@ namespace MacSafari
             try { w = new BrowserWindow(false, Page("one", "Первая страница", "#eef4ff", "<p><a id=n target=_blank href='two.html'>ссылка в новой вкладке</a>")); }
             catch (Exception ex) { Say("FAIL window " + ex); return 1; }
             Say("window created");
-            w.Left = 0; w.Top = 0; w.Width = 1100; w.Height = 700; w.WindowStartupLocation = WindowStartupLocation.Manual; w.Topmost = true;
+            w.Left = 0; w.Top = 0; w.Width = 1000; w.Height = 640; w.WindowStartupLocation = WindowStartupLocation.Manual; w.Topmost = true;
 
             async Task Wait(Func<bool> until, int seconds = 20)
             {
@@ -89,6 +89,7 @@ namespace MacSafari
                     Check("pinned tab moves to the front", w.tabs[0] == third);
                     w.CloseKey();
                     Check("Ctrl+W keeps a pinned tab", w.tabs.Contains(third) && w.current == first);
+                    await Wait(() => false, 1);
                     Shot("3-pinned");
 
                     w.NewTab(null, true);
@@ -117,6 +118,10 @@ namespace MacSafari
                     Shot("7-history");
 
                     Check("iCloud extension loads", ICloud.Status == "подключено", ICloud.Status + " " + ICloud.PopupUrl);
+
+                    ICloud.Forget();
+                    await ICloud.Load(first.Core.Profile);
+                    Check("iCloud extension loads a second time", ICloud.Status == "подключено", ICloud.Status);
 
                     var priv = new BrowserWindow(true, Page("private", "Частная", "#eee"));
                     priv.Show();
