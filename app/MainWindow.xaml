@@ -152,7 +152,7 @@
         <ColumnDefinition Width="Auto"/>
         <ColumnDefinition/>
       </Grid.ColumnDefinitions>
-      <ListBox x:Name="Sidebar" Background="#F6F6F6" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+      <ListBox x:Name="Sidebar" ScrollViewer.VerticalScrollBarVisibility="Hidden" Background="#F6F6F6" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
       <GridSplitter Grid.Column="1" x:Name="Splitter" Width="1" Background="#C4C4C4" HorizontalAlignment="Center" VerticalAlignment="Stretch"/>
       <Grid Grid.Column="2" x:Name="Files" Background="White">
         <ListView x:Name="ListMode" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" SelectionMode="Extended" AlternationCount="2" ItemContainerStyle="{StaticResource TableRow}"/>

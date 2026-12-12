@@ -82,6 +82,9 @@
 
     <Style x:Key="TableRow" TargetType="ListViewItem">
       <Setter Property="Height" Value="19"/>
+      <Setter Property="Margin" Value="0"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Padding" Value="0"/>
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
       <Setter Property="Foreground" Value="#1C1C1C"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>

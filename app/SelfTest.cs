@@ -62,6 +62,13 @@ namespace MacExplorer
                 Shot(w, Path.Combine(outDir, "tree.png"));
                 w.ToggleFolder(folder);
                 await Task.Delay(300);
+                w.Open(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+                await Task.Delay(700);
+                Check("sidebar follows folder", w.Sidebar.SelectedItem != null);
+                Shot(w, Path.Combine(outDir, "documents.png"));
+                w.Open(root);
+                await Task.Delay(700);
+                Check("row height 19", w.ListMode.ItemContainerGenerator.ContainerFromIndex(0) is System.Windows.Controls.ListViewItem row && row.ActualHeight + row.Margin.Top + row.Margin.Bottom == 19);
                 // настоящий снимок экрана: за окном яркий фон, чтобы увидеть размытие
                 var behind = new Window { WindowStyle = WindowStyle.None, Left = 0, Top = 0, Width = 1024, Height = 560,
                     Background = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Colors.Red, 0), new GradientStop(Colors.Lime, 0.15), new GradientStop(Colors.Blue, 0.3), new GradientStop(Colors.Yellow, 1) }, 90) };
