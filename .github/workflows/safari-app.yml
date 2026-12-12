@@ -14,24 +14,42 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
+          if (Test-Path ci-safari) { Remove-Item -Recurse -Force ci-safari }
           New-Item -ItemType Directory -Force ci-safari | Out-Null
           dotnet build safari/MacSafari.csproj -c Release -o build-safari 2>&1 | Tee-Object build.log
           $code = $LASTEXITCODE
           Select-String -Path build.log -Pattern 'error|warn' | ForEach-Object { $_.Line } | Sort-Object -Unique | Set-Content ci-safari/build.txt
           exit $code
-      - name: Extension probe
+      - name: Stand-in for the iCloud Passwords extension
         shell: pwsh
         run: |
-          $p = Start-Process build-safari\MacSafari.exe -ArgumentList "ci-safari\probe","safari\probe\ext" -PassThru
-          if (-not $p.WaitForExit(120000)) { $p.Kill(); Add-Content ci-safari\probe\log.txt "timeout" }
-          Get-Content ci-safari\probe\log.txt
+          $d = "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Extensions\mfbcdcnpokpoajjciilocoachedjkima\1.0_0"
+          New-Item -ItemType Directory -Force "$d\_metadata" | Out-Null
+          '{"manifest_version":3,"name":"stand-in","version":"1.0","action":{"default_popup":"popup.html"}}' | Set-Content "$d\manifest.json" -Encoding ascii
+          '<title>popup</title>' | Set-Content "$d\popup.html"
+          'x' | Set-Content "$d\_metadata\verified_contents.json"
+      - name: Self test
+        shell: pwsh
+        run: |
+          $p = Start-Process build-safari\MacSafari.exe -ArgumentList "--selftest","ci-safari" -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); Add-Content ci-safari\log.txt "timeout" }
+          Get-Content ci-safari\log.txt
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Remove-Item -Force -ErrorAction SilentlyContinue dist\MacSafari.zip
+          $files = Get-ChildItem build-safari -Recurse -File | Where-Object { $_.Name -notmatch '\.(pdb|xml)$' }
+          Compress-Archive -Path build-safari\MacSafari.exe, build-safari\MacSafari.exe.config, build-safari\*.dll, build-safari\runtimes -DestinationPath dist\MacSafari.zip -ErrorAction Continue
+          $files | ForEach-Object { $_.FullName.Substring((Resolve-Path build-safari).Path.Length + 1) } | Set-Content ci-safari\files.txt
       - name: Commit result
         if: always()
         shell: bash
         run: |
           git config user.name github-actions
           git config user.email actions@users.noreply.github.com
-          git add ci-safari
+          git add -A ci-safari
+          [ -f dist/MacSafari.zip ] && git add dist/MacSafari.zip
           git commit -m "safari: build result [skip ci]" || exit 0
           git pull --rebase
           git push
