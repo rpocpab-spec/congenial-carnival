@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: заметки.txt
+ok   rename editor shows the name: Отчёт.pdf
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
