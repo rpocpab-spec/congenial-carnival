@@ -121,6 +121,7 @@ namespace MacExplorer
             SourceInitialized += (s, e) =>
             {
                 Backdrop.HideSystemButtons(this);
+                Backdrop.ComposedFrame(this);
                 if (pick == null) BuildNativeMenu(new System.Windows.Interop.WindowInteropHelper(this).Handle);
                 Translucent = Backdrop.Apply(this);
                 SetActive(true);

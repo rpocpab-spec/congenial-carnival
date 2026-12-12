@@ -111,9 +111,8 @@ namespace MacExplorer
         IntPtr MenuHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             if (HideMenuPaint && (msg == 0x0091 || msg == 0x0092)) { handled = true; return (IntPtr)1; } // отрисовка строки меню и её пунктов
-            if (HideMenuPaint && (msg == 0x00AE || msg == 0x00AF)) { handled = true; return IntPtr.Zero; } // заголовок темы поверх окна
-            if (HideMenuPaint && msg == 0x0085) { handled = true; return IntPtr.Zero; }             // WM_NCPAINT
 
+            // WM_NCPAINT не перехватывать: без него Windows отключает свою рамку и поверх окна рисуется старый заголовок
             if (msg == 0x0117) RefreshMenu();                                   // WM_INITMENUPOPUP
             else if (msg == 0x0112 && (wParam.ToInt64() & 0xFFF0) == 0xF100) handled = true; // Alt не уводит ввод в скрытое меню
             else if (msg == 0x0111 && lParam == IntPtr.Zero)                     // WM_COMMAND

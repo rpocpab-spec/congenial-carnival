@@ -178,6 +178,19 @@ namespace MacExplorer
                     await Task.Delay(500);
                 }
                 w.Topmost = false;
+                Check("window frame is still drawn by DWM", Composed(handle));
+                // для сравнения: окно, которое перехватывает WM_NCPAINT (как было в прошлой сборке)
+                var probe = new Window { Width = 300, Height = 120, Title = "probe" };
+                probe.Show();
+                await Task.Delay(500);
+                var ph = new System.Windows.Interop.WindowInteropHelper(probe).Handle;
+                var before = Composed(ph);
+                System.Windows.Interop.HwndSource.FromHwnd(ph).AddHook((IntPtr h, int msg, IntPtr wp, IntPtr lp, ref bool handled) => { if (msg == 0x85) handled = true; return IntPtr.Zero; });
+                SendMessage(ph, 0x85, (IntPtr)1, IntPtr.Zero);
+                probe.Width = 320;
+                await Task.Delay(500);
+                File.AppendAllText(log, "info probe composed before=" + before + " after=" + Composed(ph) + "\n");
+                probe.Close();
                 var ql = new PreviewWindow(w.Items.First());
                 ql.Show();
                 await Task.Delay(800);
@@ -214,6 +227,9 @@ namespace MacExplorer
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetMenuItemID(IntPtr m, int pos);
         [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetMenuString(IntPtr m, int item, System.Text.StringBuilder s, int max, int flags);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out int value, int size);
+        static bool Composed(IntPtr h) => DwmGetWindowAttribute(h, 1, out var on, 4) == 0 && on != 0;
 
         internal static void Shot(Window w, string path)
         {

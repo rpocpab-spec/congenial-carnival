@@ -35,6 +35,13 @@ namespace MacExplorer
             SetWindowLong(h, -16, GetWindowLong(h, -16) & ~0x00080000);
         }
 
+        /// <summary>Рамку окна всегда рисует DWM: иначе поверх окна может появиться классический заголовок.</summary>
+        public static void ComposedFrame(Window w)
+        {
+            int enabled = 2; // DWMNCRP_ENABLED
+            DwmSetWindowAttribute(new WindowInteropHelper(w).Handle, 2, ref enabled, 4);
+        }
+
         public static bool Apply(Window w)
         {
             if (!Supported) return false;
