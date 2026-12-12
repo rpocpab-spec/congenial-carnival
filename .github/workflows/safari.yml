@@ -1,0 +1,122 @@
+name: safari
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/safari.yml]
+permissions:
+  contents: write
+jobs:
+  safari:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Catalina from Apple
+        run: |
+          mkdir w && cd w
+          cat > url.py <<'PY'
+          import gzip,plistlib,re,urllib.request as u
+          def get(x): return u.urlopen(x).read()
+          c=plistlib.loads(gzip.decompress(get('https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog.gz')))
+          best=None
+          for p in c['Products'].values():
+              for k in p.get('Packages',[]):
+                  if k['URL'].endswith('/InstallESDDmg.pkg'):
+                      d=get(p['Distributions']['English']).decode()
+                      m=re.search(r'<key>VERSION</key>\s*<string>(10\.15[\d.]*)',d)
+                      if m and (not best or p['PostDate']>best[0]): best=(p['PostDate'],k['URL'])
+          print(best[1])
+          PY
+          URL=$(python3 url.py); echo "$URL"
+          for i in 1 2 3 4 5 6; do curl -fsSL -C - -o esd.pkg "$URL" && break; echo "retry $i"; sleep 20; done
+          xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
+          hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
+      - name: Extract Safari
+        run: |
+          cd w; mkdir root
+          cat > pbzx.py <<'PY'
+          import sys,struct,lzma
+          i=sys.stdin.buffer;o=sys.stdout.buffer
+          assert i.read(4)==b'pbzx'; i.read(8)
+          while True:
+              h=i.read(16)
+              if len(h)<16: break
+              d=i.read(struct.unpack('>QQ',h)[1])
+              o.write(lzma.decompress(d) if d[:6]==b'\xfd7zXZ\x00' else d)
+          PY
+          ls -lS mnt/Packages | head -20
+          for p in $(ls -S mnt/Packages/*.pkg); do
+            xar -xf "$p" Payload 2>/dev/null || continue
+            python3 pbzx.py < Payload | bsdtar -xf - -C root '*Applications/Safari.app/*' '*PrivateFrameworks/Safari.framework/*' '*PrivateFrameworks/SafariShared.framework/*' 2>/dev/null || true
+            rm Payload
+            if [ -n "$(find root -path '*Safari.app/Contents/Info.plist')" ] && [ -n "$(find root -path '*Safari.framework*' -name Info.plist)" ]; then echo "found in $p"; break; fi
+          done
+          find root -maxdepth 5
+      - name: Dump resources and code metadata
+        run: |
+          O=$PWD/out/safari; mkdir -p $O
+          cd w/root
+          find . -type f | sed 's|^\./||' | sort > $O/files.txt
+          # interface files: nibs, plists, English and Russian strings, styles
+          find . -type f \( -name '*.nib' -o -name '*.plist' -o -name '*.strings' -o -name '*.stringsdict' -o -name '*.css' -o -name '*.js' -o -name '*.html' -o -name '*.sdef' \) \
+            | grep -E -v '\.lproj/' > /tmp/list || true
+          find . -type f \( -name '*.nib' -o -name '*.strings' -o -name '*.plist' \) | grep -E '/(en|English|ru|Base)\.lproj/' >> /tmp/list || true
+          tar -czf $O/resources.tar.gz -T /tmp/list
+          dump() {
+            local bin="$1" name="$2"
+            [ -f "$bin" ] || return 0
+            otool -l "$bin" | grep -E 'LC_ENCRYPTION|cryptid|flags 0x8' > $O/$name.protection.txt || true
+            if otool -l "$bin" | grep -q 'flags 0x8$'; then echo "protected, skipped" >> $O/$name.protection.txt; return 0; fi
+            otool -ov "$bin" | gzip -9 > $O/$name.objc.gz
+            otool -tV "$bin" | gzip -9 > $O/$name.s.gz
+            strings - "$bin" | gzip -9 > $O/$name.strings.gz
+          }
+          dump "$(find . -path '*Safari.app/Contents/MacOS/Safari' | head -1)" SafariApp
+          dump "$(find . -path '*PrivateFrameworks/Safari.framework/Versions/A/Safari' | head -1)" SafariFramework
+          cd ../..
+          cat > car.m <<'OBJC'
+          #import <Foundation/Foundation.h>
+          #import <ImageIO/ImageIO.h>
+          #import <objc/message.h>
+          #import <dlfcn.h>
+          int main(int argc, char **argv) {
+            @autoreleasepool {
+              dlopen("/System/Library/PrivateFrameworks/CoreUI.framework/CoreUI", RTLD_NOW);
+              NSError *err = nil;
+              id cat = ((id (*)(id, SEL, id, NSError **))objc_msgSend)([NSClassFromString(@"CUICatalog") alloc], NSSelectorFromString(@"initWithURL:error:"), [NSURL fileURLWithPath:@(argv[1])], &err);
+              if (!cat) return 1;
+              NSArray *names = ((id (*)(id, SEL))objc_msgSend)(cat, NSSelectorFromString(@"allImageNames"));
+              for (NSString *n in names) {
+                id im = ((id (*)(id, SEL, id, double))objc_msgSend)(cat, NSSelectorFromString(@"imageWithName:scaleFactor:"), n, 2.0);
+                if (![im respondsToSelector:NSSelectorFromString(@"image")]) continue;
+                CGImageRef cg = ((CGImageRef (*)(id, SEL))objc_msgSend)(im, NSSelectorFromString(@"image"));
+                if (!cg) continue;
+                NSString *fn = [NSString stringWithFormat:@"%s/%@.png", argv[2], [n stringByReplacingOccurrencesOfString:@"/" withString:@"_"]];
+                CGImageDestinationRef d = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:fn], CFSTR("public.png"), 1, NULL);
+                if (!d) continue;
+                CGImageDestinationAddImage(d, cg, NULL); CGImageDestinationFinalize(d); CFRelease(d);
+              }
+            }
+            return 0;
+          }
+          OBJC
+          clang -fobjc-arc -framework Foundation -framework ImageIO -framework CoreGraphics car.m -o car
+          i=0
+          find w/root -name Assets.car | while read -r c; do
+            tag=$(echo "$c" | grep -oE '[A-Za-z]+\.(framework|app)' | tail -1)
+            mkdir -p "$O/images/$tag"
+            assetutil --info "$c" | gzip -9 > "$O/images/$tag.json.gz" || true
+            ./car "$c" "$O/images/$tag" || true
+          done
+          # loose images shipped outside the catalogs
+          find w/root -type f \( -name '*.png' -o -name '*.pdf' -o -name '*.tiff' -o -name '*.icns' \) | grep -E -v '\.lproj/' | tar -czf $O/loose-images.tar.gz -T - || true
+          find $O -type f -size +90M -exec sh -c 'split -b 80m "$1" "$1.part" && rm "$1"' _ {} \;
+          du -sh $O/* ; cat $O/*.protection.txt
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add out/safari
+          git commit -m "recon: Catalina Safari [skip ci]"
+          git pull --rebase
+          git push
