@@ -31,7 +31,7 @@ jobs:
           curl -fsSL --retry 3 -o esd.pkg "$URL"
           xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
           hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
-      - name: Extract SystemAppearance
+      - name: Extract CoreTypes icons
         run: |
           cd w; mkdir root
           cat > pbzx.py <<'PY'
@@ -47,20 +47,20 @@ jobs:
           for p in mnt/Packages/Core.pkg mnt/Packages/Essentials.pkg; do
             [ -f "$p" ] || continue
             xar -xf "$p" Payload
-            python3 pbzx.py < Payload | bsdtar -xf - -C root '*CoreServices/SystemAppearance.bundle/*' || true
+            python3 pbzx.py < Payload | bsdtar -xf - -C root '*CoreServices/CoreTypes.bundle/Contents/Resources/*' || true
             rm Payload
           done
-          find root -type f -name '*.car' | grep .
-          O="$GITHUB_WORKSPACE/out/appearance"; mkdir -p "$O"
-          find root -type f -name '*.car' | while read -r c; do
-            n=$(basename "$c" .car)
-            xcrun assetutil --info "$c" | gzip > "$O/$n.json.gz"
-            cp "$c" "$O/$n.car"
-          done
+      - name: Copy original icns
+        run: |
+          CT=$(find w/root -type d -name CoreTypes.bundle | head -1)
+          mkdir -p out/icns
+          cp "$CT"/Contents/Resources/Sidebar*.icns "$CT"/Contents/Resources/Generic*.icns "$CT"/Contents/Resources/*Folder*.icns out/icns/
+          du -sh out/icns; ls out/icns | wc -l
       - name: Commit
         run: |
           git config user.name github-actions
           git config user.email actions@users.noreply.github.com
-          git add out
-          git commit -m "recon: Catalina appearance [skip ci]"
+          git add out/icns
+          git commit -m "recon: original CoreTypes icns [skip ci]"
+          git pull --rebase
           git push
