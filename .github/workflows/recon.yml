@@ -28,7 +28,7 @@ jobs:
           print(best[1])
           PY
           URL=$(python3 url.py); echo "$URL"
-          curl -fsSL --retry 3 -o esd.pkg "$URL"
+          for i in 1 2 3 4 5 6; do curl -fsSL -C - -o esd.pkg "$URL" && break; echo "retry $i"; sleep 20; done
           xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
           hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
       - name: Extract CoreTypes icons
