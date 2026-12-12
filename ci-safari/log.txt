@@ -10,6 +10,12 @@ ok   new tab shows the start page
 ok   suggestions from history 
 ok   address becomes url 
 ok   words become a search 
+ok   reader offered for an article 
+ok   favicon or title in tab Статья
+ok   reader opens 
+ok   tabs keep the minimum width 120
+ok   current tab stays visible 855,0,120,23 975
+ok   preferences window opens 
 ok   iCloud extension loads подключено chrome-extension://piiiamjeimhbnemmkmhjacnapegofehg/popup.html
 ok   iCloud extension loads a second time подключено
 ok   private window loads Частная
