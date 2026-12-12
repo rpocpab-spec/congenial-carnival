@@ -8,34 +8,23 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: WebKit engine
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force ci-safari | Out-Null
-          $env:PLAYWRIGHT_BROWSERS_PATH = "$pwd\engine"
-          npx -y playwright@1.66.0 install webkit
-          $dir = (Get-ChildItem engine -Recurse -Filter WebKit2.dll | Select-Object -First 1).DirectoryName
-          "ENGINE=$dir" | Out-File $env:GITHUB_ENV -Append
-          $files = Get-ChildItem $dir -Recurse -File
-          "size MB: {0:N0}" -f (($files | Measure-Object Length -Sum).Sum / 1MB) | Set-Content ci-safari/engine.txt
-          $files | ForEach-Object { $_.FullName.Substring($dir.Length + 1) } | Where-Object { $_ -match '\.(exe|dll)$' } | Add-Content ci-safari/engine.txt
       - name: Build
         shell: pwsh
         run: |
+          New-Item -ItemType Directory -Force ci-safari | Out-Null
           dotnet build safari/MacSafari.csproj -c Release -o build-safari 2>&1 | Tee-Object build.log
           $code = $LASTEXITCODE
           Select-String -Path build.log -Pattern 'error|warn' | ForEach-Object { $_.Line } | Sort-Object -Unique | Set-Content ci-safari/build.txt
           exit $code
-      - name: Engine test
+      - name: Extension probe
         shell: pwsh
         run: |
-          $p = Start-Process build-safari\MacSafari.exe -ArgumentList "`"$env:ENGINE`"","ci-safari" -PassThru
-          if (-not $p.WaitForExit(180000)) { $p.Kill(); Add-Content ci-safari/log.txt "timeout" }
-          else { Add-Content ci-safari/log.txt "exit $($p.ExitCode)" }
-          Get-Content ci-safari/log.txt
+          $p = Start-Process build-safari\MacSafari.exe -ArgumentList "ci-safari\probe","safari\probe\ext" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); Add-Content ci-safari\probe\log.txt "timeout" }
+          Get-Content ci-safari\probe\log.txt
       - name: Commit result
         if: always()
         shell: bash
