@@ -28,6 +28,7 @@ jobs:
             if (-not $p.WaitForExit(120000)) { $p.Kill(); "TIMEOUT" | Add-Content ci/$name/log.txt }
           }
           RunTest plain
+          New-Item -ItemType Directory -Force build/Icons, build/Fonts | Out-Null
           Copy-Item out/icons/* build/Icons/
           if (Test-Path out/toolbar) { Copy-Item out/toolbar/* build/Icons/ }
           Copy-Item out/fonts/SFNS.ttf build/Fonts/
