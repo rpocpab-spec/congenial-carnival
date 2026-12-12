@@ -1,7 +1,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace MacSafari
 {
@@ -10,6 +12,8 @@ namespace MacSafari
         [STAThread]
         static int Main(string[] args)
         {
+            // code that awaits before app.Run must still come back to this thread
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
             var app = new Application { ShutdownMode = ShutdownMode.OnLastWindowClose };
             if (args.Length > 1 && args[0] == "--selftest") return SelfTest.Run(app, Path.GetFullPath(args[1]));
             var url = args.FirstOrDefault(a => !a.StartsWith("--"));
