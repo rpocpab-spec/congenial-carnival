@@ -50,7 +50,8 @@ namespace MacExplorer
                 w.SelectIndex(3);
                 w.BeginRename();
                 await Task.Delay(700);
-                Check("inline rename editor focused", System.Windows.Input.Keyboard.FocusedElement is System.Windows.Controls.TextBox);
+                var box = System.Windows.Input.Keyboard.FocusedElement as System.Windows.Controls.TextBox;
+                Check("rename editor shows the name: " + box?.Text, box != null && box.Text.Length > 0 && box.SelectionLength > 0);
                 Shot(w, Path.Combine(outDir, "rename.png"));
                 System.Windows.Input.Keyboard.ClearFocus();
                 await Task.Delay(300);

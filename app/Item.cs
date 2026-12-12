@@ -35,7 +35,8 @@ namespace MacExplorer
 
         bool editing;
         public bool IsEditing { get => editing; set { editing = value; Raise(nameof(IsEditing)); } }
-        public string EditName { get; set; }
+        string editName;
+        public string EditName { get => editName; set { editName = value; Raise(nameof(EditName)); } }
 
         public string DateText => FormatDate(Modified);
         public string SizeText => IsDir ? "--" : FormatSize(Size);

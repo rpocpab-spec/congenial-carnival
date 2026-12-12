@@ -16,6 +16,8 @@
     <Style x:Key="NameBox" TargetType="TextBox">
       <Setter Property="Visibility" Value="Collapsed"/>
       <Setter Property="Padding" Value="0"/>
+      <Setter Property="Foreground" Value="Black"/>
+      <Setter Property="Background" Value="White"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="MinWidth" Value="80"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
