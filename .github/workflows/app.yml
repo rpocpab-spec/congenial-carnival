@@ -19,7 +19,7 @@ jobs:
           New-Item -ItemType Directory -Force ci | Out-Null
           Select-String -Path build.log -Pattern 'error|warn' | ForEach-Object { $_.Line } | Sort-Object -Unique | Set-Content ci/build.txt
           exit $code
-      - name: Self test without and with user icons
+      - name: Self test
         shell: pwsh
         run: |
           Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize -Name EnableTransparency -Value 1 -ErrorAction SilentlyContinue
@@ -28,11 +28,6 @@ jobs:
             if (-not $p.WaitForExit(120000)) { $p.Kill(); "TIMEOUT" | Add-Content ci/$name/log.txt }
           }
           RunTest plain
-          New-Item -ItemType Directory -Force build/Icons, build/Fonts | Out-Null
-          Copy-Item out/icons/* build/Icons/
-          if (Test-Path out/toolbar) { Copy-Item out/toolbar/* build/Icons/ }
-          Copy-Item out/fonts/SFNS.ttf build/Fonts/
-          RunTest user
       - name: Commit result
         if: always()
         shell: bash

@@ -8,13 +8,10 @@ using System.Windows.Media.Imaging;
 
 namespace MacExplorer
 {
-    /// <summary>Встроенные значки и шрифт; папки Icons и Fonts рядом с программой могут их заменить.</summary>
+    /// <summary>Встроенные значки и шрифт.</summary>
     static class Assets
     {
         static readonly Dictionary<string, ImageSource> cache = new Dictionary<string, ImageSource>(StringComparer.OrdinalIgnoreCase);
-        public static string Root = AppDomain.CurrentDomain.BaseDirectory;
-        public static string IconDir => Path.Combine(Root, "Icons");
-        public static string FontDir => Path.Combine(Root, "Fonts");
         public static FontFamily Font = new FontFamily("Segoe UI");
 
         public static void Init()
@@ -23,54 +20,10 @@ namespace MacExplorer
             LoadFont();
         }
 
-        static void LoadFont()
-        {
-            // встроенный SF; файл в папке Fonts рядом с программой имеет приоритет
-            Font = new FontFamily(new Uri("pack://application:,,,/"), "./Embedded/#System Font");
-            if (!Directory.Exists(FontDir)) return;
-            var files = Directory.GetFiles(FontDir)
-                .Where(f => f.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".otf", StringComparison.OrdinalIgnoreCase))
-                .OrderBy(f => Rank(Path.GetFileName(f))).ToList();
-            foreach (var f in files)
-            {
-                try
-                {
-                    var fam = Fonts.GetFontFamilies(new Uri(f)).FirstOrDefault();
-                    if (fam != null) { Font = fam; return; }
-                }
-                catch { }
-            }
-        }
+        static void LoadFont() => Font = new FontFamily(new Uri("pack://application:,,,/"), "./Embedded/#System Font");
 
-        static int Rank(string n)
-        {
-            string[] order = { "SFNS.ttf", "SFNSText.ttf", "SF-Pro-Text-Regular.otf", "SF-Pro.ttf" };
-            int i = Array.FindIndex(order, o => o.Equals(n, StringComparison.OrdinalIgnoreCase));
-            return i < 0 ? order.Length : i;
-        }
-
-        /// <summary>Значок по имени из Catalina под размер pt точек: из папки Icons, иначе встроенный; null, если нет нигде.</summary>
-        public static ImageSource Find(string name, double pt = 64) => FindFile(name) ?? Embedded(name, pt);
-
-        public static ImageSource FindFile(string name)
-        {
-            if (cache.TryGetValue(name, out var img)) return img;
-            foreach (var ext in new[] { ".png", ".icns", ".ico" })
-            {
-                var p = Path.Combine(IconDir, name + ext);
-                if (!File.Exists(p)) continue;
-                try
-                {
-                    var data = File.ReadAllBytes(p);
-                    if (ext == ".icns") data = LargestPng(data);
-                    if (data != null) img = Decode(data);
-                }
-                catch { }
-                if (img != null) break;
-            }
-            cache[name] = img;
-            return img;
-        }
+        /// <summary>Значок по имени из Catalina под размер pt точек: null, если такого нет.</summary>
+        public static ImageSource Find(string name, double pt = 64) => Embedded(name, pt);
 
         public static double Scale = 1;
         static string[] resources;
@@ -142,25 +95,7 @@ namespace MacExplorer
             return frame;
         }
 
-        static byte[] LargestPng(byte[] d)
-        {
-            byte[] best = null;
-            int p = 8;
-            while (p + 8 <= d.Length)
-            {
-                int len = (d[p + 4] << 24) | (d[p + 5] << 16) | (d[p + 6] << 8) | d[p + 7];
-                if (len < 8 || p + len > d.Length) break;
-                if (len > 16 && d[p + 8] == 0x89 && d[p + 9] == 'P' && (best == null || len - 8 > best.Length))
-                {
-                    best = new byte[len - 8];
-                    Array.Copy(d, p + 8, best, 0, len - 8);
-                }
-                p += len;
-            }
-            return best;
-        }
-
-        // Простые собственные заглушки, пока в папке Icons нет файла.
+        // Простые собственные заглушки, если значка нет.
         static ImageSource Fallback(string kind)
         {
             var key = "#" + kind;

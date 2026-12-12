@@ -177,13 +177,6 @@ namespace MacExplorer
 
         static bool Eq(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-        static void SetButton(Button b, string icon, string text)
-        {
-            var img = Assets.Find(icon, 24);
-            if (img != null) b.Content = new Image { Source = img, Height = 14, MaxWidth = 20 };
-            else b.Content = new TextBlock { Text = text, FontSize = 15, FontFamily = new FontFamily("Segoe UI Symbol"), Margin = new Thickness(0, -3, 0, 0) };
-        }
-
         static void Popup(FrameworkElement at, ContextMenu m)
         {
             m.PlacementTarget = at;
@@ -996,7 +989,7 @@ namespace MacExplorer
         // значок боковой панели в Catalina: чёрный с прозрачностью по форме картинки; у выбранного плотнее
         static FrameworkElement SidebarGlyph(string icon, string shape)
         {
-            var img = Assets.Find(icon);
+            var img = Assets.Find(icon, 24);
             System.Windows.Shapes.Shape s;
             DependencyProperty paint;
             if (img != null)

@@ -9,7 +9,7 @@ using System.Windows.Shapes;
 
 namespace MacExplorer
 {
-    /// <summary>Значки-шаблоны: файл из папки Icons перекрашивается по прозрачности, иначе простой векторный знак.</summary>
+    /// <summary>Значки-шаблоны: встроенная картинка перекрашивается по прозрачности, иначе простой векторный знак.</summary>
     static class Glyphs
     {
         public const string Left = "M5.5,0.5 L1,5.5 L5.5,10.5";
@@ -31,8 +31,7 @@ namespace MacExplorer
 
         public static FrameworkElement Make(string data, double w, double h, bool fill, double thickness, params string[] files)
         {
-            var img = files.Select(Assets.FindFile).FirstOrDefault(i => i != null)
-                ?? files.Select(n => Assets.Embedded(n)).FirstOrDefault(i => i != null);
+            var img = files.Select(n => Assets.Embedded(n)).FirstOrDefault(i => i != null);
             if (img != null)
             {
                 // мелкие шаблоны Catalina (@2x) показываем в их родном размере
