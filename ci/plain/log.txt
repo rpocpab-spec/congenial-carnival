@@ -1,4 +1,4 @@
-font: Segoe UI
+font: ./Embedded/#System Font
 ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
