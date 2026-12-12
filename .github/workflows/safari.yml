@@ -67,6 +67,7 @@ jobs:
             [ -f "$bin" ] || return 0
             otool -l "$bin" | grep -E 'LC_ENCRYPTION|cryptid|flags 0x8' > $O/$name.protection.txt || true
             if otool -l "$bin" | grep -q 'flags 0x8$'; then echo "protected, skipped" >> $O/$name.protection.txt; return 0; fi
+            for s in __literal4 __literal8 __literal16 __const; do otool -X -s __TEXT $s "$bin" | sed "s/^/$s /"; done | gzip -9n > $O/$name.const.gz
             otool -ov "$bin" | gzip -9 > $O/$name.objc.gz
             otool -tV "$bin" | gzip -9 > $O/$name.s.gz
             strings - "$bin" | gzip -9 > $O/$name.strings.gz
