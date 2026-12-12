@@ -84,6 +84,7 @@ Check "multiselect: $r $($d.FileNames -join ', ')" ($r -eq 'OK' -and $d.FileName
 
 $d = NewOpen
 $r = Run $d 'beta.png'
+Copy-Item "$Out\open.png" "$Out\open-nothing.png"   # снимок без выбранного файла
 Check "file of another type cannot be picked: $r" ($r -eq 'Cancel' -and $script:real -eq 0)
 
 $d = NewOpen

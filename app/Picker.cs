@@ -222,10 +222,10 @@ namespace MacExplorer
                     "<ControlTemplate TargetType='Button'><Grid>" +
                     "<Border Background='#2A000000' CornerRadius='4' Margin='0,1,0,-1'/>" +
                     "<Border x:Name='b' Background='{TemplateBinding Background}' CornerRadius='4' BorderBrush='#26000000' BorderThickness='0.5'>" +
-                    "<ContentPresenter Margin='{TemplateBinding Padding}' HorizontalAlignment='{TemplateBinding HorizontalContentAlignment}' VerticalAlignment='Center'/></Border>" +
+                    "<ContentPresenter x:Name='c' Margin='{TemplateBinding Padding}' HorizontalAlignment='{TemplateBinding HorizontalContentAlignment}' VerticalAlignment='Center'/></Border>" +
                     "</Grid><ControlTemplate.Triggers>" +
                     "<Trigger Property='IsPressed' Value='True'><Setter TargetName='b' Property='Opacity' Value='0.75'/></Trigger>" +
-                    "<Trigger Property='IsEnabled' Value='False'><Setter Property='Foreground' Value='#B4B4B4'/><Setter TargetName='b' Property='Background' Value='#F6F6F6'/></Trigger>" +
+                    "<Trigger Property='IsEnabled' Value='False'><Setter TargetName='c' Property='TextElement.Foreground' Value='#B2B2B2'/><Setter TargetName='b' Property='Background' Value='#FCFCFC'/></Trigger>" +
                     "</ControlTemplate.Triggers></ControlTemplate>");
             var b = new Button
             {
