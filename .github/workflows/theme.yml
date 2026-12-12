@@ -1,0 +1,82 @@
+name: theme
+on:
+  push:
+    paths: ['.github/workflows/theme.yml']
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render Catalina window and control art
+        run: |
+          cat > t.m <<'OBJC'
+          #import <Foundation/Foundation.h>
+          #import <ImageIO/ImageIO.h>
+          #import <objc/message.h>
+          #import <dlfcn.h>
+          static void save(CGImageRef cg, NSString *path) {
+            CGImageDestinationRef d = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], CFSTR("public.png"), 1, NULL);
+            if (!d) return;
+            CGImageDestinationAddImage(d, cg, NULL); CGImageDestinationFinalize(d); CFRelease(d);
+          }
+          static id call0(id o, const char *s) { return [o respondsToSelector:sel_registerName(s)] ? ((id (*)(id, SEL))objc_msgSend)(o, sel_registerName(s)) : nil; }
+          int main(int argc, char **argv) {
+            @autoreleasepool {
+              dlopen("/System/Library/PrivateFrameworks/CoreUI.framework/CoreUI", RTLD_NOW);
+              NSString *out = @(argv[2]);
+              if (strcmp(argv[3], "vector") == 0) {
+                NSError *err = nil;
+                id cat = ((id (*)(id, SEL, id, NSError **))objc_msgSend)([NSClassFromString(@"CUICatalog") alloc], NSSelectorFromString(@"initWithURL:error:"), [NSURL fileURLWithPath:@(argv[1])], &err);
+                for (NSString *n in @[@"GoLeft", @"GoRight", @"Share", @"Sidebar", @"Add", @"Refresh", @"RefreshFreestanding", @"Stop"]) {
+                  for (NSString *full in @[n, [NSString stringWithFormat:@"NS%@Template", n]]) {
+                    id im = ((id (*)(id, SEL, id, double))objc_msgSend)(cat, NSSelectorFromString(@"imageWithName:scaleFactor:"), full, 2.0);
+                    CGImageRef cg = [im respondsToSelector:NSSelectorFromString(@"image")] ? ((CGImageRef (*)(id, SEL))objc_msgSend)(im, NSSelectorFromString(@"image")) : NULL;
+                    if (cg) { save(cg, [NSString stringWithFormat:@"%@/%@.png", out, n]); break; }
+                  }
+                }
+                return 0;
+              }
+              id store = ((id (*)(id, SEL, id))objc_msgSend)([NSClassFromString(@"CUICommonAssetStorage") alloc], NSSelectorFromString(@"initWithPath:"), @(argv[1]));
+              NSRegularExpression *want = [NSRegularExpression regularExpressionWithPattern:@"^(WindowFrame|SegmentedControl_(Separated|Toolbar|Textured)|Button_(Toolbar|Textured)|SearchField|TextField_Rounded|ScrollBar|Menu|Popover|Progress)" options:0 error:nil];
+              NSMutableString *list = [NSMutableString string];
+              __block int n = 0;
+              void (^block)(void *, void *) = ^(void *key, void *value) {
+                @autoreleasepool {
+                  NSData *data = [NSData dataWithBytes:*(void **)&value ? [(__bridge NSData *)value bytes] : NULL length:[(__bridge NSData *)value length]];
+                  id r = ((id (*)(id, SEL, id, const void *))objc_msgSend)([NSClassFromString(@"CUIThemeRendition") alloc], NSSelectorFromString(@"initWithCSIData:forKey:"), data, key);
+                  NSString *name = call0(r, "name");
+                  if (!name || ![want firstMatchInString:name options:0 range:NSMakeRange(0, name.length)]) return;
+                  CGImageRef cg = [r respondsToSelector:NSSelectorFromString(@"unslicedImage")] ? ((CGImageRef (*)(id, SEL))objc_msgSend)(r, NSSelectorFromString(@"unslicedImage")) : NULL;
+                  n++;
+                  // the key tells state, size and value apart
+                  unsigned short *k = (unsigned short *)key;
+                  NSMutableString *kk = [NSMutableString string];
+                  for (int i = 0; i < 32 && k[i]; i += 2) [kk appendFormat:@"%d=%d ", k[i], k[i+1]];
+                  [list appendFormat:@"%04d %@ | %@| %zux%zu | %@\n", n, name, kk, cg ? CGImageGetWidth(cg) : 0, cg ? CGImageGetHeight(cg) : 0, [r description]];
+                  if (cg) save(cg, [NSString stringWithFormat:@"%@/%04d_%@.png", out, n, [name stringByDeletingPathExtension]]);
+                }
+              };
+              ((void (*)(id, SEL, id))objc_msgSend)(store, NSSelectorFromString(@"enumerateKeysAndObjectsUsingBlock:"), block);
+              [list writeToFile:[out stringByAppendingPathComponent:@"list.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+              printf("%d renditions\n", n);
+            }
+            return 0;
+          }
+          OBJC
+          clang -fobjc-arc -framework Foundation -framework ImageIO -framework CoreGraphics t.m -o t
+          mkdir -p out/theme/art out/theme/glyphs
+          ./t out/appearance/Assets.car out/theme/glyphs vector
+          ./t out/appearance/SystemAppearance.car out/theme/art art || true
+          ls out/theme/glyphs; ls out/theme/art | wc -l; du -sh out/theme
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add out/theme || exit 0
+          git commit -m "recon: Catalina window art and toolbar glyphs [skip ci]" || exit 0
+          git pull --rebase
+          git push
