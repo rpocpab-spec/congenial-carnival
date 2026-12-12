@@ -121,9 +121,9 @@ namespace MacExplorer
                 var handle = new System.Windows.Interop.WindowInteropHelper(w).Handle;
                 var bar = GetMenu(handle);
                 Check("native menu", bar != IntPtr.Zero && GetMenuItemCount(bar) == 6);
-                var names = new System.Text.StringBuilder();
-                for (int n = 0; n < 6; n++) { var t = new System.Text.StringBuilder(64); GetMenuString(bar, n, t, 64, 0x400); names.Append(t).Append(' '); }
-                Check("menu titles: " + names, names.ToString().StartsWith("Файл "));
+                var titles = new System.Text.StringBuilder();
+                for (int n = 0; n < 6; n++) { var t = new System.Text.StringBuilder(64); GetMenuString(bar, n, t, 64, 0x400); titles.Append(t).Append(' '); }
+                Check("menu titles: " + titles, titles.ToString().StartsWith("Файл "));
                 SendMessage(handle, 0x0111, (IntPtr)GetMenuItemID(GetSubMenu(bar, 2), 0), IntPtr.Zero); // Вид > Значки
                 await Task.Delay(700);
                 Check("menu command switches view", w.CurrentView == 0);
