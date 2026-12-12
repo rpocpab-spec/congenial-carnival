@@ -72,7 +72,8 @@ namespace MacExplorer
                 Item_("Показывать скрытые файлы\tCtrl+Shift+.", () => { hidden = !hidden; Reload(); }, () => hidden),
                 Item_("Строка пути\tCtrl+Alt+P", TogglePathBar, () => settings.PathBar),
                 null,
-                Item_("Сделать основным проводником", ToggleDefault, () => DefaultManager.Enabled));
+                Item_("Сделать основным проводником", ToggleDefault, () => DefaultManager.Enabled),
+                Item_("Заменить окна «Открыть» и «Сохранить»", ToggleDialogs, () => FileDialogs.Enabled));
             Menu("Сортировать",
                 Item_("Имя", () => SortBy("Name"), () => sortKey == "Name"),
                 Item_("Дата изменения", () => SortBy("Date"), () => sortKey == "Date"),

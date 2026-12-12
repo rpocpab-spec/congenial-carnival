@@ -162,7 +162,7 @@ namespace MacExplorer
         [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetMenuString(IntPtr m, int item, System.Text.StringBuilder s, int max, int flags);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
 
-        static void Shot(Window w, string path)
+        internal static void Shot(Window w, string path)
         {
             var root = (FrameworkElement)w.Content;
             int width = (int)Math.Ceiling(root.ActualWidth), height = (int)Math.Ceiling(root.ActualHeight);

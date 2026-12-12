@@ -11,6 +11,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Dialog library
+        shell: cmd
+        run: |
+          if not exist ci mkdir ci
+          call app\native\build.cmd > ci\native.txt 2>&1
       - name: Build
         shell: pwsh
         run: |
@@ -28,11 +33,30 @@ jobs:
             if (-not $p.WaitForExit(120000)) { $p.Kill(); "TIMEOUT" | Add-Content ci/$name/log.txt }
           }
           RunTest plain
+      - name: Dialog test
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          $exe = "$PWD\build\MacExplorer.exe"
+          New-Item -ItemType Directory -Force ci/dialogs | Out-Null
+          Start-Process $exe -ArgumentList '--dialogs', 'on' -Wait
+          reg query "HKCU\Software\Classes\CLSID\{DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7}" /s > ci/dialogs/registry.txt
+          reg query "HKCU\Software\Classes\WOW6432Node\CLSID\{DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7}" /s >> ci/dialogs/registry.txt
+          $store = "$env:LOCALAPPDATA\MacExplorer\dialog"
+          foreach ($bits in 64, 32) {
+            $ps = if ($bits -eq 64) { "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" } else { "$env:WINDIR\SysWOW64\WindowsPowerShell\v1.0\powershell.exe" }
+            $dll = (Get-ChildItem "$store\MacDialog$bits-*.dll" | Select-Object -First 1).FullName
+            & $ps -NoProfile -STA -ExecutionPolicy Bypass -File app/native/test.ps1 -Dll $dll -Out "$PWD\ci\dialogs\$bits" -Exe $exe
+          }
+          Start-Process $exe -ArgumentList '--dialogs', 'off' -Wait
+          $left = @(Test-Path "HKCU:\Software\Classes\CLSID\{DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7}") + (Test-Path HKCU:\Software\MacExplorer)
+          "after off, keys left: $left" | Add-Content ci/dialogs/registry.txt
+          $global:LASTEXITCODE = 0
       - name: Commit result
         if: always()
         shell: bash
         run: |
-          rm -rf dist; mkdir -p dist
+          rm -rf dist; mkdir -p dist ci
           cp build/MacExplorer.exe dist/ 2>/dev/null || true
           git config user.name github-actions
           git config user.email actions@users.noreply.github.com

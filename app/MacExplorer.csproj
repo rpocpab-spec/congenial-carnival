@@ -19,5 +19,6 @@
   <ItemGroup>
     <EmbeddedResource Include="Embedded\*.png" LogicalName="%(Filename).png" />
     <Resource Include="Embedded\SFNS.ttf" />
+    <EmbeddedResource Include="native\out\*.dll" LogicalName="%(Filename).dll" />
   </ItemGroup>
 </Project>

@@ -59,7 +59,7 @@
     </Style>
 
     <DataTemplate x:Key="IconCell">
-      <StackPanel Width="108" Height="108" ToolTip="{Binding Name}">
+      <StackPanel Opacity="{Binding Dim}" Width="108" Height="108" ToolTip="{Binding Name}">
         <Border x:Name="Pic" CornerRadius="4" HorizontalAlignment="Center" Padding="3" Margin="0,0,0,3">
           <Image Source="{Binding Icon}" Width="64" Height="64"/>
         </Border>
@@ -80,7 +80,7 @@
     </DataTemplate>
 
     <DataTemplate x:Key="ColumnCell">
-      <DockPanel Height="17" Margin="6,0">
+      <DockPanel Opacity="{Binding Dim}" Height="17" Margin="6,0">
         <TextBlock DockPanel.Dock="Right" Text="›" Visibility="{Binding IsDir, Converter={StaticResource Vis}}" VerticalAlignment="Center" Opacity="0.7" FontSize="14" Margin="4,-3,0,0"/>
         <Image Source="{Binding SmallIcon}" Width="16" Height="16" Margin="0,0,5,0"/>
         <Grid>
@@ -91,7 +91,7 @@
     </DataTemplate>
 
     <DataTemplate x:Key="StripCell">
-      <Image Source="{Binding Icon}" Width="48" Height="48" Margin="4" ToolTip="{Binding Name}"/>
+      <Image Opacity="{Binding Dim}" Source="{Binding Icon}" Width="48" Height="48" Margin="4" ToolTip="{Binding Name}"/>
     </DataTemplate>
   </Window.Resources>
 

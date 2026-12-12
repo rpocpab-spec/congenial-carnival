@@ -38,8 +38,11 @@ namespace MacExplorer
         Item dragItem;
         bool collapseOnUp;
 
-        public MainWindow(string start)
+        public MainWindow(string start) : this(start, null) { }
+
+        internal MainWindow(string start, PickRequest request)
         {
+            pick = request;
             InitializeComponent();
             FontFamily = Assets.Font;
             view = settings.View;
@@ -111,20 +114,23 @@ namespace MacExplorer
             };
             Closing += (s, e) =>
             {
+                if (pick != null) { PickerClosing(); watcher?.Dispose(); return; }
                 settings.View = view; settings.Hidden = hidden; settings.SidebarWidth = SideColumn.ActualWidth; settings.Save();
                 watcher?.Dispose();
             };
             SourceInitialized += (s, e) =>
             {
                 Backdrop.HideSystemButtons(this);
-                BuildNativeMenu(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+                if (pick == null) BuildNativeMenu(new System.Windows.Interop.WindowInteropHelper(this).Handle);
                 Translucent = Backdrop.Apply(this);
                 SetActive(true);
+                if (pick != null) PickerPlace();
             };
             Loaded += (s, e) => { LayoutBar(); FitName(); };
-            StateChanged += (s, e) => { if (WindowState != WindowState.Minimized) SetTitleRow(WindowState != WindowState.Maximized); };
+            StateChanged += (s, e) => { if (pick == null && WindowState != WindowState.Minimized) SetTitleRow(WindowState != WindowState.Maximized); };
             TopEdge.MouseEnter += (s, e) => SetTitleRow(true);
-            PreviewMouseMove += (s, e) => { if (WindowState == WindowState.Maximized && titleRow && e.GetPosition(this).Y > 62) SetTitleRow(false); };
+            PreviewMouseMove += (s, e) => { if (pick == null && WindowState == WindowState.Maximized && titleRow && e.GetPosition(this).Y > 62) SetTitleRow(false); };
+            if (pick != null) SetupPicker();
             Open(start);
         }
 
@@ -330,6 +336,7 @@ namespace MacExplorer
             i.IsExpanded = i.IsDir && expanded.Contains(i.Path) && SearchBox.Text.Length == 0;
             i.Tag = settings.Tags.TryGetValue(i.Path, out var t) ? t : -1;
             if (cutPaths.Contains(i.Path) || i.IsHidden) i.Dim = 0.66;
+            if (pick != null) i.Dim = !Selectable(i) && !i.IsDir ? 0.35 : i.IsHidden ? 0.66 : 1;
         }
 
         List<Item> Flatten(List<Item> items, int depth)
@@ -417,6 +424,7 @@ namespace MacExplorer
         void UpdateChrome()
         {
             RefreshMenu();
+            if (pick != null) PickerChrome();
             var name = System.IO.Path.GetFileName(Folder.TrimEnd('\\'));
             if (name.Length == 0) name = Folder;
             Title = TitleText.Text = name;
@@ -526,6 +534,7 @@ namespace MacExplorer
 
         ListBox MakeColumn(string dir, List<Item> items)
         {
+            if (pick != null) foreach (var i in items) Decorate(i, 0);
             var box = new ListBox
             {
                 Width = 220, BorderThickness = new Thickness(0, 0, 1, 0), SelectionMode = SelectionMode.Extended,
@@ -613,6 +622,7 @@ namespace MacExplorer
             box.GotKeyboardFocus += (s, e) => { active = box; };
             box.SelectionChanged += (s, e) =>
             {
+                if (pick != null && PickerTrim(box, e)) return;
                 if (box.SelectedItems.Count > 0 || box == active) active = box;
                 if (view == 2) ColumnPicked(box);
                 if (view == 3 && box.SelectedItem is Item i)
@@ -621,6 +631,7 @@ namespace MacExplorer
                     GalleryName.Text = i.Name;
                 }
                 UpdateStatus();
+                if (pick != null) PickerSelected();
             };
             box.MouseDoubleClick += (s, e) =>
             {
@@ -654,10 +665,10 @@ namespace MacExplorer
                 if (Math.Abs(d.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(d.Y) < SystemParameters.MinimumVerticalDragDistance) return;
                 var paths = box.SelectedItems.Cast<Item>().Select(i => i.Path).ToArray();
                 dragItem = null; collapseOnUp = false;
-                if (paths.Length > 0) DragDrop.DoDragDrop(box, new DataObject(DataFormats.FileDrop, paths), DragDropEffects.Copy | DragDropEffects.Move);
+                if (paths.Length > 0 && pick == null) DragDrop.DoDragDrop(box, new DataObject(DataFormats.FileDrop, paths), DragDropEffects.Copy | DragDropEffects.Move);
             };
-            box.DragOver += (s, e) => { e.Effects = Effect(e, DropDir(box, e)); e.Handled = true; };
-            box.Drop += (s, e) => { Drop_(e, DropDir(box, e)); };
+            box.DragOver += (s, e) => { e.Effects = pick != null ? PickerDragEffect(e) : Effect(e, DropDir(box, e)); e.Handled = true; };
+            box.Drop += (s, e) => { if (pick != null) PickerDropped(e); else Drop_(e, DropDir(box, e)); };
             box.PreviewMouseRightButtonDown += (s, e) =>
             {
                 active = box;
@@ -666,7 +677,7 @@ namespace MacExplorer
                 else if (!box.SelectedItems.Contains(item)) { box.UnselectAll(); box.SelectedItem = item; }
                 box.Focus();
             };
-            box.ContextMenuOpening += (s, e) => { e.Handled = true; if (!InChrome(e.OriginalSource)) Popup2(ContextFor()); };
+            box.ContextMenuOpening += (s, e) => { e.Handled = true; if (!InChrome(e.OriginalSource)) Popup2(pick != null ? PickerContext() : ContextFor()); };
         }
 
         static void Popup2(ContextMenu m) { m.Placement = PlacementMode.MousePoint; m.IsOpen = true; }
@@ -701,6 +712,7 @@ namespace MacExplorer
 
         void OpenSelected()
         {
+            if (pick != null) { Accept(); return; }
             var sel = Selected();
             if (sel.Count == 0) return;
             if (sel.Count == 1 && sel[0].IsDir) { Open(sel[0].Path); return; }
@@ -797,6 +809,24 @@ namespace MacExplorer
                 {
                     DefaultManager.Enable();
                     MessageBox.Show(this, "Теперь папки, диски и Win+E открываются здесь.\n\nПрежде чем удалять программу, снимите эту галочку.", "MacExplorer");
+                }
+            }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Ошибка"); }
+        }
+
+        void ToggleDialogs()
+        {
+            try
+            {
+                if (FileDialogs.Enabled)
+                {
+                    FileDialogs.Disable();
+                    MessageBox.Show(this, "Программы снова открывают обычные окна Windows.", "MacExplorer");
+                }
+                else
+                {
+                    FileDialogs.Enable();
+                    MessageBox.Show(this, "Окна «Открыть» и «Сохранить» теперь в стиле Catalina.\n\nУже запущенные программы перезапустите. Если зажать Shift в момент открытия, появится обычное окно Windows.", "MacExplorer");
                 }
             }
             catch (Exception ex) { MessageBox.Show(this, ex.Message, "Ошибка"); }
@@ -920,6 +950,7 @@ namespace MacExplorer
             m.Items.Add(Entry("Новое окно", () => new MainWindow(Folder).Show(), "Ctrl+N"));
             m.Items.Add(new Separator());
             m.Items.Add(Entry("Сделать основным проводником", ToggleDefault, null, DefaultManager.Enabled));
+            m.Items.Add(Entry("Заменить окна «Открыть» и «Сохранить»", ToggleDialogs, null, FileDialogs.Enabled));
             return m;
         }
 
@@ -929,6 +960,7 @@ namespace MacExplorer
             bool ctrl = (mods & ModifierKeys.Control) != 0, shift = (mods & ModifierKeys.Shift) != 0, alt = (mods & ModifierKeys.Alt) != 0;
             var key = e.Key == Key.System ? e.SystemKey : e.Key;
             if (alt && key == Key.F4) { Close(); e.Handled = true; return; }
+            if (pick != null && PickerKey(key, ctrl, shift, alt)) { e.Handled = true; return; }
             if (ctrl && key == Key.F) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; return; }
             if (Keyboard.FocusedElement is TextBox t)
             {
@@ -998,7 +1030,7 @@ namespace MacExplorer
                 p.Children.Add(new TextBlock { Text = name, FontSize = 14, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
                 var li = new ListBoxItem { Content = p, Tag = path, Height = 32, Margin = new Thickness(0, 1, 0, 1), Style = SidebarStyle(), AllowDrop = true };
                 li.DragOver += (s, e) => { e.Effects = Effect(e, path); e.Handled = true; };
-                li.Drop += (s, e) => Drop_(e, path);
+                li.Drop += (s, e) => { if (pick == null) Drop_(e, path); };
                 if (custom)
                 {
                     var m = new ContextMenu();
