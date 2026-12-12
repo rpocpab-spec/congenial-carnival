@@ -241,6 +241,8 @@ namespace MacSafari
             {
                 await ICloud.Load(c.Profile);
                 keyButton.Visibility = ICloud.PopupUrl != null ? Visibility.Visible : Visibility.Collapsed;
+                await Extensions.LoadAll(c.Profile);
+                UpdateExtensionButtons();
             }
             if (t.Pending != null) { c.Navigate(t.Pending); t.Pending = null; }
         }

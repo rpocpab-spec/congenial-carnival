@@ -42,6 +42,7 @@ namespace MacSafari
             left.Children.Add(side);
             keyButton.Margin = new Thickness(8, 0, 0, 0);
             left.Children.Add(keyButton);
+            left.Children.Add(extensionButtons);
 
             rightButtons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
             foreach (var b in new[] { downloadsButton, share, grid }) { b.Margin = new Thickness(8, 0, 0, 0); rightButtons.Children.Add(b); }

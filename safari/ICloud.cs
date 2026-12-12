@@ -34,7 +34,9 @@ namespace MacSafari
             return null;
         }
 
-        static void Copy(string from, string to)
+        public static bool IsOurs(string id) => Ids.Contains(id);
+
+        internal static void Copy(string from, string to)
         {
             Directory.CreateDirectory(to);
             foreach (var f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true);

@@ -157,6 +157,24 @@ namespace MacSafari
                     Check("preferences window opens", prefs != null);
                     if (prefs != null) { Shot("13-preferences", prefs); prefs.Close(); }
 
+                    var found = Extensions.Installed(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)).FirstOrDefault(x => x.Name == "Проверочное расширение");
+                    Check("extension from Edge is listed with its translated name", found != null);
+                    if (found != null)
+                    {
+                        var problem = await w.SetExtension(found, true);
+                        Check("extension turns on", problem == null && Extensions.Popups.ContainsKey(found.Id), problem ?? "");
+                        Prefs.Show(w);
+                        await Wait(() => false, 1);
+                        var p2 = app.Windows.OfType<Prefs>().First();
+                        ((System.Windows.Controls.Button)p2.tabs.Children[p2.tabs.Children.Count - 1]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                        await Wait(() => false, 1);
+                        Shot("14-extensions", p2); p2.Close();
+                        w.Activate();
+                        Shot("15-extension-button");
+                        await w.SetExtension(found, false);
+                        Check("extension turns off", !Extensions.Popups.ContainsKey(found.Id));
+                    }
+
                     Check("iCloud extension loads", ICloud.Status == "подключено", ICloud.Status + " " + ICloud.PopupUrl);
 
                     ICloud.Forget();

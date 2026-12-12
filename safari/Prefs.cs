@@ -15,7 +15,7 @@ namespace MacSafari
     {
         static Prefs open;
         readonly BrowserWindow browser;
-        readonly StackPanel tabs = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+        internal readonly StackPanel tabs = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         readonly Border body = new Border { Padding = new Thickness(0, 18, 0, 22) };
         readonly TextBlock caption = Ui.Text("", 13, null, true);
 
@@ -55,6 +55,7 @@ namespace MacSafari
             Page("Пароли", "PrefPasswords", Passwords);
             Page("Поиск", "PrefSearch", Search);
             Page("Конфиденциальность", "PrefPrivacy", Privacy);
+            Page("Расширения", "PrefExtensions", ExtensionsPage);
             ((Button)tabs.Children[0]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         }
 
@@ -177,6 +178,37 @@ namespace MacSafari
         {
             var p = Column();
             Row(p, "Поисковая система:", Choice(Store.Engines.Select(x => x.Name).ToArray(), Store.Data.Search, i => Store.Data.Search = i));
+            return p;
+        }
+
+        UIElement ExtensionsPage()
+        {
+            var p = Column();
+            var list = new StackPanel();
+            var all = Extensions.Installed(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            foreach (var e in all)
+            {
+                var row = new StackPanel { Orientation = Orientation.Horizontal, Height = 26 };
+                var error = Ui.Text("", 11, Ui.Rgb(0xFFE0383E));
+                var c = new CheckBox { IsChecked = Store.Data.Extensions.Contains(e.Id), Template = check, VerticalAlignment = VerticalAlignment.Center, Focusable = false, Margin = new Thickness(0, 0, 4, 0) };
+                c.Click += async (s, a) =>
+                {
+                    var problem = await browser.SetExtension(e, c.IsChecked == true);
+                    if (problem != null) { c.IsChecked = false; error.Text = "  не загрузилось: " + problem; }
+                };
+                row.Children.Add(c);
+                row.Children.Add(new Image { Source = Extensions.Picture(e), Width = 18, Height = 18, Margin = new Thickness(0, 0, 8, 0) });
+                row.Children.Add(Ui.Text(e.Name, 13));
+                row.Children.Add(error);
+                list.Children.Add(row);
+            }
+            var scroll = Ui.Scroll(list);
+            scroll.MaxHeight = 260;
+            p.Children.Add(scroll);
+            var how = Ui.Text(all.Count == 0 ? "Расширения не найдены. Установите нужное в Microsoft Edge (из магазина Edge или Chrome) и снова откройте этот раздел."
+                : "Здесь расширения, установленные в Microsoft Edge и Chrome. Отметьте те, что нужны в Safari. Не все расширения работают в этом движке.", 11, Ui.Secondary);
+            how.TextWrapping = TextWrapping.Wrap; how.Margin = new Thickness(0, 10, 0, 0);
+            p.Children.Add(how);
             return p;
         }
 

@@ -28,6 +28,11 @@ jobs:
           '{"manifest_version":3,"name":"stand-in","version":"1.0","action":{"default_popup":"popup.html"}}' | Set-Content "$d\manifest.json" -Encoding ascii
           '<title>popup</title>' | Set-Content "$d\popup.html"
           'x' | Set-Content "$d\_metadata\verified_contents.json"
+          $e = "$env:LOCALAPPDATA\Microsoft\Edge\User Data\Default\Extensions\aaaabbbbccccddddeeeeffffgggghhhh\1.0_0"
+          New-Item -ItemType Directory -Force "$e\_locales\ru" | Out-Null
+          '{"manifest_version":3,"name":"__MSG_appName__","version":"1.0","default_locale":"ru","action":{"default_popup":"popup.html"}}' | Set-Content "$e\manifest.json" -Encoding ascii
+          '{"appName":{"message":"Проверочное расширение"}}' | Set-Content "$e\_locales\ru\messages.json" -Encoding utf8NoBOM
+          '<title>popup</title>' | Set-Content "$e\popup.html"
       - name: Self test
         shell: pwsh
         run: |
