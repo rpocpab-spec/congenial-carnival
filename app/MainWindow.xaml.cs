@@ -97,8 +97,18 @@ namespace MacExplorer
                 settings.View = view; settings.Hidden = hidden; settings.SidebarWidth = SideColumn.ActualWidth; settings.Save();
                 watcher?.Dispose();
             };
+            SourceInitialized += (s, e) =>
+            {
+                Backdrop.HideSystemButtons(this);
+                Translucent = Backdrop.Apply(this);
+                if (!Translucent) return;
+                Sidebar.Background = new SolidColorBrush(Color.FromArgb(0x9C, 0xE6, 0xE8, 0xEE));
+                Toolbar.Background = new LinearGradientBrush(Color.FromArgb(0xD8, 0xE9, 0xE9, 0xE9), Color.FromArgb(0xD8, 0xD5, 0xD5, 0xD5), 90);
+            };
             Open(start);
         }
+
+        public bool Translucent { get; private set; }
 
         static bool Eq(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
@@ -658,6 +668,7 @@ namespace MacExplorer
             var mods = Keyboard.Modifiers;
             bool ctrl = (mods & ModifierKeys.Control) != 0, shift = (mods & ModifierKeys.Shift) != 0, alt = (mods & ModifierKeys.Alt) != 0;
             var key = e.Key == Key.System ? e.SystemKey : e.Key;
+            if (alt && key == Key.F4) { Close(); e.Handled = true; return; }
             if (ctrl && key == Key.F) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; return; }
             if (Keyboard.FocusedElement is TextBox t)
             {

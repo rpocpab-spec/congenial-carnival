@@ -55,6 +55,21 @@ namespace MacExplorer
                 Shot(w, Path.Combine(outDir, "rename.png"));
                 System.Windows.Input.Keyboard.ClearFocus();
                 await Task.Delay(300);
+                // настоящий снимок экрана: за окном яркий фон, чтобы увидеть размытие
+                var behind = new Window { WindowStyle = WindowStyle.None, Left = 0, Top = 0, Width = 1024, Height = 560,
+                    Background = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Colors.Red, 0), new GradientStop(Colors.Lime, 0.15), new GradientStop(Colors.Blue, 0.3), new GradientStop(Colors.Yellow, 1) }, 90) };
+                behind.Show();
+                w.Left = 20; w.Top = 20; w.Topmost = true; w.Activate();
+                await Task.Delay(1500);
+                File.AppendAllText(log, "translucent=" + w.Translucent + " build=" + Environment.OSVersion.Version.Build + "\n");
+                try
+                {
+                    using var shot = new System.Drawing.Bitmap(971, 460);
+                    using (var g = System.Drawing.Graphics.FromImage(shot)) g.CopyFromScreen(20, 20, 0, 0, shot.Size);
+                    shot.Save(Path.Combine(outDir, "screen.png"));
+                }
+                catch (Exception ex) { File.AppendAllText(log, "no screen capture: " + ex.Message + "\n"); }
+                behind.Close(); w.Topmost = false;
                 var info = new InfoWindow(new System.Collections.Generic.List<string> { Path.Combine(root, "Проекты") });
                 info.Show();
                 await Task.Delay(1000);
@@ -99,7 +114,7 @@ namespace MacExplorer
             var visual = new DrawingVisual();
             using (var dc = visual.RenderOpen())
             {
-                dc.DrawRectangle(w.Background ?? Brushes.White, null, new Rect(0, 0, width, height));
+                dc.DrawRectangle(Brushes.Gainsboro, null, new Rect(0, 0, width, height));
                 dc.DrawRectangle(new VisualBrush(root), null, new Rect(0, 0, width, height));
             }
             var bmp = new RenderTargetBitmap(width * 2, height * 2, 192, 192, PixelFormats.Pbgra32);

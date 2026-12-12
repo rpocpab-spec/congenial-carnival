@@ -22,6 +22,7 @@ jobs:
       - name: Self test without and with user icons
         shell: pwsh
         run: |
+          Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize -Name EnableTransparency -Value 1 -ErrorAction SilentlyContinue
           function RunTest($name) {
             $p = Start-Process build/MacExplorer.exe -ArgumentList '--selftest', "$PWD/ci/$name" -PassThru
             if (-not $p.WaitForExit(120000)) { $p.Kill(); "TIMEOUT" | Add-Content ci/$name/log.txt }
