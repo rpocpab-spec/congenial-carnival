@@ -74,7 +74,7 @@ namespace MacExplorer
                 Check("full screen hides title row", w.Lights.Visibility == Visibility.Collapsed && w.Toolbar.ActualHeight == 34);
                 Shot(w, Path.Combine(outDir, "maximized.png"));
                 w.SetTitleRow(true);
-                await Task.Delay(300);
+                w.UpdateLayout(); // без паузы: курсор на тестовой машине стоит посреди окна и снова скрыл бы строку
                 Check("top edge brings title row back", w.Lights.Visibility == Visibility.Visible && w.Toolbar.ActualHeight == 54);
                 w.WindowState = WindowState.Normal;
                 await Task.Delay(900);
