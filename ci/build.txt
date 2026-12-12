@@ -1,3 +1,4 @@
-    0 Warning(s)
-    1 Error(s)
-D:\a\congenial-carnival\congenial-carnival\app\MainWindow.xaml(22,45): error MC6006: System.Windows.UIElement.IsVisibleChanged="NameBox_Visible" is not valid. 'IsVisibleChanged' must be a RoutedEvent registered with a name that ends with the keyword "Event". Line 22 Position 45. [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]
+    0 Error(s)
+    2 Warning(s)
+D:\a\congenial-carnival\congenial-carnival\app\MainWindow.xaml.cs(494,32): warning CS0108: 'MainWindow.Effect(DragEventArgs, string)' hides inherited member 'UIElement.Effect'. Use the new keyword if hiding was intended. [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]
+D:\a\congenial-carnival\congenial-carnival\app\MainWindow.xaml(122,47): warning CS0108: 'MainWindow.Content' hides inherited member 'ContentControl.Content'. Use the new keyword if hiding was intended. [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]

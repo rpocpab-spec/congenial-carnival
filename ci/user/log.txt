@@ -1,0 +1,17 @@
+font: ./#System Font
+ok   view icons items=8
+ok   view list items=8
+ok   view columns items=8
+ok   view gallery items=8
+ok   new folder
+ok   rename folder
+ok   copy
+ok   duplicate
+ok   move
+ok   rename does not overwrite
+ok   folder into itself refused
+ok   trash
+ok   search
+ok   auto refresh
+ok   navigate
+failed=0
