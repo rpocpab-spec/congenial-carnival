@@ -10,7 +10,8 @@ ok   new tab shows the start page
 ok   suggestions from history 
 ok   address becomes url 
 ok   words become a search 
-ok   iCloud extension loads подключено chrome-extension://gffclfmjnoegoedlbokmkoobgpdhmnma/popup.html
+ok   iCloud extension loads подключено chrome-extension://piiiamjeimhbnemmkmhjacnapegofehg/popup.html
+ok   iCloud extension loads a second time подключено
 ok   private window loads Частная
 ok   private page stays out of history 
 failed=0
