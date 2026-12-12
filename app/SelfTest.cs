@@ -158,7 +158,7 @@ namespace MacExplorer
                     await w.Loaded_;
                     var other = new Window { Width = 200, Height = 100, Left = 600, Top = 400 };
                     other.Show(); other.Activate();
-                    await Task.Delay(400);
+                    await Snap(tag + "-inactive");   // как на снимке пользователя: активно другое окно
                     other.Close(); w.Activate();
                     SendMessage(handle, 0x0117, GetMenu(handle), IntPtr.Zero);
                     await Snap(tag);
