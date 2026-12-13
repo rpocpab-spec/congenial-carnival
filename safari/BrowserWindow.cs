@@ -242,7 +242,7 @@ namespace MacSafari
             if (!isPrivate)
             {
                 await ICloud.Load(c.Profile);
-                keyButton.Visibility = ICloud.PopupUrl != null ? Visibility.Visible : Visibility.Collapsed;
+                UpdateExtensionButtons();
                 await Extensions.LoadAll(c.Profile);
                 UpdateExtensionButtons();
             }
@@ -408,7 +408,7 @@ namespace MacSafari
             t.View.Focus();
         }
 
-        void Home() { current.StartPage = true; current.Url = ""; current.Title = "Избранное"; current.Favicon = null; Select(current); }
+        internal void Home() { current.StartPage = true; current.Url = ""; current.Title = "Избранное"; current.Favicon = null; Select(current); }
 
         void Zoom(double factor)
         {

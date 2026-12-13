@@ -210,6 +210,13 @@ namespace MacSafari
                 : "Здесь расширения, установленные в Microsoft Edge и Chrome. Отметьте те, что нужны в Safari. Не все расширения работают в этом движке.", 11, Ui.Secondary);
             how.TextWrapping = TextWrapping.Wrap; how.Margin = new Thickness(0, 10, 0, 0);
             p.Children.Add(how);
+            var buttons = new CheckBox { IsChecked = Store.Data.ExtensionButtons, Template = check, Content = Ui.Text("Показывать кнопки расширений на панели", 13), Focusable = false, Margin = new Thickness(0, 12, 0, 0) };
+            buttons.Click += (s, a) =>
+            {
+                Store.Data.ExtensionButtons = buttons.IsChecked == true; Store.Save();
+                foreach (var w in Application.Current.Windows.OfType<BrowserWindow>()) w.UpdateExtensionButtons();
+            };
+            p.Children.Add(buttons);
             return p;
         }
 

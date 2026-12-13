@@ -139,7 +139,9 @@ namespace MacSafari
         internal void UpdateExtensionButtons()
         {
             extensionButtons.Children.Clear();
-            if (isPrivate) return;
+            // как в Safari без кнопок: расширения работают, а значки на панели только по желанию
+            keyButton.Visibility = !isPrivate && Store.Data.ExtensionButtons && ICloud.PopupUrl != null ? Visibility.Visible : Visibility.Collapsed;
+            if (isPrivate || !Store.Data.ExtensionButtons) return;
             foreach (var e in Extensions.Enabled().Where(x => Extensions.Popups.ContainsKey(x.Id)).Take(6))
             {
                 var picture = Extensions.Picture(e);
@@ -157,7 +159,7 @@ namespace MacSafari
             var view = new WebView2();
             var popup = new Popup
             {
-                PlacementTarget = under, Placement = PlacementMode.Bottom, StaysOpen = false, VerticalOffset = 4,
+                PlacementTarget = under.IsVisible ? under : field, Placement = PlacementMode.Bottom, StaysOpen = false, VerticalOffset = 4,
                 Child = new Border { Width = 360, Height = 440, BorderBrush = Ui.Rgb(0x60000000), BorderThickness = new Thickness(1), Background = Brushes.White, Child = view }
             };
             popup.Closed += (s, e) => view.Dispose();

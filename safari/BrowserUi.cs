@@ -423,14 +423,30 @@ namespace MacSafari
         internal ContextMenu toolbarMenu;
         void ShowToolbarMenu()
         {
-            toolbarMenu = Ui.Menu(
+            var items = new List<(string, Action)?>
+            {
                 ("Настройки…  Ctrl+,", () => Prefs.Show(this)),
                 ("Расширения…", () => Prefs.Show(this, 5)),
-                null,
+                null
+            };
+            // окошки расширений доступны отсюда, когда их кнопки скрыты
+            var popups = new List<(string, Action)?>();
+            if (!isPrivate && ICloud.PopupUrl != null) popups.Add(("Пароли iCloud", ShowPasswords));
+            if (!isPrivate)
+                foreach (var x in Extensions.Enabled().Where(x => Extensions.Popups.ContainsKey(x.Id)).Take(6))
+                {
+                    var url = Extensions.Popups[x.Id];
+                    popups.Add((x.Name, () => ShowExtension(field, url)));
+                }
+            if (popups.Count > 0) { items.AddRange(popups); items.Add(null); }
+            items.AddRange(new (string, Action)?[]
+            {
                 (Store.Data.FavoritesBar ? "Скрыть строку избранного" : "Показать строку избранного", ToggleFavoritesBar),
                 (sidebar.Visibility == Visibility.Visible ? "Скрыть боковое меню" : "Показать боковое меню", ToggleSidebar),
                 ("Показать все вкладки", ToggleOverview),
-                ("Показать историю", () => ShowSidebar(true)));
+                ("Показать историю", () => ShowSidebar(true))
+            });
+            toolbarMenu = Ui.Menu(items.ToArray());
             toolbarMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
             toolbarMenu.IsOpen = true;
         }
@@ -497,7 +513,7 @@ namespace MacSafari
             var view = new WebView2();
             var popup = new Popup
             {
-                PlacementTarget = keyButton, Placement = PlacementMode.Bottom, StaysOpen = false, VerticalOffset = 4,
+                PlacementTarget = keyButton.IsVisible ? (UIElement)keyButton : field, Placement = PlacementMode.Bottom, StaysOpen = false, VerticalOffset = 4,
                 Child = new Border { Width = 360, Height = 440, BorderBrush = Ui.Rgb(0x60000000), BorderThickness = new Thickness(1), Background = Brushes.White, Child = view }
             };
             popup.Closed += (s, e) => view.Dispose();
