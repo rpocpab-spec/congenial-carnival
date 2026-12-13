@@ -1,3 +1,5 @@
-    0 Error(s)
     1 Warning(s)
+    2 Error(s)
 D:\a\congenial-carnival\congenial-carnival\app\MainWindow.xaml.cs(704,32): warning CS0108: 'MainWindow.Effect(DragEventArgs, string)' hides inherited member 'UIElement.Effect'. Use the new keyword if hiding was intended. [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]
+D:\a\congenial-carnival\congenial-carnival\app\SelfTest.cs(270,21): error CS0128: A local variable or function named 'before' is already defined in this scope [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]
+D:\a\congenial-carnival\congenial-carnival\app\SelfTest.cs(273,104): error CS1929: 'bool' does not contain a definition for 'Contains' and the best extension method overload 'Queryable.Contains<int>(IQueryable<int>, int)' requires a receiver of type 'System.Linq.IQueryable<int>' [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]
