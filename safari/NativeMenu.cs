@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -22,6 +22,12 @@ namespace MacSafari
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr DefWindowProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
         [DllImport("gdi32.dll")] static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
         [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr handle);
+
+        internal static int Mode;
+        struct Box { public int Left, Top, Right, Bottom; }
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out Box r);
+        [DllImport("gdi32.dll")] static extern int CombineRgn(IntPtr result, IntPtr a, IntPtr b, int mode);
+        internal void MenuAttached(bool on) => SetMenu(new WindowInteropHelper(this).Handle, on ? menuBar : IntPtr.Zero);
 
         const int FirstId = 0x200;
         readonly List<(Action Run, Func<bool> Checked)> commands = new List<(Action, Func<bool>)>();
@@ -112,22 +118,19 @@ namespace MacSafari
         {
             if (HideMenuPaint && (msg == 0x0091 || msg == 0x0092)) { handled = true; return (IntPtr)1; } // отрисовка строки меню и её пунктов
 
-            // Windows сама рисует под строкой меню белую линию в один пиксель — она ложится поверх вкладок.
-            // Отдаём отрисовку рамки Windows, но с областью далеко за экраном: рамка DWM остаётся, линия не рисуется.
-            // (Просто проглотить WM_NCPAINT нельзя: тогда поверх окна появляется старый заголовок.)
-            if (msg == 0x0086) // смена активности: рамку Windows не перерисовывает
+            if (Mode == 1 && msg == 0x0085) { handled = true; return IntPtr.Zero; }
+            if (Mode == 2 && msg == 0x0085)
             {
-                handled = true;
-                return DefWindowProc(hwnd, msg, wParam, (IntPtr)(-1));
-            }
-            if (msg == 0x0085)
-            {
-                var nothing = CreateRectRgn(-32000, -32000, -31999, -31999);
-                DefWindowProc(hwnd, msg, nothing, lParam);
-                DeleteObject(nothing);
+                GetWindowRect(hwnd, out var r);
+                var all = CreateRectRgn(r.Left, r.Top, r.Right, r.Bottom);
+                var row = CreateRectRgn(r.Left, r.Top + 46, r.Right, r.Top + 56);
+                CombineRgn(all, all, row, 4);
+                DefWindowProc(hwnd, msg, all, lParam);
+                DeleteObject(all); DeleteObject(row);
                 handled = true;
                 return IntPtr.Zero;
             }
+            if (Mode >= 3 && (msg == 0x00AE || msg == 0x00AF)) { handled = true; return IntPtr.Zero; }
             if (msg == 0x0117) RefreshMenu();                                   // WM_INITMENUPOPUP
             else if (msg == 0x00A5 && wParam.ToInt64() == 2) { handled = true; Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(ShowToolbarMenu)); }
             else if (msg == 0x0112 && (wParam.ToInt64() & 0xFFF0) == 0xF100) handled = true; // Alt не уводит ввод в скрытое меню

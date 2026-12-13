@@ -244,6 +244,26 @@ namespace MacSafari
                         }
                         return string.Join("; ", bad);
                     }
+                    // подбор: что рисует рамку (только сообщаем)
+                    foreach (var mode in new[] { 0, 1, 2, 3, 4, 5 })
+                    {
+                        BrowserWindow.Mode = mode == 4 ? 0 : mode;
+                        w.MenuAttached(mode != 5);
+                        w.Width = 1001; await Wait(() => false, 0); w.Width = 1000;
+                        w.Select(first); w.Activate();
+                        await Wait(() => false, 1);
+                        var cover = new Window { Left = 700, Top = 500, Width = 240, Height = 120, Topmost = true };
+                        cover.Show(); cover.Activate();
+                        if (mode == 4) w.MenuAttached(false);
+                        await Wait(() => false, 1);
+                        var bg = Frame("m" + mode + "-inactive");
+                        cover.Close(); w.Activate();
+                        if (mode == 4) w.MenuAttached(true);
+                        await Wait(() => false, 1);
+                        var fg = Frame("m" + mode + "-active");
+                        Say("mode " + mode + " inactive[" + bg + "] active[" + fg + "]");
+                    }
+                    BrowserWindow.Mode = 0; w.MenuAttached(true);
                     w.Select(first);
                     var other = new Window { Left = 700, Top = 500, Width = 240, Height = 120, Topmost = true };
                     other.Show(); other.Activate();
