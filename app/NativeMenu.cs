@@ -94,7 +94,9 @@ namespace MacExplorer
                 Item_("Домой", () => GoTo(Environment.SpecialFolder.UserProfile)),
                 Item_("Рабочий стол", () => GoTo(Environment.SpecialFolder.DesktopDirectory)),
                 Item_("Документы", () => GoTo(Environment.SpecialFolder.MyDocuments)),
-                Item_("Загрузки", () => Open(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))));
+                Item_("Загрузки", () => Open(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))),
+                null,
+                Item_("Переход к папке…\tCtrl+Shift+G", () => Try(GoToFolder)));
             Menu("Окна",
                 Item_("Свернуть", () => WindowState = WindowState.Minimized),
                 Item_("Развернуть", () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized),

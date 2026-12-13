@@ -998,6 +998,7 @@ namespace MacExplorer
             m.Items.Add(new Separator());
             m.Items.Add(Entry("Показывать скрытые файлы", () => { hidden = !hidden; Reload(); }, "Ctrl+Shift+.", hidden));
             m.Items.Add(Entry("Строка пути", TogglePathBar, "Ctrl+Alt+P", settings.PathBar));
+            m.Items.Add(Entry("Переход к папке…", () => Try(GoToFolder), "Ctrl+Shift+G"));
             m.Items.Add(SidebarSizeMenu());
             m.Items.Add(Entry("Новое окно", () => new MainWindow(Folder).Show(), "Ctrl+N"));
             m.Items.Add(new Separator());
@@ -1030,6 +1031,7 @@ namespace MacExplorer
             else if (ctrl && (key == Key.Down || key == Key.O)) a = OpenSelected;
             else if (ctrl && key >= Key.D1 && key <= Key.D4) a = () => SetView(key - Key.D1);
             else if (ctrl && shift && key == Key.N) a = NewFolder;
+            else if ((ctrl && shift && key == Key.G) || (ctrl && key == Key.L)) a = GoToFolder;
             else if (ctrl && shift && key == Key.OemPeriod) a = () => { hidden = !hidden; Reload(); };
             else if (ctrl && key == Key.N) a = () => new MainWindow(Folder).Show();
             else if (ctrl && key == Key.W) a = Close;
