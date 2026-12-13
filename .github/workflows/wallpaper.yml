@@ -1,0 +1,112 @@
+name: wallpaper
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/wallpaper.yml]
+permissions:
+  contents: write
+jobs:
+  wallpaper:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Catalina from Apple
+        run: |
+          mkdir w && cd w
+          cat > url.py <<'PY'
+          import gzip,plistlib,re,urllib.request as u
+          def get(x): return u.urlopen(x).read()
+          c=plistlib.loads(gzip.decompress(get('https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog.gz')))
+          best=None
+          for p in c['Products'].values():
+              for k in p.get('Packages',[]):
+                  if k['URL'].endswith('/InstallESDDmg.pkg'):
+                      d=get(p['Distributions']['English']).decode()
+                      m=re.search(r'<key>VERSION</key>\s*<string>(10\.15[\d.]*)',d)
+                      if m and (not best or p['PostDate']>best[0]): best=(p['PostDate'],k['URL'])
+          print(best[1])
+          PY
+          URL=$(python3 url.py); echo "$URL"
+          for i in 1 2 3 4 5 6; do curl -fsSL -C - -o esd.pkg "$URL" && break; echo "retry $i"; sleep 20; done
+          xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
+          hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
+      - name: Extract dynamic wallpaper
+        run: |
+          cd w; mkdir root
+          cat > pbzx.py <<'PY'
+          import sys,struct,lzma
+          i=sys.stdin.buffer;o=sys.stdout.buffer
+          assert i.read(4)==b'pbzx'; i.read(8)
+          while True:
+              h=i.read(16)
+              if len(h)<16: break
+              d=i.read(struct.unpack('>QQ',h)[1])
+              o.write(lzma.decompress(d) if d[:6]==b'\xfd7zXZ\x00' else d)
+          PY
+          for p in $(ls -S mnt/Packages/*.pkg); do
+            xar -xf "$p" Payload 2>/dev/null || continue
+            python3 pbzx.py < Payload | bsdtar -xf - -C root '*Desktop Pictures/Catalina*' 2>/dev/null || true
+            rm Payload
+            if [ -n "$(find root -name 'Catalina.heic')" ]; then echo "found in $p"; break; fi
+          done
+          find root -type f -exec ls -l {} +
+      - name: Decode frames and schedule
+        run: |
+          O=$PWD/out/wallpaper; mkdir -p $O
+          cat > heic.m <<'OBJC'
+          #import <Foundation/Foundation.h>
+          #import <ImageIO/ImageIO.h>
+          int main(int argc, char **argv) {
+            @autoreleasepool {
+              NSString *out = @(argv[2]);
+              CGImageSourceRef s = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:@(argv[1])], NULL);
+              if (!s) return 1;
+              size_t n = CGImageSourceGetCount(s);
+              NSMutableString *info = [NSMutableString stringWithFormat:@"frames %zu\n", n];
+              for (size_t i = 0; i < n; i++) {
+                CGImageMetadataRef md = CGImageSourceCopyMetadataAtIndex(s, i, NULL);
+                if (md) {
+                  NSArray *tags = CFBridgingRelease(CGImageMetadataCopyTags(md));
+                  for (id t in tags) {
+                    CGImageMetadataTagRef tag = (__bridge CGImageMetadataTagRef)t;
+                    NSString *name = CFBridgingRelease(CGImageMetadataTagCopyName(tag));
+                    NSString *prefix = CFBridgingRelease(CGImageMetadataTagCopyPrefix(tag));
+                    id v = CFBridgingRelease(CGImageMetadataTagCopyValue(tag));
+                    if ([prefix isEqualToString:@"apple_desktop"] && [v isKindOfClass:[NSString class]]) {
+                      NSData *d = [[NSData alloc] initWithBase64EncodedString:v options:NSDataBase64DecodingIgnoreUnknownCharacters];
+                      id p = d ? [NSPropertyListSerialization propertyListWithData:d options:0 format:NULL error:NULL] : nil;
+                      [info appendFormat:@"image %zu %@:%@ %@\n", i, prefix, name, p];
+                      if (p) [[NSPropertyListSerialization dataWithPropertyList:p format:NSPropertyListXMLFormat_v1_0 options:0 error:NULL] writeToFile:[out stringByAppendingFormat:@"/%@.plist", name] atomically:YES];
+                    }
+                  }
+                  CFRelease(md);
+                }
+                NSDictionary *o = @{(id)kCGImageSourceCreateThumbnailFromImageAlways: @YES, (id)kCGImageSourceThumbnailMaxPixelSize: @3072, (id)kCGImageSourceCreateThumbnailWithTransform: @YES};
+                CGImageRef im = CGImageSourceCreateThumbnailAtIndex(s, i, (__bridge CFDictionaryRef)o);
+                if (!im) return 2;
+                [info appendFormat:@"image %zu source %@ x %@\n", i,
+                  CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(s, i, NULL))[@"PixelWidth"],
+                  CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(s, i, NULL))[@"PixelHeight"]];
+                NSURL *u = [NSURL fileURLWithPath:[out stringByAppendingFormat:@"/%zu.jpg", i]];
+                CGImageDestinationRef d = CGImageDestinationCreateWithURL((__bridge CFURLRef)u, CFSTR("public.jpeg"), 1, NULL);
+                CGImageDestinationAddImage(d, im, (__bridge CFDictionaryRef)@{(id)kCGImageDestinationLossyCompressionQuality: @0.93});
+                CGImageDestinationFinalize(d); CFRelease(d); CGImageRelease(im);
+              }
+              [info writeToFile:[out stringByAppendingString:@"/info.txt"] atomically:YES encoding:NSUTF8StringEncoding error:NULL];
+              puts(info.UTF8String);
+            }
+            return 0;
+          }
+          OBJC
+          clang -fobjc-arc -framework Foundation -framework ImageIO -framework CoreGraphics heic.m -o heic
+          ./heic "$(find w/root -name Catalina.heic | head -1)" $O
+          ls -l $O
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add out/wallpaper
+          git commit -m "recon: Catalina dynamic wallpaper [skip ci]"
+          git pull --rebase
+          git push
