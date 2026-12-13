@@ -136,6 +136,9 @@ namespace MacSafari
             Row(p, "При открытии Safari:", Choice(new[] { "Новое окно", "Все окна из прошлого сеанса" }, Store.Data.OpenAtStart, i => Store.Data.OpenAtStart = i));
             Row(p, "В новых вкладках открывать:", Choice(new[] { "Начальная страница", "Домашняя страница", "Пустая страница" }, Store.Data.NewTabs, i => Store.Data.NewTabs = i));
             Row(p, "Домашняя страница:", Field(Store.Data.Homepage, v => Store.Data.Homepage = v));
+            var agent = Field(Store.Data.UserAgent ?? "", v => Store.Data.UserAgent = v.Length == 0 ? null : v);
+            agent.ToolTip = "Пусто — " + BrowserWindow.SafariAgent + "\nДействует для новых вкладок.";
+            Row(p, "User-Agent (пусто — Safari):", agent);
             var make = Ui.Button(Ui.Text("Сделать MacSafari основным…", 13), 240, () =>
             {
                 try { DefaultBrowser.Register(); DefaultBrowser.OpenSettings(); }

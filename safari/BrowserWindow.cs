@@ -198,6 +198,7 @@ namespace MacSafari
             }
             var c = t.Core;
             c.Settings.IsStatusBarEnabled = false;
+            await Prepare(c);
             c.ContextMenuRequested += OnPageMenu;
             c.FaviconChanged += async (s, e) =>
             {

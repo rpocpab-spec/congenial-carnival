@@ -317,6 +317,25 @@ namespace MacSafari
                     Check("tab overview button answers at once", clock.ElapsedMilliseconds < 400, clock.ElapsedMilliseconds + " ms");
                     two.Close();
 
+                    // каждая новая вкладка: User-Agent Safari и тонкие полосы прокрутки, даже при строгом CSP
+                    const string measure = "(() => { const d = document.createElement('div'); d.style.cssText = 'width:100px;height:100px;overflow:scroll'; document.body.appendChild(d); return navigator.userAgent + '|' + (d.offsetWidth - d.clientWidth) + '|' + (d.offsetHeight - d.clientHeight); })()";
+                    foreach (var csp in new[] { "", "<meta http-equiv='Content-Security-Policy' content=\"style-src 'none'\">" })
+                    {
+                        var file = Path.Combine(Store.Root, csp.Length == 0 ? "bars.html" : "bars-csp.html");
+                        File.WriteAllText(file, "<!doctype html><meta charset='utf-8'>" + csp + "<title>Полосы" + csp.Length + "</title><body>x</body>");
+                        var tab = w.NewTab(new Uri(file).AbsoluteUri, true);
+                        await Wait(() => tab.Title == "Полосы" + csp.Length);
+                        await Task.Delay(300);
+                        var got = await tab.Core.ExecuteScriptAsync(measure);
+                        Check("new tab has Safari agent and 8px scrollbars " + csp.Length, got == "\"" + BrowserWindow.SafariAgent + "|8|8\"", got);
+                    }
+                    Store.Data.UserAgent = "Custom/1.0";
+                    var other = w.NewTab(Page("agent", "Свой агент", "#fff"), true);
+                    await Wait(() => other.Title == "Свой агент");
+                    var named = await other.Core.ExecuteScriptAsync("navigator.userAgent");
+                    Check("agent can be overridden", named == "\"Custom/1.0\"", named);
+                    Store.Data.UserAgent = null;
+
                     // ссылка из другой программы приходит в уже открытое окно
                     Single.Listen(w.Dispatcher, Single.Open);
                     await Task.Delay(300);

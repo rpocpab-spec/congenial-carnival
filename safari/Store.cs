@@ -25,6 +25,7 @@ namespace MacSafari
         public bool AlwaysTabBar { get; set; }
         public int OpenAtStart { get; set; }          // 0 — новое окно, 1 — окна прошлого сеанса
         public int NewTabs { get; set; }              // 0 — начальная страница, 1 — домашняя, 2 — пустая
+        public string UserAgent { get; set; }          // пусто — Safari для Catalina
         public string Homepage { get; set; } = "https://www.apple.com/ru/";
         public int Search { get; set; }
         public string Downloads { get; set; }
