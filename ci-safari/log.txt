@@ -31,17 +31,18 @@ ok   maximized window fits the work area 0,0,1024,720 work {X=0,Y=0,Width=1024,H
 ok   a new window starts with the home tab 
 ok   site from the home tab opens next to it 3 True
 ok   site is drawn off screen, then dissolves over the start page True True 9
-ok   tab overview button answers at once 43 ms
-ok   new tab has Safari agent, scrollbar takes no space 0 "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15|0|none"
+ok   tab overview button answers at once 59 ms
+ok   new tab has Safari agent, scrollbar takes no space 0 "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6.1 Safari/605.1.15|0|none"
 ok   scrollbar shows while scrolling and then hides 0 "985/985" "none"
-ok   new tab has Safari agent, scrollbar takes no space 70 "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15|0|none"
+ok   new tab has Safari agent, scrollbar takes no space 70 "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6.1 Safari/605.1.15|0|none"
 ok   scrollbar shows while scrolling and then hides 70 "985/985" "none"
 ok   site keeps its own scrollbar "0,12,0"
 ok   inner block a scrollbar "193"
 ok   inner block own scrollbar "none"
 ok   inner block hid scrollbar "none"
 ok   agent can be overridden "Custom/1.0"
-ok   link from another program opens a tab True 8
+ok   google results probe "INPUT. outline=none 3px rgb(0, 0, 0) border=0px none rgb(0, 0, 0) radius=0px h=0 shadow=none || FORM. outline=none 3px rgb(0, 0, 0) border=0px none rgb(0, 0, 0) radius=0px h=78 shadow=none || DIV. outline=none 3px rgb(0, 0, 0) border=0px none rgb(0, 0, 0) radius=0px h=347 shadow=none || https://www.google.com/sorry/index?continue=https://www.google.com/search%3Fhl%3Dru-US%26s"
+ok   link from another program opens a tab True 9
 ok   registered as a web browser "D:\a\congenial-carnival\congenial-carnival\build-safari\MacSafari.exe" "%1"
 ok   iCloud extension loads подключено chrome-extension://piiiamjeimhbnemmkmhjacnapegofehg/popup.html
 ok   iCloud extension loads a second time подключено
