@@ -126,6 +126,31 @@ namespace MacExplorer
                 // тень: у каждого окна программы, в том числе у «Свойств»
                 Check("soft shadow under the main window", Shadow.Of(w) is Shadow ms && ms.Handle != IntPtr.Zero);
                 Check("soft shadow under the info window", Shadow.Of(info) is Shadow fs && fs.Handle != IntPtr.Zero);
+                {
+                    // MyDockFinder прячет окно прозрачностью: тень обязана исчезнуть вместе с ним и вернуться
+                    await Task.Delay(600);
+                    var h = new System.Windows.Interop.WindowInteropHelper(info).Handle;
+                    var sh = Shadow.Of(info).Handle;
+                    var before = ShadowProbe.IsWindowVisible(sh);
+                    var ex = ShadowProbe.GetWindowLong(h, -20);
+                    ShadowProbe.SetWindowLong(h, -20, ex | 0x80000);
+                    ShadowProbe.SetLayeredWindowAttributes(h, 0, 0, 2);
+                    await Task.Delay(200);
+                    var hidden = !ShadowProbe.IsWindowVisible(sh);
+                    ShadowProbe.SetLayeredWindowAttributes(h, 0, 255, 2);
+                    ShadowProbe.SetWindowLong(h, -20, ex);
+                    await Task.Delay(200);
+                    var back = ShadowProbe.IsWindowVisible(sh);
+                    info.WindowState = WindowState.Minimized;
+                    await Task.Delay(400);
+                    var away = !ShadowProbe.IsWindowVisible(sh);
+                    info.WindowState = WindowState.Normal;
+                    await Task.Delay(150);
+                    var waits = !ShadowProbe.IsWindowVisible(sh);
+                    await Task.Delay(700);
+                    var again = ShadowProbe.IsWindowVisible(sh);
+                    Check("shadow leaves and returns with its window " + before + hidden + back + away + waits + again, before && hidden && back && away && waits && again);
+                }
                 info.Activate();
                 await Task.Delay(300);
                 Shot(info, Path.Combine(outDir, "info.png"));
@@ -280,5 +305,12 @@ namespace MacExplorer
             using var s = File.Create(path);
             enc.Save(s);
         }
+    }
+    static class ShadowProbe
+    {
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int index);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int index, int value);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetLayeredWindowAttributes(IntPtr h, uint key, byte alpha, uint flags);
     }
 }
