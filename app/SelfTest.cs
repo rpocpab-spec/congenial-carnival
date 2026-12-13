@@ -265,9 +265,12 @@ namespace MacExplorer
                 DefaultManager.Enable();
                 Check("default on", DefaultManager.Enabled);
                 var me = System.Diagnostics.Process.GetCurrentProcess();
+                // вместе с настройкой запускается фоновый процесс корзины: в счёт идут только новые окна
+                await Task.Delay(1500);
+                var before = System.Diagnostics.Process.GetProcessesByName(me.ProcessName).Select(p => p.Id).ToList();
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(root, "Проекты")) { UseShellExecute = true });
                 await Task.Delay(5000);
-                var others = System.Diagnostics.Process.GetProcessesByName(me.ProcessName).Where(p => p.Id != me.Id).ToList();
+                var others = System.Diagnostics.Process.GetProcessesByName(me.ProcessName).Where(p => !before.Contains(p.Id)).ToList();
                 Check("folder opens in this program", others.Count == 1 && others[0].MainWindowTitle.Length >= 0);
                 foreach (var p in others) p.Kill();
                 File.Copy(Path.Combine(root, "Архив", "Проекты.zip"), Path.Combine(root, "Архив", "снаружи.zip"));
