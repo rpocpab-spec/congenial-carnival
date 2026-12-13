@@ -400,6 +400,10 @@ namespace MacExplorer
             UpdateStatus();
         }
 
+        /// <summary>Выделяет файл, когда папка прочитается.</summary>
+        internal void Reveal(string path) =>
+            Loaded_.ContinueWith(_ => Select(new List<string> { path }), TaskScheduler.FromCurrentSynchronizationContext());
+
         void Select(List<string> paths)
         {
             if (active == null || paths.Count == 0) return;
