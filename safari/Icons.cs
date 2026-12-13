@@ -75,7 +75,7 @@ namespace MacSafari
         /// <summary>Значки, о которых сообщила сама открытая страница.</summary>
         public static async void Offer(string pageUrl, IEnumerable<string> iconUrls)
         {
-            if (!Uri.TryCreate(pageUrl, UriKind.Absolute, out var u) || !u.Scheme.StartsWith("http") || File.Exists(FileFor(u.Host))) return;
+            if (!Uri.TryCreate(pageUrl, UriKind.Absolute, out var u) || !u.Scheme.StartsWith("http") || Read(FileFor(u.Host))?.PixelWidth >= Enough) return;
             foreach (var x in iconUrls.Take(4))
                 if (x.StartsWith("https://") && asked.Add(u.Host + " " + x) && await Try(u.Host, x)) return;
         }
