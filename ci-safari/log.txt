@@ -23,16 +23,13 @@ ok   site icons fetched (info) www.youtube.com=144 с полями www.google.co
 ok   toolbar menu opens on right click 
 ok   sidebar opens and the page stays visible 
 ok   no white line across the tabs 
-mode 0 seen 4 inactive[line 50] active[]
-mode 1 seen 4 inactive[line 50] active[]
-mode 2 seen 4 inactive[] active[]
-mode 3 seen 4 inactive[] active[]
-FAIL no Windows frame while in background line 50
+ok   no Windows frame while in background 
 ok   no Windows frame after returning 
 ok   own tile title and icon are kept 
 ok   own tile can be reset 
+ok   maximized window fits the work area 0,0,1024,720 work {X=0,Y=0,Width=1024,Height=720}
 ok   iCloud extension loads подключено chrome-extension://piiiamjeimhbnemmkmhjacnapegofehg/popup.html
 ok   iCloud extension loads a second time подключено
 ok   private window loads Частная
 ok   private page stays out of history 
-failed=1
+failed=0
