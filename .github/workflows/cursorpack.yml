@@ -1,0 +1,32 @@
+name: cursorpack
+on:
+  push:
+    paths: ['cursorpack/**', '.github/workflows/cursorpack.yml']
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Load every cursor, switch the scheme on and back
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force ci-cursors | Out-Null
+          Add-Type -Namespace W -Name C -MemberDefinition '[DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern System.IntPtr LoadCursorFromFile(string f);'
+          $bad = 0; $n = 0
+          foreach ($f in Get-ChildItem cursorpack\cursors) { $n++; if ([W.C]::LoadCursorFromFile($f.FullName) -eq [IntPtr]::Zero) { $bad++; "fail $($f.Name)" } }
+          "files=$n failed=$bad" | Tee-Object ci-cursors\log.txt
+          $key = 'HKCU:\Control Panel\Cursors'
+          $before = (Get-ItemProperty $key).Arrow
+          cmd /c '"cursorpack\Включить курсоры Mac.bat"'
+          "on: Arrow=$((Get-ItemProperty $key).Arrow) Wait=$((Get-ItemProperty $key).Wait)" | Tee-Object -Append ci-cursors\log.txt
+          cmd /c '"cursorpack\Вернуть обычные курсоры.bat"'
+          "restored: $((Get-ItemProperty $key).Arrow -eq $before) Arrow=$((Get-ItemProperty $key).Arrow)" | Tee-Object -Append ci-cursors\log.txt
+          Remove-Item cursorpack\backup.json
+          if ($bad) { exit 1 }
+      - name: Commit results
+        shell: bash
+        run: |
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add ci-cursors && git commit -qm "cursorpack: check result [skip ci]" && git pull -q --rebase && git push -q
