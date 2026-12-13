@@ -1,0 +1,67 @@
+[
+  {
+    "AssetStorageVersion" : "ibtoold-11.4",
+    "Authoring Tool" : "@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-447.1\n",
+    "CoreUIVersion" : 609,
+    "DumpToolVersion" : 918.9,
+    "Key Format" : [
+      "kCRThemeElementName",
+      "kCRThemePartName",
+      "kCRThemeIdentifierName",
+      "kCRThemeScaleName"
+    ],
+    "MainVersion" : "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-609.4\n",
+    "Platform" : "macosx",
+    "PlatformVersion" : "10.15",
+    "SchemaVersion" : 4,
+    "StorageVersion" : 17,
+    "Timestamp" : 1591419577
+  },
+  {
+    "AssetType" : "Image",
+    "BitsPerComponent" : 8,
+    "ColorModel" : "Monochrome",
+    "Colorspace" : "gray gamma 22",
+    "Compression" : "deepmap2",
+    "Encoding" : "Gray",
+    "Name" : "eGPU",
+    "NameIdentifier" : 29708,
+    "Opaque" : false,
+    "PixelHeight" : 22,
+    "PixelWidth" : 15,
+    "RenditionName" : "eGPU.pdf",
+    "Scale" : 1,
+    "SHA1Digest" : "B7A77E659E54A2F9879920A385F78AC42472C40BE571D7E477334388792C504F",
+    "SizeOnDisk" : 436,
+    "Template Mode" : "template"
+  },
+  {
+    "AssetType" : "Image",
+    "BitsPerComponent" : 8,
+    "ColorModel" : "Monochrome",
+    "Colorspace" : "gray gamma 22",
+    "Compression" : "deepmap2",
+    "Encoding" : "Gray",
+    "Name" : "eGPU",
+    "NameIdentifier" : 29708,
+    "Opaque" : false,
+    "PixelHeight" : 44,
+    "PixelWidth" : 30,
+    "RenditionName" : "eGPU.pdf",
+    "Scale" : 2,
+    "SHA1Digest" : "5EBCD02BD7B3E39A917C272DD1A98E5F750F805C495A7C1DE5F470CBF06262E1",
+    "SizeOnDisk" : 529,
+    "Template Mode" : "template"
+  },
+  {
+    "AssetType" : "Vector",
+    "Colorspace" : "srgb",
+    "Height" : 22,
+    "Name" : "eGPU",
+    "NameIdentifier" : 29708,
+    "RenditionName" : "eGPU.pdf",
+    "SHA1Digest" : "40F47C9A324449278C87123DD736C127342B8AB824DDC9C3B15DC66EC6794D93",
+    "SizeOnDisk" : 5509,
+    "Width" : 15
+  }
+]

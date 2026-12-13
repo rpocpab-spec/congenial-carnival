@@ -1,0 +1,67 @@
+[
+  {
+    "AssetStorageVersion" : "ibtoold-11.4",
+    "Authoring Tool" : "@(#)PROGRAM:CoreThemeDefinition  PROJECT:CoreThemeDefinition-447.1\n",
+    "CoreUIVersion" : 609,
+    "DumpToolVersion" : 918.9,
+    "Key Format" : [
+      "kCRThemeElementName",
+      "kCRThemePartName",
+      "kCRThemeIdentifierName",
+      "kCRThemeScaleName"
+    ],
+    "MainVersion" : "@(#)PROGRAM:CoreUI  PROJECT:CoreUI-609.4\n",
+    "Platform" : "macosx",
+    "PlatformVersion" : "10.15",
+    "SchemaVersion" : 4,
+    "StorageVersion" : 17,
+    "Timestamp" : 1591421540
+  },
+  {
+    "AssetType" : "Image",
+    "BitsPerComponent" : 8,
+    "ColorModel" : "Monochrome",
+    "Colorspace" : "gray gamma 22",
+    "Compression" : "deepmap2",
+    "Encoding" : "Gray",
+    "Name" : "dictation-dfr-icon",
+    "NameIdentifier" : 7081,
+    "Opaque" : false,
+    "PixelHeight" : 30,
+    "PixelWidth" : 9,
+    "RenditionName" : "systembar_dictation@2x.pdf",
+    "Scale" : 1,
+    "SHA1Digest" : "6E057310F7FAB3F64E919DA30E153AFAFD58B05F2647EAF6A0A1DE1111ECE852",
+    "SizeOnDisk" : 451,
+    "Template Mode" : "template"
+  },
+  {
+    "AssetType" : "Image",
+    "BitsPerComponent" : 8,
+    "ColorModel" : "Monochrome",
+    "Colorspace" : "gray gamma 22",
+    "Compression" : "deepmap2",
+    "Encoding" : "Gray",
+    "Name" : "dictation-dfr-icon",
+    "NameIdentifier" : 7081,
+    "Opaque" : false,
+    "PixelHeight" : 60,
+    "PixelWidth" : 18,
+    "RenditionName" : "systembar_dictation@2x.pdf",
+    "Scale" : 2,
+    "SHA1Digest" : "D164810336259BE1538E97AB9E19CA74E44C1F2C57AAB189E693ADCE34208DED",
+    "SizeOnDisk" : 607,
+    "Template Mode" : "template"
+  },
+  {
+    "AssetType" : "Vector",
+    "Colorspace" : "generic",
+    "Height" : 60,
+    "Name" : "dictation-dfr-icon",
+    "NameIdentifier" : 7081,
+    "RenditionName" : "systembar_dictation@2x.pdf",
+    "SHA1Digest" : "492F9DD79EEC4318555A8398E9013FC7354AB7EC8F3A8F39AF99711E16E0063F",
+    "SizeOnDisk" : 4983,
+    "Width" : 18
+  }
+]
