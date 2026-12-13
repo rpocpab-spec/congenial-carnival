@@ -28,6 +28,9 @@ ok   no Windows frame after returning
 ok   own tile title and icon are kept 
 ok   own tile can be reset 
 ok   maximized window fits the work area 0,0,1024,720 work {X=0,Y=0,Width=1024,Height=720}
+ok   a new window starts with the home tab 
+ok   site from the home tab opens next to it 3 True
+ok   start page fades out before the site appears 
 ok   iCloud extension loads подключено chrome-extension://piiiamjeimhbnemmkmhjacnapegofehg/popup.html
 ok   iCloud extension loads a second time подключено
 ok   private window loads Частная
