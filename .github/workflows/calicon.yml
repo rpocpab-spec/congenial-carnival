@@ -1,0 +1,38 @@
+name: calicon
+on:
+  push:
+    paths: ['calicon/**', '.github/workflows/calicon.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and check
+        shell: pwsh
+        run: |
+          dotnet build calicon/CalendarIcon.csproj -c Release -o out
+          $root = "$env:RUNNER_TEMP\MyDockFinder"
+          New-Item -ItemType Directory -Force "$root\CatalinaCalendar", ci-calicon, dist | Out-Null
+          Copy-Item out\CalendarIcon.exe "$root\CatalinaCalendar\"
+          $lnk = 'C:\Program Files (x86)\Steam\steamapps\common\MyDockFinder\launchpad\Pinned\Календарь.lnk'
+          Set-Content "$root\padconfig.xml" "<pad><page1><ico25 path=`"$lnk`">x</ico25></page1></pad>" -Encoding UTF8
+          $exe = "$root\CatalinaCalendar\CalendarIcon.exe"
+          $p = Start-Process $exe -ArgumentList '--once' -PassThru -Wait
+          "once exit=$($p.ExitCode)" | Tee-Object ci-calicon\log.txt
+          Get-ChildItem "$root\launchpad\png" | ForEach-Object { "file $($_.Name) $($_.Length)"; Copy-Item $_.FullName ci-calicon\today.png } | Tee-Object -Append ci-calicon\log.txt
+          Get-Content "$root\CatalinaCalendar\CalendarIcon.log" -ErrorAction SilentlyContinue | Tee-Object -Append ci-calicon\log.txt
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 5
+          "running=$(!$p.HasExited) autostart=$([bool](Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).CatalinaCalendarIcon)" | Tee-Object -Append ci-calicon\log.txt
+          Start-Process $exe -ArgumentList '--off' -Wait
+          $p.WaitForExit(10000) | Out-Null
+          "after off: running=$(!$p.HasExited) autostart=$([bool](Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).CatalinaCalendarIcon)" | Tee-Object -Append ci-calicon\log.txt
+          Copy-Item out\CalendarIcon.exe dist\
+      - name: Commit results
+        shell: bash
+        run: |
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add ci-calicon dist/CalendarIcon.exe
+          git commit -qm "calicon: build result [skip ci]" && git pull -q --rebase && git push -q
