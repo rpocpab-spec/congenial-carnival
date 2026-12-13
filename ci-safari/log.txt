@@ -31,7 +31,9 @@ ok   maximized window fits the work area 0,0,1024,720 work {X=0,Y=0,Width=1024,H
 ok   a new window starts with the home tab 
 ok   site from the home tab opens next to it 3 True
 ok   site is drawn off screen, then dissolves over the start page True True 10
-ok   tab overview button answers at once 24 ms
+ok   tab overview button answers at once 110 ms
+ok   link from another program opens a tab True 4
+ok   registered as a web browser "D:\a\congenial-carnival\congenial-carnival\build-safari\MacSafari.exe" "%1"
 ok   iCloud extension loads подключено chrome-extension://piiiamjeimhbnemmkmhjacnapegofehg/popup.html
 ok   iCloud extension loads a second time подключено
 ok   private window loads Частная
