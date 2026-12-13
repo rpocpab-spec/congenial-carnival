@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
@@ -47,10 +47,10 @@ namespace MacSafari
             FrameworkElement picture;
             if (l.Children != null)
             {
-                var mini = new UniformGrid { Columns = 3, Rows = 3, Width = 69, Height = 69, Margin = new Thickness(8, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+                var mini = new UniformGrid { Columns = 3, Rows = 3, Width = 70, Height = 70, Margin = new Thickness(9, 9, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
                 foreach (var x in Store.Flat(l.Children).Take(9))
                 {
-                    var p = Picture(x, 19, 2);
+                    var p = Picture(x, 20, 3);
                     p.HorizontalAlignment = HorizontalAlignment.Left; p.VerticalAlignment = VerticalAlignment.Top;
                     mini.Children.Add(p);
                 }
@@ -66,7 +66,7 @@ namespace MacSafari
             cell.Children.Add(name);
             if (l.Children != null)
             {
-                var n = Ui.Text(Sites(Store.Flat(l.Children).Count()), 11, Ui.Secondary);
+                var n = Ui.Text(Sites(Store.Flat(l.Children).Count()), 12, Ui.Secondary);
                 n.HorizontalAlignment = HorizontalAlignment.Center;
                 cell.Children.Add(n);
             }
@@ -95,14 +95,21 @@ namespace MacSafari
                 if (links.Count == 0) return;
                 if (page.Children.Count > 0) page.Children.Add(new Border { Height = 1, Background = Ui.Rgb(0x19000000), Margin = new Thickness(0, 0, 0, 11) });
                 var head = new Grid { Height = 28, Margin = new Thickness(0, page.Children.Count == 0 ? 31 : 0, 0, page.Children.Count == 0 ? 19 : 18) };
-                var h = Ui.Text(back != null ? "‹  " + title : title, 20, null, true);
+                var h = Ui.Text(back != null ? "‹  " + title : title, 21, null, true);
                 h.HorizontalAlignment = HorizontalAlignment.Left;
                 if (back != null) { h.Background = Brushes.Transparent; h.Cursor = Cursors.Hand; h.MouseLeftButtonUp += (s, e) => back(); }
                 head.Children.Add(h);
                 if (more != null && links.Count > 12)
                 {
-                    var m = Ui.Text(more.Value ? "Показать меньше ⌃" : "Показать больше ⌄", 13, Ui.Secondary);
-                    m.HorizontalAlignment = HorizontalAlignment.Right; m.Background = Brushes.Transparent;
+                    // «Показать больше» с квадратиком-уголком, как в Safari 13
+                    var m = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent };
+                    m.Children.Add(Ui.Text(more.Value ? "Показать меньше" : "Показать больше", 14, Ui.Secondary));
+                    var chevron = new System.Windows.Shapes.Path
+                    {
+                        Data = Geometry.Parse(more.Value ? "M0,4.5 L4,0.5 L8,4.5" : "M0,0.5 L4,4.5 L8,0.5"), Width = 8, Height = 5, Stroke = Brushes.White, StrokeThickness = 1.6,
+                        HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center
+                    };
+                    m.Children.Add(new Border { Width = 15, Height = 15, CornerRadius = new CornerRadius(3), Background = Ui.Rgb(0x55000000), Margin = new Thickness(8, 1, 0, 0), Child = chevron });
                     m.MouseLeftButtonUp += (s, e) => toggle();
                     head.Children.Add(m);
                 }

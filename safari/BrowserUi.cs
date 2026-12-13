@@ -304,7 +304,7 @@ namespace MacSafari
             var bar = (Border)toolbar.Parent;
             bar.Background = isPrivate ? Ui.Rgb(0xFF4A484A) : on ? new LinearGradientBrush(Color.FromRgb(0xEC, 0xEC, 0xEC), Color.FromRgb(0xD4, 0xD4, 0xD4), 90) : (Brush)Ui.Rgb(0xFFF6F6F6);
             favBarBorder.Background = on ? Ui.Rgb(0xFFD4D4D4) : Ui.Rgb(0xFFF6F6F6);
-            tabBarBorder.Background = on ? Ui.Rgb(0xFFBEBEBE) : Ui.Rgb(0xFFE3E3E3);
+            tabBarBorder.Background = on ? TabStrip.InactiveFill : Ui.Rgb(0xFFE3E3E3);
             if (current != null && !address.IsKeyboardFocused) fieldBack.Source = on ? "field_n" : "field_off";
             UpdateTabs();
         }

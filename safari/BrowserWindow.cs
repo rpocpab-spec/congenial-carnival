@@ -84,7 +84,7 @@ namespace MacSafari
             tabBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(25) });
             tabBar.Children.Add(tabStrip);
             Grid.SetColumn(plus, 1); plus.Height = 23; tabBar.Children.Add(plus);
-            tabBarBorder = new Border { Height = 25, ClipToBounds = true, Visibility = Visibility.Collapsed, Child = tabBar, BorderThickness = new Thickness(0, 1, 0, 1), BorderBrush = Ui.Rgb(0xFFACACAC), Background = Ui.Rgb(0xFFBEBEBE) };
+            tabBarBorder = new Border { Height = 25, ClipToBounds = true, Visibility = Visibility.Collapsed, Child = tabBar, BorderThickness = new Thickness(0, 1, 0, 1), BorderBrush = Ui.Rgb(0xFFA8A8A8), Background = TabStrip.InactiveFill };
             DockPanel.SetDock(tabBarBorder, Dock.Top);
             root.Children.Add(tabBarBorder);
 

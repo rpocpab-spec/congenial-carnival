@@ -24,6 +24,14 @@ namespace MacSafari
         Point down;
         double frozen; // ширина вкладок не меняется, пока мышь над строкой после закрытия крестиком
 
+        static Brush Gradient(byte top, byte bottom)
+        {
+            var b = new LinearGradientBrush(Color.FromRgb(top, top, top), Color.FromRgb(bottom, bottom, bottom), 90);
+            b.Freeze();
+            return b;
+        }
+        internal static readonly Brush ActiveFill = Gradient(0xCF, 0xC7), InactiveFill = Gradient(0xB7, 0xB0);
+
         public TabStrip(BrowserWindow window)
         {
             this.window = window;
@@ -37,10 +45,16 @@ namespace MacSafari
 
         sealed class Cell : Grid
         {
-            public readonly Border Back = new Border { BorderThickness = new Thickness(1, 0, 0, 0), BorderBrush = Ui.Rgb(0xFFACACAC) };
+            public readonly Border Back = new Border { BorderThickness = new Thickness(1, 0, 0, 0), BorderBrush = Ui.Rgb(0xFFA4A4A4) };
             public readonly Border Shade = new Border { Background = Ui.Rgb(0x0F000000), Opacity = 0, IsHitTestVisible = false };
-            public readonly TextBlock Title = Ui.Text("", 11);
+            public readonly TextBlock Title = Ui.Text("", 12);
             public readonly Image Favicon = new Image { Width = 16, Height = 16, Margin = new Thickness(0, 0, 5, 0) };
+            // звёздочка у вкладки начальной страницы («☆ Избранное»)
+            public readonly System.Windows.Shapes.Path Star = new System.Windows.Shapes.Path
+            {
+                Data = Geometry.Parse("M6,0.6 L7.6,4.3 L11.6,4.6 L8.6,7.3 L9.5,11.2 L6,9.1 L2.5,11.2 L3.4,7.3 L0.4,4.6 L4.4,4.3 Z"),
+                Width = 12, Height = 12, StrokeThickness = 1, StrokeLineJoin = PenLineJoin.Round, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center
+            };
             public readonly DockPanel Middle = new DockPanel { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
             public MacButton Close, Sound;
             public bool Fresh = true;
@@ -51,7 +65,7 @@ namespace MacSafari
             var c = new Cell { Height = 23 };
             c.Children.Add(c.Back);
             c.Children.Add(c.Shade);
-            c.Middle.Children.Add(c.Favicon); c.Middle.Children.Add(c.Title);
+            c.Middle.Children.Add(c.Star); c.Middle.Children.Add(c.Favicon); c.Middle.Children.Add(c.Title);
             c.Children.Add(c.Middle);
             c.Close = Ui.Button(Ui.Icon("TabCloseButton", 0.6), 16, () => { frozen = c.Width; window.CloseTab(t); }, null, true);
             c.Close.Height = 16; c.Close.HorizontalAlignment = HorizontalAlignment.Left; c.Close.Margin = new Thickness(4, 0, 0, 0);
@@ -147,10 +161,13 @@ namespace MacSafari
             {
                 var c = cells[t];
                 var on = t == window.current;
-                c.Back.Background = Ui.Rgb(!active ? (on ? 0xFFF6F6F6 : 0xFFE3E3E3) : (on ? 0xFFD4D4D4 : 0xFFBEBEBE));
+                // цвета сняты с записи экрана Safari 13 на Catalina
+                c.Back.Background = !active ? Ui.Rgb(on ? 0xFFF6F6F6 : 0xFFE3E3E3) : on ? ActiveFill : InactiveFill;
                 if (on) Anim.Set(c.Shade, OpacityProperty, 0);
                 c.Title.Text = t.Pinned ? "" : t.Title;
-                c.Title.Foreground = Ui.Rgb(!active ? 0x66000000 : on ? 0xD8000000 : 0x99000000);
+                c.Title.Foreground = Ui.Rgb(!active ? 0x66000000 : on ? 0xE6000000 : 0xC0000000);
+                c.Star.Stroke = c.Title.Foreground;
+                c.Star.Visibility = t.StartPage && !t.Pinned ? Visibility.Visible : Visibility.Collapsed;
                 c.Favicon.Source = t.StartPage ? null : t.Favicon;
                 c.Favicon.Visibility = c.Favicon.Source != null ? Visibility.Visible : Visibility.Collapsed;
                 c.Favicon.Margin = new Thickness(0, 0, t.Pinned ? 0 : 5, 0);
