@@ -1,0 +1,44 @@
+name: wallpaper-app
+on:
+  push:
+    paths: ['wallpaper/**', '.github/workflows/wallpaper-app.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and check
+        shell: pwsh
+        run: |
+          tzutil /s "Russian Standard Time"
+          dotnet build wallpaper/CatalinaWallpaper.csproj -c Release -o out
+          New-Item -ItemType Directory -Force ci-wallpaper, dist | Out-Null
+          Remove-Item ci-wallpaper\* -Force -ErrorAction SilentlyContinue
+          $exe = "$PWD\out\CatalinaWallpaper.exe"
+          foreach ($d in '2026-03-21','2026-06-21','2026-12-13') {
+            Start-Process $exe -ArgumentList '--day', $d, "$PWD\ci-wallpaper\day-$d.txt" -Wait
+          }
+          $p = Start-Process $exe -ArgumentList '--once' -PassThru -Wait
+          "once exit=$($p.ExitCode)" | Tee-Object ci-wallpaper\log.txt
+          $data = "$env:LOCALAPPDATA\CatalinaWallpaper"
+          "wallpaper=$((Get-ItemProperty 'HKCU:\Control Panel\Desktop').WallPaper)" | Tee-Object -Append ci-wallpaper\log.txt
+          Get-ChildItem $data\*.png | ForEach-Object { "file $($_.Name) $($_.Length)"; Copy-Item $_.FullName ci-wallpaper\screen.png } | Tee-Object -Append ci-wallpaper\log.txt
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 8
+          "running=$(!$p.HasExited) autostart=$([bool](Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).CatalinaWallpaper)" | Tee-Object -Append ci-wallpaper\log.txt
+          Set-Content $data\settings.txt "mode=dark`r`nlat=55.75`r`nlon=37.62"
+          Start-Sleep 35
+          "dark still: $((Get-ItemProperty 'HKCU:\Control Panel\Desktop').WallPaper)" | Tee-Object -Append ci-wallpaper\log.txt
+          Start-Process $exe -ArgumentList '--off' -Wait
+          $p.WaitForExit(10000) | Out-Null
+          "after off: running=$(!$p.HasExited) autostart=$([bool](Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run).CatalinaWallpaper)" | Tee-Object -Append ci-wallpaper\log.txt
+          Get-Content $data\log.txt | Tee-Object -Append ci-wallpaper\log.txt
+          Copy-Item $exe dist\
+      - name: Commit results
+        shell: bash
+        run: |
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add ci-wallpaper dist/CatalinaWallpaper.exe
+          git commit -qm "wallpaper: build result [skip ci]" && git pull -q --rebase && git push -q
