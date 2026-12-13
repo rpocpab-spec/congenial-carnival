@@ -267,12 +267,14 @@ namespace MacSafari
             if (audio) sound.SetContent(Ui.Tint(t.Core.IsMuted ? "SoundOff" : "SoundOn", t.Core.IsMuted ? Ui.Secondary : Ui.Rgb(0xFF007AFF), 16, 12));
             back.IsEnabled = !t.StartPage && t.Core != null && t.Core.CanGoBack;
             forward.IsEnabled = !t.StartPage && t.Core != null && t.Core.CanGoForward;
-            t.View.Visibility = !t.StartPage && !sliding && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Hidden;
-            var wantStart = t.StartPage && overview.Visibility != Visibility.Visible;
+            var veiled = t.Veiled && !t.StartPage;
+            t.View.Visibility = !t.StartPage && !veiled && !sliding && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Hidden;
+            var wantStart = (t.StartPage || veiled) && overview.Visibility != Visibility.Visible;
+            veil.Visibility = veiled && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
             if (wantStart && startPage.Visibility != Visibility.Visible) { openFolder = null; FillStartPage(); }
             startPage.Visibility = wantStart ? Visibility.Visible : Visibility.Collapsed;
             // под начальной страницей окно полупрозрачно, под сайтом — белое
-            content.Background = translucent && (t.StartPage || overview.Visibility == Visibility.Visible) ? Brushes.Transparent : t.StartPage ? Ui.Rgb(0xFFC6C5C9) : Brushes.White;
+            content.Background = translucent && (t.StartPage || veiled || overview.Visibility == Visibility.Visible) ? Brushes.Transparent : t.StartPage ? Ui.Rgb(0xFFC6C5C9) : Brushes.White;
             Title = t.StartPage ? "Избранное" : t.Title;
         }
 

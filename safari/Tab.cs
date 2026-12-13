@@ -11,6 +11,10 @@ namespace MacSafari
         public WebView2 View;
         public Tab Parent;
         public bool Pinned;
+        /// <summary>«Избранное», открытое вместе с окном: остаётся на месте, сайты из него открываются рядом.</summary>
+        public bool Home;
+        public bool Veiled;
+        public Action Ready;
         public bool StartPage = true;
         public bool Loading;
         public double Progress;

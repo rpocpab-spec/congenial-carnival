@@ -101,6 +101,7 @@ namespace MacSafari
             startPage.Visibility = Visibility.Collapsed;
             content.Children.Add(pages);
             content.Children.Add(startPage);
+            content.Children.Add(veil);
             content.Children.Add(overview);
             DockPanel.SetDock(BuildFindBar(), Dock.Top);
             root.Children.Add(findBar);
@@ -143,8 +144,10 @@ namespace MacSafari
                 foreach (var pinned in Store.Data.Pinned.ToList()) { var p = NewTab(pinned, false); p.Pinned = true; }
             var session = !isPrivate && url == null && Store.Data.OpenAtStart == 1 && !Application.Current.Windows.OfType<BrowserWindow>().Any(x => x != this)
                 ? Store.Data.Session.ToList() : new System.Collections.Generic.List<string>();
-            if (session.Count > 0) foreach (var u in session) NewTab(u, true);
-            else NewTab(url, true);
+            // окно начинается с «Избранного», оно всегда остаётся первой (после закреплённых) вкладкой
+            if (url == null) NewTab(null, true, null, true);
+            foreach (var u in session) NewTab(u, true);
+            if (url != null) NewTab(url, true);
             tabsAnimate = true;
             Paint();
             UpdateFavorites();
@@ -152,13 +155,13 @@ namespace MacSafari
 
         // ---------------------------------------------------------------- tabs
 
-        internal Tab NewTab(string url, bool select, Tab parent = null)
+        internal Tab NewTab(string url, bool select, Tab parent = null, bool home = false)
         {
             // что открывать в новой вкладке — из настроек
             bool blank = false;
-            if (url == null && current != null && Store.Data.NewTabs == 1) url = Store.Data.Homepage;
-            else if (url == null && current != null && Store.Data.NewTabs == 2) blank = true;
-            var t = new Tab { Parent = parent, View = new WebView2 { Visibility = Visibility.Hidden } };
+            if (url == null && !home && current != null && Store.Data.NewTabs == 1) url = Store.Data.Homepage;
+            else if (url == null && !home && current != null && Store.Data.NewTabs == 2) blank = true;
+            var t = new Tab { Home = home, Parent = parent, View = new WebView2 { Visibility = Visibility.Hidden } };
             if (blank) { url = "about:blank"; }
             if (isPrivate) t.View.CreationProperties = new CoreWebView2CreationProperties { UserDataFolder = ProfileDir + "-private", IsInPrivateModeEnabled = true };
             if (url != null) { t.StartPage = false; t.Url = url; t.Title = blank ? "Без названия" : url; t.Pending = url; }
@@ -216,10 +219,11 @@ namespace MacSafari
             if (Store.Data.Downloads != null) try { c.Profile.DefaultDownloadFolderPath = Store.Data.Downloads; } catch (Exception) { }
             c.NavigationStarting += (s, e) => { t.ReaderAvailable = t.ReaderOn = false; t.Loading = true; t.Progress = 0.15; t.StartPage = false; if (!e.Uri.StartsWith("data:")) t.Url = e.Uri; Refresh(t); };
             c.ContentLoading += (s, e) => { t.Progress = 0.6; Refresh(t); };
-            c.DOMContentLoaded += (s, e) => { t.Progress = 0.85; Refresh(t); };
+            c.DOMContentLoaded += (s, e) => { t.Progress = 0.85; t.Ready?.Invoke(); Refresh(t); };
             c.NavigationCompleted += (s, e) =>
             {
                 t.Loading = false; t.Progress = 0;
+                t.Ready?.Invoke();
                 if (e.IsSuccess && !isPrivate) Store.Visit(c.Source, c.DocumentTitle);
                 Refresh(t);
                 if (t == current) Snapshot(t);
@@ -409,10 +413,20 @@ namespace MacSafari
         {
             if (url == null) return;
             var t = current;
-            t.StartPage = false;
-            t.Url = url;
-            if (t.Core != null) t.Core.Navigate(url); else t.Pending = url;
-            Select(t);
+            var fromStart = t.StartPage;
+            if (fromStart && t.Home)
+            {
+                // «Избранное» не заменяем: сайт открывается в новой вкладке
+                t = NewTab(url, true);
+            }
+            else
+            {
+                t.StartPage = false;
+                t.Url = url;
+                if (t.Core != null) t.Core.Navigate(url); else t.Pending = url;
+                Select(t);
+            }
+            if (fromStart) Veil(t);
             t.View.Focus();
         }
 

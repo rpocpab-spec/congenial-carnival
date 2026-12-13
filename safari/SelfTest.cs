@@ -286,6 +286,22 @@ namespace MacSafari
                     w.WindowState = WindowState.Normal;
                     await Wait(() => false, 1);
 
+                    // «Избранное» остаётся первой вкладкой, сайт из него открывается рядом
+                    var two = new BrowserWindow { Left = 0, Top = 0, Width = 1000, Height = 640, Topmost = true };
+                    two.Show(); two.Activate();
+                    await Wait(() => false, 2);
+                    var home = two.current;
+                    var count = two.tabs.Count;
+                    Check("a new window starts with the home tab", home.Home && home.StartPage);
+                    two.Go(Page("home", "Из избранного", "#2b6"));
+                    await Task.Delay(150);
+                    var middle = two.current.Veiled && two.current.View.Visibility != Visibility.Visible;
+                    await Wait(() => two.current.Title == "Из избранного" && !two.current.Veiled);
+                    Check("site from the home tab opens next to it", two.tabs.Count == count + 1 && two.current != home && home.StartPage && home.Url == "" && two.tabs.IndexOf(home) < two.tabs.IndexOf(two.current),
+                        two.tabs.Count + " " + home.StartPage);
+                    Check("start page fades out before the site appears", middle && two.current.View.Visibility == Visibility.Visible);
+                    two.Close();
+
                     Check("iCloud extension loads", ICloud.Status == "подключено", ICloud.Status + " " + ICloud.PopupUrl);
 
                     ICloud.Forget();
