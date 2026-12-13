@@ -1,0 +1,26 @@
+name: steamicon
+on:
+  push:
+    paths: ['.github/workflows/steamicon.yml']
+permissions:
+  contents: write
+jobs:
+  icon:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract icon from Valve installer
+        run: |
+          mkdir -p out/appicons /tmp/m
+          curl -fsSL -o /tmp/steam.dmg https://cdn.cloudflare.steamstatic.com/client/installer/steam.dmg
+          ls -l /tmp/steam.dmg
+          yes | hdiutil attach -nobrowse -readonly -mountpoint /tmp/m /tmp/steam.dmg >/dev/null
+          res=$(ls -d /tmp/m/*.app/Contents/Resources)
+          ls -l "$res"/*.icns
+          icon=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIconFile' "$res/../Info.plist"); icon=${icon%.icns}
+          cp "$res/$icon.icns" out/appicons/steam.icns
+          hdiutil detach /tmp/m >/dev/null
+      - name: Commit
+        run: |
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add out/appicons && git commit -qm "steamicon: result [skip ci]" && git pull -q --rebase && git push -q
