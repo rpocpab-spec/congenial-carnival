@@ -225,6 +225,36 @@ namespace MacSafari
                     w.Width = 1000; w.Height = 640;
                     Check("no white line across the tabs", white.Count == 0, string.Join(" ", white));
 
+                    // окно в фоне и после возвращения: ни синей рамки Windows, ни белой линии
+                    string Frame(string name)
+                    {
+                        Shot(name);
+                        var bad = new System.Collections.Generic.List<string>();
+                        using (var bmp = new System.Drawing.Bitmap(Path.Combine(outDir, name + ".png")))
+                        {
+                            for (int y = 40; y < 61; y++)
+                                if (bmp.GetPixel(330, y).R > 250 && bmp.GetPixel(520, y).R > 250) bad.Add("line " + y);
+                            for (int y = 2; y < 36; y += 4)
+                            {
+                                var p = bmp.GetPixel(240, y);
+                                if (p.B > p.R + 12) bad.Add("blue " + y + " " + p.R + "," + p.G + "," + p.B);
+                            }
+                            var edge = bmp.GetPixel(0, 300);
+                            if (edge.B > edge.R + 40 && edge.G > 150) bad.Add("cyan edge " + edge.R + "," + edge.G + "," + edge.B);
+                        }
+                        return string.Join("; ", bad);
+                    }
+                    w.Select(first);
+                    var other = new Window { Left = 700, Top = 500, Width = 240, Height = 120, Topmost = true };
+                    other.Show(); other.Activate();
+                    await Wait(() => false, 2);
+                    var background = Frame("19-inactive");
+                    Check("no Windows frame while in background", background.Length == 0, background);
+                    other.Close(); w.Activate();
+                    await Wait(() => false, 2);
+                    var back = Frame("20-active-again");
+                    Check("no Windows frame after returning", back.Length == 0, back);
+
                     Check("iCloud extension loads", ICloud.Status == "подключено", ICloud.Status + " " + ICloud.PopupUrl);
 
                     ICloud.Forget();
