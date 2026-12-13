@@ -15,11 +15,13 @@ ok   choosing a size in the menu applies it
 ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
-ok   frozen picture looks like the live window
+FAIL frozen picture looks like the live window 18.3
+ok   shadow stays around the frozen window 0.0
+ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66080 66080
+ok   resize grip just outside and inside the edge 66088 66088
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -52,4 +54,4 @@ ok   default on
 ok   folder opens in this program
 ok   zip opened from outside is unpacked by us
 ok   default off
-failed=0
+failed=1
