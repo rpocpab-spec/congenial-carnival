@@ -317,36 +317,47 @@ namespace MacSafari
                     Check("tab overview button answers at once", clock.ElapsedMilliseconds < 400, clock.ElapsedMilliseconds + " ms");
                     two.Close();
 
-                    // каждая новая вкладка: User-Agent Safari и тонкие полосы прокрутки, даже при строгом CSP
-                    const string measure = "(() => { const d = document.createElement('div'); d.style.cssText = 'width:100px;height:100px;overflow:scroll'; document.body.appendChild(d); return navigator.userAgent + '|' + (d.offsetWidth - d.clientWidth) + '|' + (d.offsetHeight - d.clientHeight); })()";
+                    // каждая новая вкладка: User-Agent Safari и полоса прокрутки поверх страницы, даже при строгом CSP
+                    const string look = "(() => { const b = document.querySelector('mac-scrollbar[data-axis=y]'); return b && getComputedStyle(b).display !== 'none' ? Math.round(b.getBoundingClientRect().left) + '' : 'none'; })()";
                     foreach (var csp in new[] { "", "<meta http-equiv='Content-Security-Policy' content=\"style-src 'none'\">" })
                     {
                         var file = Path.Combine(Store.Root, csp.Length == 0 ? "bars.html" : "bars-csp.html");
-                        File.WriteAllText(file, "<!doctype html><meta charset='utf-8'>" + csp + "<title>Полосы" + csp.Length + "</title><body>x</body>");
+                        File.WriteAllText(file, "<!doctype html><meta charset='utf-8'>" + csp + "<title>Полосы" + csp.Length + "</title><body><div style='height:3000px'>x</div></body>");
                         var tab = w.NewTab(new Uri(file).AbsoluteUri, true);
                         await Wait(() => tab.Title == "Полосы" + csp.Length);
-                        await Task.Delay(300);
-                        var seenBars = await tab.Core.ExecuteScriptAsync(measure);
-                        Check("new tab has Safari agent and 8px scrollbars " + csp.Length, seenBars == "\"" + BrowserWindow.SafariAgent + "|8|8\"", seenBars);
+                        await Task.Delay(400);
+                        var before = await tab.Core.ExecuteScriptAsync("navigator.userAgent + '|' + (innerWidth - document.documentElement.clientWidth) + '|' + " + look);
+                        await tab.Core.ExecuteScriptAsync("scrollTo(0, 800)");
+                        await Task.Delay(250);
+                        var during = await tab.Core.ExecuteScriptAsync(look + " + '/' + (innerWidth - 15)");
+                        Shot("25-scrollbar" + csp.Length, w);
+                        await Task.Delay(1800);
+                        var after = await tab.Core.ExecuteScriptAsync(look);
+                        var seen = during.Trim('"').Split('/');
+                        Check("new tab has Safari agent, scrollbar takes no space " + csp.Length, before == "\"" + BrowserWindow.SafariAgent + "|0|none\"", before);
+                        Check("scrollbar shows while scrolling and then hides " + csp.Length, seen[0] == seen[1] && after == "\"none\"", during + " " + after);
+                    }
+                    // блоки внутри страницы: обычный, со своей полосой сайта и со спрятанной
+                    var inner = Path.Combine(Store.Root, "inner.html");
+                    File.WriteAllText(inner, "<!doctype html><meta charset='utf-8'><title>Блоки</title><style>div.s{width:200px;height:100px;overflow:auto}div.s p{height:600px}#own::-webkit-scrollbar{width:12px}#hid::-webkit-scrollbar{display:none}</style><div class='s' id='a'><p></p></div><div class='s' id='own'><p></p></div><div class='s' id='hid'><p></p></div>");
+                    var blocks = w.NewTab(new Uri(inner).AbsoluteUri, true);
+                    await Wait(() => blocks.Title == "Блоки");
+                    await Task.Delay(400);
+                    var widths = await blocks.Core.ExecuteScriptAsync("['a','own','hid'].map(i => { const d = document.getElementById(i); return d.offsetWidth - d.clientWidth; }).join()");
+                    Check("site keeps its own scrollbar", widths == "\"0,12,0\"", widths);
+                    foreach (var one in new[] { ("a", true), ("own", false), ("hid", false) })
+                    {
+                        await Task.Delay(1500);
+                        await blocks.Core.ExecuteScriptAsync("document.getElementById('" + one.Item1 + "').scrollTop = 100");
+                        await Task.Delay(250);
+                        var got = await blocks.Core.ExecuteScriptAsync(look);
+                        Check("inner block " + one.Item1 + " scrollbar", (got != "\"none\"") == one.Item2, got);
                     }
                     Store.Data.UserAgent = "Custom/1.0";
                     var custom = w.NewTab(Page("agent", "Свой агент", "#fff"), true);
                     await Wait(() => custom.Title == "Свой агент");
                     var named = await custom.Core.ExecuteScriptAsync("navigator.userAgent");
                     Check("agent can be overridden", named == "\"Custom/1.0\"", named);
-                    Store.Data.UserAgent = null;
-
-                    foreach (var version in new[] { "15.6.1", "17.6", "18.6", "26.0" })
-                    {
-                        Store.Data.UserAgent = BrowserWindow.SafariAgent.Replace("15.6.1", version);
-                        var g = w.NewTab("https://www.google.com/?hl=ru", true);
-                        await Wait(() => !g.Loading && g.Core != null, 20);
-                        await Task.Delay(3000);
-                        var info = await g.Core.ExecuteScriptAsync("(() => { const f = document.querySelector('textarea[name=q], input[name=q]'); return (f ? f.tagName + ' ' + f.className : 'no field') + ' ' + document.querySelectorAll('input[type=submit]').length + ' ' + location.href.slice(0,60); })()");
-                        Check("google home " + version, true, info);
-                        await Task.Delay(300);
-                        Shot("google" + version, w);
-                    }
                     Store.Data.UserAgent = null;
 
                     // ссылка из другой программы приходит в уже открытое окно
