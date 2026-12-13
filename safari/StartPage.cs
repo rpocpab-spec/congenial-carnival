@@ -30,6 +30,13 @@ namespace MacSafari
             var box = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius) };
             var custom = Tiles.Icon(l);
             var icon = custom ?? Icons.Get(l.Url);
+            // у icloud.com свой значок мелкий и в рамке, поэтому берём облако из самой macOS
+            if (custom == null && Uri.TryCreate(l.Url, UriKind.Absolute, out var address) && address.Host.EndsWith("icloud.com"))
+            {
+                box.Background = Brushes.White;
+                box.Child = new Image { Source = Ui.Image("ICloudTile"), Width = size * 0.72, Height = size * 0.72, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                return box;
+            }
             // значок без своего фона (или мелкий) кладём по центру белой плитки с полями, а не растягиваем
             if (icon != null && (custom == null ? Icons.NeedsTile(icon) : Icons.Transparent(icon)))
             {

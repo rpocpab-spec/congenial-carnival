@@ -23,11 +23,31 @@ namespace MacSafari
         [DllImport("gdi32.dll")] static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
         [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr handle);
 
-        internal static int Mode, Seen;
-        struct Box { public int Left, Top, Right, Bottom; }
-        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out Box r);
-        [DllImport("gdi32.dll")] static extern int CombineRgn(IntPtr result, IntPtr a, IntPtr b, int mode);
-        internal void MenuAttached(bool on) => SetMenu(new WindowInteropHelper(this).Handle, on ? menuBar : IntPtr.Zero);
+        const int Caption = 0x00C00000; // WS_CAPTION
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
+        [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, int flags);
+        [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr hwnd, int flags);
+        [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr monitor, ref Monitor info);
+        internal struct Box { public int Left, Top, Right, Bottom; }
+        internal struct Monitor { public int Size; public Box Screen, Work; public int Flags; }
+
+        void RemoveCaption(IntPtr hwnd)
+        {
+            SetWindowLong(hwnd, -16, GetWindowLong(hwnd, -16) & ~Caption);
+            SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0, 0x37); // пересчитать рамку, не двигая окно
+        }
+
+        /// <summary>Без заголовка Windows разворачивает окно на весь монитор; ограничиваем рабочей областью (панель и док видны).</summary>
+        static void FitWorkArea(IntPtr hwnd, IntPtr minMax)
+        {
+            var info = new Monitor { Size = Marshal.SizeOf(typeof(Monitor)) };
+            if (!GetMonitorInfo(MonitorFromWindow(hwnd, 2), ref info)) return;
+            Marshal.WriteInt32(minMax, 8, info.Work.Right - info.Work.Left);
+            Marshal.WriteInt32(minMax, 12, info.Work.Bottom - info.Work.Top);
+            Marshal.WriteInt32(minMax, 16, info.Work.Left - info.Screen.Left);
+            Marshal.WriteInt32(minMax, 20, info.Work.Top - info.Screen.Top);
+        }
 
         const int FirstId = 0x200;
         readonly List<(Action Run, Func<bool> Checked)> commands = new List<(Action, Func<bool>)>();
@@ -118,7 +138,11 @@ namespace MacSafari
         {
             if (HideMenuPaint && (msg == 0x0091 || msg == 0x0092)) { handled = true; return (IntPtr)1; } // отрисовка строки меню и её пунктов
 
-            if (msg == 0x0086) { Seen++; if (Mode == 1 && wParam == IntPtr.Zero) { handled = true; return (IntPtr)1; } }
+            // У окна без WS_CAPTION Windows никогда не рисует поверх него свою рамку и белую линию под меню
+            // (а меню для верхней панели остаётся). WPF может вернуть этот стиль, поэтому вырезаем и здесь.
+            if (msg == 0x007C && wParam.ToInt64() == -16)
+                Marshal.WriteInt32(lParam, 4, Marshal.ReadInt32(lParam, 4) & ~Caption);
+            if (msg == 0x0024) FitWorkArea(hwnd, lParam);                       // WM_GETMINMAXINFO
             if (msg == 0x0117) RefreshMenu();                                   // WM_INITMENUPOPUP
             else if (msg == 0x00A5 && wParam.ToInt64() == 2) { handled = true; Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(ShowToolbarMenu)); }
             else if (msg == 0x0112 && (wParam.ToInt64() & 0xFFF0) == 0xF100) handled = true; // Alt не уводит ввод в скрытое меню

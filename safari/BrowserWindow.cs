@@ -113,8 +113,7 @@ namespace MacSafari
             Activated += (s, e) => { if (translucent) Backdrop.KeepBackdrop(this); };
             Deactivated += (s, e) => { if (translucent) Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => Backdrop.KeepBackdrop(this))); };
             Icons.Changed += IconsChanged;
-            StateChanged += (s, e) => root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
-            PreviewKeyDown += OnKey;
+                        PreviewKeyDown += OnKey;
             Loaded += (s, e) => Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => started.TrySetResult(true)));
             SourceInitialized += (s, e) =>
             {
@@ -125,6 +124,7 @@ namespace MacSafari
                 int small = 3; // скругление углов поменьше, как в Catalina
                 DwmSetWindowAttribute(h, 33, ref small, 4);
                 translucent = !Store.Data.NoBlur && Backdrop.Apply(this);
+                RemoveCaption(h);
                 if (translucent)
                 {
                     startPage.Background = Ui.Rgb(0xC0B6B5B9);
