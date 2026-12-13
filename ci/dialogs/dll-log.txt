@@ -1,28 +1,28 @@
-13.12 15:42:34 powershell.exe: замена подключена (открытие)
-13.12 15:42:35 powershell.exe: открытие: окно MacExplorer
-13.12 15:42:37 powershell.exe: замена подключена (открытие)
-13.12 15:42:37 powershell.exe: открытие: окно MacExplorer
-13.12 15:42:39 powershell.exe: замена подключена (открытие)
-13.12 15:42:39 powershell.exe: открытие: окно MacExplorer
-13.12 15:42:43 powershell.exe: замена подключена (открытие)
-13.12 15:42:43 powershell.exe: открытие: окно MacExplorer
-13.12 15:42:45 powershell.exe: замена подключена (открытие)
-13.12 15:42:45 powershell.exe: открытие: окно MacExplorer
-13.12 15:42:49 powershell.exe: замена подключена (сохранение)
-13.12 15:42:49 powershell.exe: сохранение: окно MacExplorer
-13.12 15:42:53 powershell.exe: замена подключена (открытие)
-13.12 15:42:53 powershell.exe: открытие: окно Windows, не найден MacExplorer.exe C:\нет\такой.exe
-13.12 15:43:07 powershell.exe: замена подключена (открытие)
-13.12 15:43:08 powershell.exe: открытие: окно MacExplorer
-13.12 15:43:10 powershell.exe: замена подключена (открытие)
-13.12 15:43:10 powershell.exe: открытие: окно MacExplorer
-13.12 15:43:13 powershell.exe: замена подключена (открытие)
-13.12 15:43:13 powershell.exe: открытие: окно MacExplorer
-13.12 15:43:16 powershell.exe: замена подключена (открытие)
-13.12 15:43:16 powershell.exe: открытие: окно MacExplorer
-13.12 15:43:19 powershell.exe: замена подключена (открытие)
-13.12 15:43:19 powershell.exe: открытие: окно MacExplorer
-13.12 15:43:23 powershell.exe: замена подключена (сохранение)
-13.12 15:43:23 powershell.exe: сохранение: окно MacExplorer
-13.12 15:43:26 powershell.exe: замена подключена (открытие)
-13.12 15:43:26 powershell.exe: открытие: окно Windows, не найден MacExplorer.exe C:\нет\такой.exe
+13.12 15:46:07 powershell.exe: замена подключена (открытие)
+13.12 15:46:07 powershell.exe: открытие: окно MacExplorer
+13.12 15:46:10 powershell.exe: замена подключена (открытие)
+13.12 15:46:10 powershell.exe: открытие: окно MacExplorer
+13.12 15:46:12 powershell.exe: замена подключена (открытие)
+13.12 15:46:12 powershell.exe: открытие: окно MacExplorer
+13.12 15:46:15 powershell.exe: замена подключена (открытие)
+13.12 15:46:15 powershell.exe: открытие: окно MacExplorer
+13.12 15:46:18 powershell.exe: замена подключена (открытие)
+13.12 15:46:18 powershell.exe: открытие: окно MacExplorer
+13.12 15:46:22 powershell.exe: замена подключена (сохранение)
+13.12 15:46:22 powershell.exe: сохранение: окно MacExplorer
+13.12 15:46:25 powershell.exe: замена подключена (открытие)
+13.12 15:46:25 powershell.exe: открытие: окно Windows, не найден MacExplorer.exe C:\нет\такой.exe
+13.12 15:46:38 powershell.exe: замена подключена (открытие)
+13.12 15:46:39 powershell.exe: открытие: окно MacExplorer
+13.12 15:46:41 powershell.exe: замена подключена (открытие)
+13.12 15:46:41 powershell.exe: открытие: окно MacExplorer
+13.12 15:46:43 powershell.exe: замена подключена (открытие)
+13.12 15:46:43 powershell.exe: открытие: окно MacExplorer
+13.12 15:46:47 powershell.exe: замена подключена (открытие)
+13.12 15:46:47 powershell.exe: открытие: окно MacExplorer
+13.12 15:46:49 powershell.exe: замена подключена (открытие)
+13.12 15:46:49 powershell.exe: открытие: окно MacExplorer
+13.12 15:46:53 powershell.exe: замена подключена (сохранение)
+13.12 15:46:54 powershell.exe: сохранение: окно MacExplorer
+13.12 15:46:57 powershell.exe: замена подключена (открытие)
+13.12 15:46:57 powershell.exe: открытие: окно Windows, не найден MacExplorer.exe C:\нет\такой.exe
