@@ -142,7 +142,7 @@ namespace MacSafari
                 if (translucent)
                 {
                     startPage.Background = Ui.Rgb(0xC0B6B5B9);
-                    overview.Background = Ui.Rgb(0x80D4D3D6);
+                    overview.Background = Ui.Rgb(0x12000000);   // размытие окна и чёрный 7 % поверх, как в Safari
                     sidebar.Background = Ui.Rgb(0xD0ECEBEE);
                 }
             };

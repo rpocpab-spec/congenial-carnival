@@ -118,6 +118,12 @@ namespace MacSafari
                     w.ToggleOverview();
                     await Wait(() => false, 2);
                     Shot("6-overview");
+                    var tiles = ((System.Windows.Controls.Canvas)w.overview.Content).Children.Count;
+                    Check("overview: a tile per tab and the «+» tile", tiles == w.tabs.Count + 1, tiles + " for " + w.tabs.Count);
+                    // размеры по формулам Safari: одна плитка — поля 0,2 ширины + 30; четыре и больше — 20 и 50
+                    var solo = BrowserWindow.TileRect(0, 1, 1000, 0.5);
+                    var five = BrowserWindow.TileRect(4, 5, 1000, 0.5);
+                    Check("overview tile sizes follow Safari", solo.X == 230 && solo.Width == 540 && solo.Height == 295 && five.X == 50 && five.Width == 210 && five.Y == 25 + 130 + 45, solo + " / " + five);
                     w.ToggleOverview();
                     w.ShowSidebar(true);
                     await Wait(() => false, 1);
@@ -364,9 +370,9 @@ namespace MacSafari
                     w.Activate();
                     await Task.Delay(500);
                     var under = w.shadow?.Handle ?? IntPtr.Zero;
-                    var own = new System.Windows.Interop.WindowInteropHelper(w).Handle;
-                    var shadowOk = under != IntPtr.Zero && ShadowCheck.IsWindowVisible(under) && ShadowCheck.GetWindow(own, 2) == under
-                        && ShadowCheck.GetWindowRect(under, out var sr) && ShadowCheck.GetWindowRect(own, out var or) && sr.Left < or.Left && sr.Bottom > or.Bottom;
+                    var mine = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+                    var shadowOk = under != IntPtr.Zero && ShadowCheck.IsWindowVisible(under) && ShadowCheck.GetWindow(mine, 2) == under
+                        && ShadowCheck.GetWindowRect(under, out var sr) && ShadowCheck.GetWindowRect(mine, out var or) && sr.Left < or.Left && sr.Bottom > or.Bottom;
                     Check("soft shadow lies right under the window", shadowOk, under.ToString());
                     Shot("26-shadow", w);
 

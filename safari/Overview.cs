@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
@@ -18,12 +18,33 @@ namespace MacSafari
         const double ZoomTime = 0.36;
         bool overviewBusy;
 
-        Rect CardRect(int i, int count, double width, out double cardWidth, out double cardHeight)
+        // Всё ниже снято с кода Safari 13 (VisualTabPickerLayoutEngine, VisualTabPickerThumbnailView, VisualTabPickerNewTabView)
+        const double HeaderHeight = 25, CloseSize = 19, TileMinWidth = 180, RowGap = 45, TopInset = 25, SideExtra = 30, PlusShare = 0.17;
+        const int MaxColumns = 4;
+
+        /// <summary>Плитка под номером i из count (плитка «+» тоже считается). Высота вместе с полоской названия.</summary>
+        internal static Rect TileRect(int i, int count, double width, double ratio)
         {
-            int columns = Math.Max(1, Math.Min(Math.Min(4, count < 2 ? 2 : count), (int)((width - 90 + 25) / 205)));
-            cardWidth = (width - 90 - 25 * (columns - 1)) / columns;
-            cardHeight = cardWidth * Math.Min(1, content.ActualHeight / Math.Max(1, content.ActualWidth));
-            return new Rect(45 + (i % columns) * (cardWidth + 25), 45 + (i / columns) * (cardHeight + 45), cardWidth, cardHeight);
+            int max = Math.Max(1, Math.Min(MaxColumns, (int)(width / TileMinWidth)));
+            int columns = Math.Max(1, Math.Min(count, max));
+            // чем меньше плиток, тем шире поля между ними
+            double gap = columns == 1 ? 0.4 * width / 2 : columns == 2 ? 0.2 * width / 3 : columns == 3 ? 0.1 * width / 4 : 20;
+            double side = gap + SideExtra;
+            double w = (width - 2 * side - (columns - 1) * gap) / columns;
+            double h = w * ratio + HeaderHeight;
+            var r = new Rect(side + (i % columns) * (w + gap), TopInset + (i / columns) * (h + RowGap), w, h);
+            r.X = Math.Round(r.X); r.Y = Math.Round(r.Y); r.Width = Math.Round(r.Width); r.Height = Math.Round(r.Height);
+            return r;
+        }
+
+        /// <summary>Тень и обводка плитки: прозрачность тени 0,21, радиус 9, вниз на 7; обводка — чёрный 10 % снаружи.</summary>
+        static Grid Tile(double w, double h, UIElement body)
+        {
+            var face = new Grid { Width = w, Height = h };
+            face.Children.Add(new Border { Background = Ui.Window_, CacheMode = new BitmapCache(), Effect = new DropShadowEffect { Opacity = 0.21, BlurRadius = 18, ShadowDepth = 7, Direction = 270 } });
+            face.Children.Add(body);
+            face.Children.Add(new Border { Margin = new Thickness(-1), BorderThickness = new Thickness(1), BorderBrush = Ui.Rgb(0x1A000000), IsHitTestVisible = false });
+            return face;
         }
 
         internal async void ToggleOverview()
@@ -36,32 +57,41 @@ namespace MacSafari
             var shot = Capture(shooting);
             await Task.WhenAny(shot, Task.Delay(70));
             var canvas = new Canvas { VerticalAlignment = VerticalAlignment.Top };
-            double width = content.ActualWidth;
+            double width = content.ActualWidth, ratio = Math.Min(1, content.ActualHeight / Math.Max(1, content.ActualWidth));
+            int count = tabs.Count + 1;
             var spring = new Spring(3, 2800, 190, ZoomTime);
             for (int i = 0; i < tabs.Count; i++)
             {
                 var tab = tabs[i];
-                var r = CardRect(i, tabs.Count, width, out var w, out var h);
-                var picture = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(5), Background = tab.StartPage ? Ui.Rgb(0xFFD4D3D6) : Brushes.White };
-                var shade = new Border { CornerRadius = new CornerRadius(5), Background = Brushes.White, CacheMode = new BitmapCache(), Effect = new DropShadowEffect { Opacity = 0.21, BlurRadius = 18, ShadowDepth = 7, Direction = 270 } };
+                var r = TileRect(i, count, width, ratio);
+                double w = r.Width, h = r.Height;
+                var picture = new Border { Background = tab.StartPage ? Ui.Rgb(0xFFD4D3D6) : Brushes.White };
                 if (tab.Preview != null) picture.Background = new ImageBrush(tab.Preview) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Top };
-                var close = Ui.Button(Ui.Icon("TabCloseButton", 0.7), 19, null, null, true);
-                close.Height = 19; close.Background = Ui.Rgb(0xE6FFFFFF); close.HorizontalAlignment = HorizontalAlignment.Left; close.VerticalAlignment = VerticalAlignment.Top;
-                close.Margin = new Thickness(5); close.Opacity = 0;
-                close.Clip = new EllipseGeometry(new Point(9.5, 9.5), 9.5, 9.5);
-                var outline = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(3), BorderBrush = Ui.Rgb(0x993B99FC), Margin = new Thickness(-3), Opacity = 0, IsHitTestVisible = false };
+
+                // полоска названия: значок 18 и текст 11 посередине, крестик 19×19 слева
+                var label = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(28, 0, 28, 0) };
+                var icon = tab.StartPage ? null : tab.Favicon;
+                if (icon != null) label.Children.Add(new Image { Source = icon, Width = 18, Height = 18, Margin = new Thickness(0, 0, 1, 0) });
+                var title = Ui.Text(tab.Title, 11);
+                title.MaxWidth = Math.Max(20, w - 56 - (icon == null ? 0 : 19));
+                title.VerticalAlignment = VerticalAlignment.Center;
+                label.Children.Add(title);
+                var close = Ui.Button(Ui.Icon("TabCloseButton", 0.6), CloseSize, null, null, true);
+                close.Height = CloseSize; close.HorizontalAlignment = HorizontalAlignment.Left; close.VerticalAlignment = VerticalAlignment.Center;
+                close.Margin = new Thickness(1, 0, 0, 0); close.Opacity = 0;
                 close.Click += (s, e) => { e.Handled = true; CloseTab(tab); overview.Visibility = Visibility.Collapsed; if (tabs.Count > 0) ToggleOverview(); };
-                var face = new Grid { Width = w, Height = h };
-                face.Children.Add(shade); face.Children.Add(picture); face.Children.Add(outline); face.Children.Add(close);
-                face.MouseEnter += (s, e) => { Anim.To(close, OpacityProperty, 1, 0.16); Anim.To(outline, OpacityProperty, 1, 0.16); };
-                face.MouseLeave += (s, e) => { Anim.To(close, OpacityProperty, 0, 0.16); Anim.To(outline, OpacityProperty, 0, 0.16); };
+                var header = new Grid { Height = HeaderHeight, Background = Ui.Window_ };
+                header.Children.Add(label); header.Children.Add(close);
+
+                var body = new DockPanel();
+                DockPanel.SetDock(header, Dock.Top);
+                body.Children.Add(header); body.Children.Add(picture);
+                var face = Tile(w, h, body);
+                face.MouseEnter += (s, e) => Anim.To(close, OpacityProperty, 1, 0.16);
+                face.MouseLeave += (s, e) => Anim.To(close, OpacityProperty, 0, 0.16);
                 face.MouseLeftButtonUp += (s, e) => { if (!(e.OriginalSource is DependencyObject d && IsInside(d, close))) LeaveOverview(tab); };
                 Canvas.SetLeft(face, r.X); Canvas.SetTop(face, r.Y);
-                var title = Ui.Text(tab.Title, 11);
-                title.Width = w; title.TextAlignment = TextAlignment.Center;
-                Canvas.SetLeft(title, r.X); Canvas.SetTop(title, r.Bottom + 9);
-                canvas.Children.Add(face); canvas.Children.Add(title);
-                canvas.Height = Math.Max(canvas.Height is double ch && !double.IsNaN(ch) ? ch : 0, r.Bottom + 45);
+                canvas.Children.Add(face);
                 face.Tag = tab;
                 if (tab == shooting && !shot.IsCompleted) Fill(picture, tab, shot);
                 if (tab == current)
@@ -71,19 +101,24 @@ namespace MacSafari
                     var scale = new ScaleTransform(1, 1);
                     var move = new TranslateTransform();
                     face.RenderTransform = new TransformGroup { Children = { scale, move } };
-                    Anim.To(scale, ScaleTransform.ScaleXProperty, 1, ZoomTime, spring, content.ActualWidth / w);
-                    Anim.To(scale, ScaleTransform.ScaleYProperty, 1, ZoomTime, spring, content.ActualHeight / h);
+                    double sx = content.ActualWidth / w, sy = content.ActualHeight / (h - HeaderHeight);
+                    Anim.To(scale, ScaleTransform.ScaleXProperty, 1, ZoomTime, spring, sx);
+                    Anim.To(scale, ScaleTransform.ScaleYProperty, 1, ZoomTime, spring, sy);
                     Anim.To(move, TranslateTransform.XProperty, 0, ZoomTime, spring, -r.X);
-                    Anim.To(move, TranslateTransform.YProperty, 0, ZoomTime, spring, -r.Y);
+                    Anim.To(move, TranslateTransform.YProperty, 0, ZoomTime, spring, -r.Y - HeaderHeight * sy);
                 }
                 else Anim.FadeIn(face, ZoomTime);
-                Anim.FadeIn(title, ZoomTime);
             }
-            // новая вкладка прямо из обзора
-            var add = Ui.Button(Ui.Icon("Plus", 0.6), 28, () => { overview.Visibility = Visibility.Collapsed; NewTab(null, true); }, "Новая вкладка", true);
-            add.Height = 28; add.Background = Ui.Rgb(0xB3FFFFFF); add.Clip = new EllipseGeometry(new Point(14, 14), 14, 14);
-            Canvas.SetLeft(add, width - 38); Canvas.SetTop(add, 9);
-            canvas.Children.Add(add);
+            // плитка «+»: новая вкладка прямо из обзора
+            var last = TileRect(tabs.Count, count, width, ratio);
+            var sign = new Image { Source = Ui.Image("VisualTabPickerAddNewTab"), Width = last.Width * PlusShare, Height = last.Width * PlusShare, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            var plusTile = new Grid { Width = last.Width, Height = last.Height, Background = Ui.Rgb(0x1A000000), Tag = "new" };
+            plusTile.Children.Add(sign);
+            plusTile.MouseLeftButtonUp += (s, e) => { overview.Visibility = Visibility.Collapsed; NewTab(null, true); };
+            Canvas.SetLeft(plusTile, last.X); Canvas.SetTop(plusTile, last.Y);
+            Anim.FadeIn(plusTile, ZoomTime);
+            canvas.Children.Add(plusTile);
+            canvas.Height = last.Bottom + RowGap;
             overview.Content = canvas;
             overview.Visibility = Visibility.Visible;
             startPage.Visibility = Visibility.Collapsed;
@@ -123,8 +158,9 @@ namespace MacSafari
             var move = new TranslateTransform();
             face.RenderTransform = new TransformGroup { Children = { scale, move } };
             var spring = new Spring(3, 2800, 190, ZoomTime);
-            scale.ScaleX = content.ActualWidth / face.Width; scale.ScaleY = content.ActualHeight / face.Height;
-            move.X = -at.X; move.Y = -at.Y;
+            // на весь экран растягивается снимок, полоска названия уезжает за верхний край
+            scale.ScaleX = content.ActualWidth / face.Width; scale.ScaleY = content.ActualHeight / (face.Height - HeaderHeight);
+            move.X = -at.X; move.Y = -at.Y - HeaderHeight * scale.ScaleY;
             Anim.To(scale, ScaleTransform.ScaleXProperty, scale.ScaleX, ZoomTime, spring, 1);
             Anim.To(scale, ScaleTransform.ScaleYProperty, scale.ScaleY, ZoomTime, spring, 1);
             Anim.To(move, TranslateTransform.XProperty, move.X, ZoomTime, spring, 0);

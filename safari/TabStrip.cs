@@ -72,6 +72,7 @@ namespace MacSafari
             c.Close = Ui.Button(Ui.Icon("TabCloseButton", 0.6), 16, () => { frozen = c.Width; window.CloseTab(t); }, null, true);
             c.Close.Height = 16; c.Close.HorizontalAlignment = HorizontalAlignment.Left; c.Close.Margin = new Thickness(4, 0, 0, 0);
             c.Close.Opacity = 0; c.Close.IsHitTestVisible = false;
+            c.Close.Clip = new RectangleGeometry(new Rect(0, 0, 16, 16), 3, 3);
             c.Close.MouseEnter += (s, e) => c.Close.Background = Ui.Rgb(0x26000000);
             c.Close.MouseLeave += (s, e) => c.Close.Background = Brushes.Transparent;
             c.Children.Add(c.Close);

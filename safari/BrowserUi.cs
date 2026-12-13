@@ -53,8 +53,9 @@ namespace MacSafari
 
             address = new TextBox { BorderThickness = new Thickness(0), Background = Brushes.Transparent, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 22, 0), Opacity = 0, Padding = new Thickness(0), RenderTransform = slide };
             var hint = Ui.Text(Placeholder, 13, isPrivate ? Ui.Rgb(0x99FFFFFF) : Ui.Tertiary);
+            address.Foreground = Ui.Rgb(0xFF4C4C4C);
             if (isPrivate) address.Foreground = address.CaretBrush = Brushes.White;
-            hint.Margin = new Thickness(23, 0, 0, 0); hint.IsHitTestVisible = false; hint.Visibility = Visibility.Collapsed;
+            hint.Margin = new Thickness(22, 0, 0, 0); hint.IsHitTestVisible = false; hint.Visibility = Visibility.Collapsed;
             address.TextChanged += (s, e) => hint.Visibility = address.IsKeyboardFocused && address.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             address.IsKeyboardFocusedChanged += (s, e) => hint.Visibility = address.IsKeyboardFocused && address.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -64,7 +65,7 @@ namespace MacSafari
             progressClip = new Grid { IsHitTestVisible = false, ClipToBounds = true, Margin = new Thickness(1, 1, 1, 0) };
             progressClip.Children.Add(progress);
 
-            magnifier = FieldIcon(Ui.Icon("SearchMagGlassTemplate", 0.45));
+            magnifier = FieldIcon(Ui.Icon("SearchMagGlassTemplate", 0.35));
             magnifier.Width = 11; magnifier.Height = 11;
             magnifier.HorizontalAlignment = HorizontalAlignment.Left; magnifier.Margin = new Thickness(6, 0, 0, 0);
 
@@ -72,7 +73,7 @@ namespace MacSafari
             reader = Ui.Button(readerIcon, 22, ToggleReader, "Показать режим Reader", true);
             reader.Height = 18; reader.HorizontalAlignment = HorizontalAlignment.Left; reader.Margin = new Thickness(2, 0, 0, 0); reader.Visibility = Visibility.Collapsed;
 
-            reload = Ui.Button(Ui.Icon("RefreshButton", 0.65), 18, Reload, null, true);
+            reload = Ui.Button(Ui.Icon("RefreshButton", 0.5), 18, Reload, null, true);
             reload.Height = 18; reload.HorizontalAlignment = HorizontalAlignment.Right; reload.Margin = new Thickness(0, 0, 3, 0);
             sound = Ui.Button(null, 20, () => { if (current?.Core != null) current.Core.IsMuted = !current.Core.IsMuted; }, "Выключить звук", true);
             sound.Height = 18; sound.HorizontalAlignment = HorizontalAlignment.Right; sound.Margin = new Thickness(0, 0, 23, 0); sound.Visibility = Visibility.Collapsed;
@@ -246,7 +247,7 @@ namespace MacSafari
                 shown.Children.Clear();
                 if (t.StartPage)
                 {
-                    shown.HorizontalAlignment = HorizontalAlignment.Left; shown.Margin = new Thickness(23, 0, 0, 0);
+                    shown.HorizontalAlignment = HorizontalAlignment.Left; shown.Margin = new Thickness(22, 0, 0, 0);
                     shown.Children.Add(Ui.Text(Placeholder, 13, isPrivate ? Ui.Rgb(0x99FFFFFF) : Ui.Tertiary));
                 }
                 else
@@ -254,17 +255,17 @@ namespace MacSafari
                     shown.HorizontalAlignment = HorizontalAlignment.Center; shown.Margin = new Thickness(24, 0, 24, 0);
                     if (t.Url.StartsWith("https:"))
                     {
-                        var i = FieldIcon(Ui.Icon("SmartSearchFieldLock", 0.45)); i.Width = 8; i.Height = 10; i.Margin = new Thickness(0, 0, 4, 0);
+                        var i = FieldIcon(Ui.Icon("SmartSearchFieldLock", 0.35)); i.Width = 8; i.Height = 10; i.Margin = new Thickness(0, 0, 4, 0);
                         shown.Children.Add(i);
                     }
-                    var host = Ui.Text(Host(t.Url), 13, isPrivate ? Brushes.White : null);
+                    var host = Ui.Text(Host(t.Url), 13, isPrivate ? Brushes.White : Ui.Rgb(0xFF4C4C4C));
                     host.MaxWidth = Math.Max(40, field.Width - 80);
                     shown.Children.Add(host);
                 }
             }
             SetProgress(t);
             reload.Visibility = t.StartPage ? Visibility.Collapsed : Visibility.Visible;
-            reload.SetContent(FieldIcon(Ui.Icon(t.Loading ? "StopButton" : "RefreshButton", 0.65)));
+            reload.SetContent(FieldIcon(Ui.Icon(t.Loading ? "StopButton" : "RefreshButton", 0.5)));
             reader.Visibility = !editing && !t.StartPage && (t.ReaderAvailable || t.ReaderOn) ? Visibility.Visible : Visibility.Collapsed;
             reader.SetContent(t.ReaderOn ? Ui.Tint("SmartSearchFieldReader", Ui.Rgb(0xFF007AFF), 13, 10) : (UIElement)Ui.Icon("SmartSearchFieldReader", 0.75));
             var audio = !t.StartPage && t.Core != null && (t.Core.IsDocumentPlayingAudio || t.Core.IsMuted);
