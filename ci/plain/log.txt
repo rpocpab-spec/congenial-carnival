@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: заметки.txt
+ok   rename editor shows the name: setup.exe
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -16,7 +16,7 @@ ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 131592 131592
+ok   resize grip just outside and inside the edge 590284 590284
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
