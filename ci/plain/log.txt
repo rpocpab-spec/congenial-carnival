@@ -16,8 +16,11 @@ ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
 translucent=True build=26100
+ok   resize grip just outside and inside the edge 66102 66102
+ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
+FAIL shadow leaves and returns with its window TrueFalseTrueTrueTrueTrue
 ok   new folder
 ok   rename folder
 ok   copy
@@ -42,4 +45,4 @@ ok   default on
 ok   folder opens in this program
 ok   zip opened from outside is unpacked by us
 ok   default off
-failed=0
+failed=1
