@@ -15,6 +15,7 @@ namespace MacSafari
             // code that awaits before app.Run must still come back to this thread
             SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher));
             var app = new Application { ShutdownMode = ShutdownMode.OnLastWindowClose };
+            Shadow.Watch();
             if (args.Length > 1 && args[0] == "--selftest") return SelfTest.Run(app, Path.GetFullPath(args[1]));
             var url = args.FirstOrDefault(a => !a.StartsWith("--"));
             if (url != null && File.Exists(url)) url = new Uri(Path.GetFullPath(url)).AbsoluteUri;

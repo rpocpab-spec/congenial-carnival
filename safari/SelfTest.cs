@@ -369,7 +369,7 @@ namespace MacSafari
                     // тень: отдельное окно прямо под своим, шире него
                     w.Activate();
                     await Task.Delay(500);
-                    var under = w.shadow?.Handle ?? IntPtr.Zero;
+                    var under = Shadow.Of(w)?.Handle ?? IntPtr.Zero;
                     var mine = new System.Windows.Interop.WindowInteropHelper(w).Handle;
                     var shadowOk = under != IntPtr.Zero && ShadowCheck.IsWindowVisible(under) && ShadowCheck.GetWindow(mine, 2) == under
                         && ShadowCheck.GetWindowRect(under, out var sr) && ShadowCheck.GetWindowRect(mine, out var or) && sr.Left < or.Left && sr.Bottom > or.Bottom;

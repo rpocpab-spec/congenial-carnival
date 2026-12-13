@@ -17,7 +17,28 @@ namespace MacSafari
     /// </summary>
     sealed class Shadow
     {
-        const int Margin = 70, Corner = 8, Core = 2 * (Margin + 40) + 2;
+        /// <summary>Само окно-тень: ему своя тень не нужна.</summary>
+        sealed class Sheet : Window { }
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Window, Shadow> all = new System.Runtime.CompilerServices.ConditionalWeakTable<Window, Shadow>();
+        static bool watching;
+
+        public static Shadow Of(Window w) => all.TryGetValue(w, out var s) ? s : null;
+
+        /// <summary>Тень получают все окна программы, в том числе окна настроек и диалоги.</summary>
+        public static void Watch()
+        {
+            if (watching) return;
+            watching = true;
+            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, e) =>
+            {
+                var w = (Window)s;
+                // прозрачные окна сами рисуют свои края и тень
+                if (w is Sheet || w.AllowsTransparency || all.TryGetValue(w, out _) || new WindowInteropHelper(w).Handle == IntPtr.Zero) return;
+                all.Add(w, new Shadow(w));
+            }));
+        }
+
+        const int Margin = 70, Corner = 5, Core = 2 * (Margin + 40) + 2;
         [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
         [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT value, int size);
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int height, uint flags);
@@ -49,6 +70,8 @@ namespace MacSafari
             owner.Deactivated += (s, e) => { active = false; Paint(); Place(); };
             owner.Closed += (s, e) => { window?.Close(); window = null; handle = IntPtr.Zero; };
             owner.ContentRendered += (s, e) => { active = owner.IsActive; Create(); };
+            // если окно уже нарисовано к этому моменту, событие не придёт
+            owner.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { if (new WindowInteropHelper(owner).Handle != IntPtr.Zero && owner.IsVisible) { active = owner.IsActive; Create(); } }));
         }
 
         internal IntPtr Handle => handle;
@@ -56,7 +79,7 @@ namespace MacSafari
         void Create()
         {
             if (window != null) return;
-            window = new Window
+            window = new Sheet
             {
                 WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ResizeMode = ResizeMode.NoResize,
                 ShowInTaskbar = false, ShowActivated = false, Focusable = false, Width = 10, Height = 10, Left = -20000, Top = -20000, Content = picture, Title = ""

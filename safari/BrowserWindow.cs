@@ -26,7 +26,6 @@ namespace MacSafari
 
         internal static bool Silent;
         readonly bool isPrivate;
-        internal Shadow shadow;
         internal bool IsPrivate => isPrivate;
         internal static BrowserWindow LastActive;
         internal readonly List<Tab> tabs = new List<Tab>();
@@ -134,7 +133,6 @@ namespace MacSafari
                 Backdrop.HideSystemButtons(this);
                 Backdrop.ComposedFrame(this);
                 BuildNativeMenu(h);
-                shadow = new Shadow(this);
                 int small = 3; // скругление углов поменьше, как в Catalina
                 DwmSetWindowAttribute(h, 33, ref small, 4);
                 translucent = !Store.Data.NoBlur && Backdrop.Apply(this);
