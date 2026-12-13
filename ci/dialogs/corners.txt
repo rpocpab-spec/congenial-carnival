@@ -65,3 +65,9 @@ Notepad preference=3 hr=0
 Notepad preference=0 hr=0
 CASCADIA_HOSTING_WINDOW_CLASS preference=0 hr=0
 after off: agents=0 run=
+CASCADIA_HOSTING_WINDOW_CLASS preference=3 hr=0
+Notepad preference=3 hr=0
+Notepad preference=3 hr=0
+Notepad preference=0 hr=0
+CASCADIA_HOSTING_WINDOW_CLASS preference=0 hr=0
+after off: agents=0 run=
