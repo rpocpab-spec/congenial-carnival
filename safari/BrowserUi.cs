@@ -349,7 +349,7 @@ namespace MacSafari
             {
                 var link = l;
                 MacButton b = null;
-                b = Ui.Button(Ui.Text(link.Children == null ? link.Title : link.Title + " ⌄", 11, Ui.Rgb(0xB0000000)), double.NaN, () =>
+                b = Ui.Button(Ui.Text(link.Children == null ? Tiles.Title(link) : Tiles.Title(link) + " ⌄", 11, Ui.Rgb(0xB0000000)), double.NaN, () =>
                 {
                     if (link.Children == null) Go(link.Url);
                     else Ui.ShowMenu(Ui.Menu(Store.Flat(link.Children).Take(30).Select(x => ((string, Action)?)(x.Title, () => Go(x.Url))).ToArray()), b);

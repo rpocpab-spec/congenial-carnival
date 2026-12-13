@@ -28,7 +28,7 @@ namespace MacSafari
         static string FileFor(string host, bool small = false) => Path.Combine(Folder, string.Join("_", host.Split(Path.GetInvalidFileNameChars())) + (small ? ".small" : ".img"));
 
         /// <summary>Самый крупный кадр картинки (в .ico их несколько).</summary>
-        static BitmapSource Decode(byte[] bytes)
+        internal static BitmapSource Decode(byte[] bytes)
         {
             try
             {
@@ -47,10 +47,12 @@ namespace MacSafari
         }
 
         /// <summary>Значок с прозрачными углами или мелкий: ему нужна белая плитка с полями.</summary>
-        public static bool NeedsTile(ImageSource icon)
+        public static bool NeedsTile(ImageSource icon) => icon is BitmapSource b && (b.PixelWidth < 82 || Transparent(b));
+
+        /// <summary>Прозрачные углы: у картинки нет своего фона.</summary>
+        public static bool Transparent(ImageSource icon)
         {
-            if (!(icon is BitmapSource b)) return false;
-            if (b.PixelWidth < 82) return true;
+            if (!(icon is BitmapSource b) || b.PixelWidth < 4 || b.PixelHeight < 4) return false;
             var c = new FormatConvertedBitmap(b, PixelFormats.Bgra32, null, 0);
             var pixel = new byte[4];
             int clear = 0;

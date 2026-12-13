@@ -28,9 +28,10 @@ namespace MacSafari
         static FrameworkElement Picture(Link l, double size, double radius)
         {
             var box = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius) };
-            var icon = Icons.Get(l.Url);
+            var custom = Tiles.Icon(l);
+            var icon = custom ?? Icons.Get(l.Url);
             // значок без своего фона (или мелкий) кладём по центру белой плитки с полями, а не растягиваем
-            if (icon != null && Icons.NeedsTile(icon))
+            if (icon != null && (custom == null ? Icons.NeedsTile(icon) : Icons.Transparent(icon)))
             {
                 var pixels = (icon as System.Windows.Media.Imaging.BitmapSource).PixelWidth;
                 var inner = size * (pixels < 48 ? 0.45 : 0.64);
@@ -43,7 +44,8 @@ namespace MacSafari
                 box.Background = new ImageBrush(icon) { Stretch = Stretch.UniformToFill };
                 return box;
             }
-            var letter = Ui.Text(string.IsNullOrEmpty(l.Title) ? "•" : l.Title.Substring(0, 1).ToUpper(), size * 0.55, Brushes.White);
+            var title = Tiles.Title(l);
+            var letter = Ui.Text(string.IsNullOrEmpty(title) ? "•" : title.Substring(0, 1).ToUpper(), size * 0.55, Brushes.White);
             letter.HorizontalAlignment = HorizontalAlignment.Center;
             box.Background = Ui.Rgb(0xFF8E8E93);
             box.Child = letter;
@@ -54,7 +56,7 @@ namespace MacSafari
         {
             var cell = new StackPanel { Width = 82, Height = 151, Margin = new Thickness(0, 0, 36, 0), Background = Brushes.Transparent };
             FrameworkElement picture;
-            if (l.Children != null)
+            if (l.Children != null && Tiles.Icon(l) == null)
             {
                 var mini = new UniformGrid { Columns = 3, Rows = 3, Width = 70, Height = 70, Margin = new Thickness(9, 9, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
                 foreach (var x in Store.Flat(l.Children).Take(9))
@@ -71,7 +73,7 @@ namespace MacSafari
             stack.Children.Add(shadow); stack.Children.Add(picture);
             cell.Children.Add(stack);
 
-            var name = new TextBlock { Text = l.Title, FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Ui.Label, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 33, Margin = new Thickness(-4, 7, -4, 0) };
+            var name = new TextBlock { Text = Tiles.Title(l), FontSize = 13, FontWeight = FontWeights.SemiBold, Foreground = Ui.Label, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 33, Margin = new Thickness(-4, 7, -4, 0) };
             cell.Children.Add(name);
             if (l.Children != null)
             {
@@ -90,9 +92,17 @@ namespace MacSafari
                 if (l.Children != null) { openFolder = l; FillStartPage(); }
                 else Go(l.Url);
             };
+            var items = new List<(string, Action)?>();
             if (l.Children == null)
-                cell.ContextMenu = Ui.Menu(("Открыть в новой вкладке", () => NewTab(l.Url, true)), ("Скопировать ссылку", () => Clipboard.SetText(l.Url)),
-                    Store.Data.Favorites.Contains(l) ? ("Удалить", (Action)(() => { Store.Data.Favorites.Remove(l); Store.Save(); UpdateFavorites(); FillStartPage(); })) : (((string, Action)?)null));
+            {
+                items.Add(("Открыть в новой вкладке", () => NewTab(l.Url, true)));
+                items.Add(("Скопировать ссылку", () => Clipboard.SetText(l.Url)));
+                items.Add(null);
+            }
+            items.Add(("Изменить название и значок…", () => new TileEditor(l, () => { UpdateFavorites(); FillStartPage(); }) { Owner = this }.ShowDialog()));
+            if (Store.Data.Favorites.Contains(l))
+                items.Add(("Удалить", () => { Store.Data.Favorites.Remove(l); Store.Save(); UpdateFavorites(); FillStartPage(); }));
+            cell.ContextMenu = Ui.Menu(items.ToArray());
             return cell;
         }
 
@@ -103,7 +113,7 @@ namespace MacSafari
         void FillStartPage()
         {
             string Key(IEnumerable<Link> links) => string.Join("\n", links.Select(x => x.Title + "|" + x.Url + (x.Children == null ? "" : "[" + Key(x.Children) + "]")));
-            var key = openFolder?.Title + "#" + iconVersion + Store.Data.MoreFavorites + Store.Data.MoreFrequent + "#" +
+            var key = openFolder?.Title + "#" + Tiles.Version + "#" + iconVersion + Store.Data.MoreFavorites + Store.Data.MoreFrequent + "#" +
                 Key(Store.Data.Favorites.Concat(Store.EdgeBookmarks())) + "#" + Key(Store.Frequent(24));
             // пересборка всех плиток при каждом переключении вкладок даёт рывок
             if (key == startKey && startPage.Content != null) return;

@@ -23,7 +23,9 @@ namespace MacSafari
         public static void KeepBackdrop(Window w)
         {
             var h = new WindowInteropHelper(w).Handle;
-            if (h != IntPtr.Zero) SendMessage(h, 0x0086, (IntPtr)1, IntPtr.Zero);
+            // lParam = -1: только сменить состояние, ничего не перерисовывать. С нулём Windows рисует поверх окна
+            // свою синюю «классическую» рамку и белую линию под скрытым меню.
+            if (h != IntPtr.Zero) SendMessage(h, 0x0086, (IntPtr)1, (IntPtr)(-1));
         }
 
         public static bool Supported => Environment.OSVersion.Version.Build >= 22621;

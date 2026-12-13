@@ -251,7 +251,6 @@ namespace MacSafari
 
         internal void Select(Tab t)
         {
-            var switched = current != null && current != t;
             if (current != null && current != t) { Snapshot(current); if (tabsAnimate) Anim.Set(progress, WidthProperty, 0); }
             if (current != t) HideFind();
             current = t;
@@ -260,7 +259,6 @@ namespace MacSafari
             address.Opacity = 0;
             foreach (var x in tabs) x.View.Visibility = x == t && !t.StartPage ? Visibility.Visible : Visibility.Hidden;
             Refresh(t);
-            if (switched && t.StartPage && tabsAnimate) Anim.FadeIn(startPage, 0.2);
             if (t.StartPage) Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusAddress));
         }
 

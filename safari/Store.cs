@@ -31,6 +31,7 @@ namespace MacSafari
         public bool NoNumberKeys { get; set; }
         public bool NoBlur { get; set; }
         public bool ExtensionButtons { get; set; }
+        public Dictionary<string, TileLook> Tiles { get; set; } = new Dictionary<string, TileLook>();
         public List<string> Extensions { get; set; } = new List<string>();
         public bool MoreFavorites { get; set; }
         public bool MoreFrequent { get; set; }

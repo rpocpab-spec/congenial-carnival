@@ -255,6 +255,23 @@ namespace MacSafari
                     var back = Frame("20-active-again");
                     Check("no Windows frame after returning", back.Length == 0, back);
 
+                    // своё название и свой значок плитки
+                    var tile = Store.Data.Favorites[1];
+                    var png = Path.Combine(temp, "own.png");
+                    using (var own = new System.Drawing.Bitmap(128, 128))
+                    using (var paint = System.Drawing.Graphics.FromImage(own)) { paint.Clear(System.Drawing.Color.SeaGreen); own.Save(png, ImageFormat.Png); }
+                    Tiles.Set(tile, "Моё облако", png);
+                    w.Home();
+                    await Wait(() => false, 1);
+                    Check("own tile title and icon are kept", Tiles.Title(tile) == "Моё облако" && Tiles.Icon(tile) != null);
+                    Shot("21-own-tile");
+                    var editor = new TileEditor(tile, () => { }) { Owner = w };
+                    editor.Show();
+                    await Wait(() => false, 1);
+                    Shot("22-tile-editor", editor); editor.Close();
+                    Tiles.Set(tile, tile.Title, "");
+                    Check("own tile can be reset", Tiles.Title(tile) == "iCloud" && Tiles.Icon(tile) == null);
+
                     Check("iCloud extension loads", ICloud.Status == "подключено", ICloud.Status + " " + ICloud.PopupUrl);
 
                     ICloud.Forget();
