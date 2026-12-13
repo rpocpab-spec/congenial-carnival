@@ -317,6 +317,20 @@ namespace MacSafari
                     Check("tab overview button answers at once", clock.ElapsedMilliseconds < 400, clock.ElapsedMilliseconds + " ms");
                     two.Close();
 
+                    // ссылка из другой программы приходит в уже открытое окно
+                    Single.Listen(w.Dispatcher, Single.Open);
+                    await Task.Delay(300);
+                    var opened = Application.Current.Windows.OfType<BrowserWindow>().Sum(x => x.tabs.Count);
+                    var link = Page("outside", "Ссылка снаружи", "#ffe");
+                    var sent = await Task.Run(() => Single.Send(link));
+                    await Wait(() => Application.Current.Windows.OfType<BrowserWindow>().Any(x => x.current?.Title == "Ссылка снаружи"));
+                    Check("link from another program opens a tab", sent && Application.Current.Windows.OfType<BrowserWindow>().Sum(x => x.tabs.Count) == opened + 1, sent + " " + opened);
+
+                    DefaultBrowser.Register();
+                    using (var reg = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Clients\StartMenuInternet\MacSafari\Capabilities\URLAssociations"))
+                    using (var cmd = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Classes\MacSafariHTML\shell\open\command"))
+                        Check("registered as a web browser", reg?.GetValue("https") as string == "MacSafariHTML" && (cmd?.GetValue("") as string ?? "").EndsWith("\"%1\""), cmd?.GetValue("") as string ?? "none");
+
                     Check("iCloud extension loads", ICloud.Status == "подключено", ICloud.Status + " " + ICloud.PopupUrl);
 
                     ICloud.Forget();

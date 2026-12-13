@@ -6,6 +6,7 @@
     <LangVersion>10</LangVersion>
     <PlatformTarget>x64</PlatformTarget>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Safari.ico</ApplicationIcon>
     <AssemblyName>MacSafari</AssemblyName>
     <RootNamespace>MacSafari</RootNamespace>
     <DebugType>none</DebugType>

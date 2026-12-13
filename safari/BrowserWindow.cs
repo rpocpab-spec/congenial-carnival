@@ -26,6 +26,8 @@ namespace MacSafari
 
         internal static bool Silent;
         readonly bool isPrivate;
+        internal bool IsPrivate => isPrivate;
+        internal static BrowserWindow LastActive;
         internal readonly List<Tab> tabs = new List<Tab>();
         internal Tab current;
         readonly List<string> closed = new List<string>();
@@ -48,6 +50,7 @@ namespace MacSafari
         public BrowserWindow(bool isPrivate = false, string url = null)
         {
             this.isPrivate = isPrivate;
+            if (!isPrivate) Activated += (s, e) => LastActive = this;
             Title = "Safari";
             Width = 1100; Height = 720; MinWidth = 520; MinHeight = 320;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
