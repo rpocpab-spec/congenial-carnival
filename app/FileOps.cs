@@ -27,9 +27,16 @@ namespace MacExplorer
             }
         }
 
+        /// <summary>Что делать, если имя занято: своё окно вместо окна Windows.</summary>
+        public static Func<string, string, bool, bool, bool, (Clash Choice, bool All)> Ask = ConflictDialog.Ask;
+
+        sealed class Run { public bool Move, Many; public Clash? All; }
+
         public static void Transfer(IEnumerable<string> sources, string targetDir, bool move)
         {
-            foreach (var src in sources.ToList())
+            var list = sources.ToList();
+            var run = new Run { Move = move, Many = list.Count > 1 };
+            foreach (var src in list)
             {
                 var isDir = Directory.Exists(src);
                 if (!isDir && !File.Exists(src)) continue;
@@ -40,15 +47,83 @@ namespace MacExplorer
                 var dst = sameDir ? FreeName(targetDir, name, isDir) : Path.Combine(targetDir, name);
                 if (isDir && (targetDir + "\\").StartsWith(src.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase))
                     throw new IOException("Нельзя поместить папку внутрь неё самой.");
-                try
-                {
-                    if (isDir && move) FileSystem.MoveDirectory(src, dst, Ui);
-                    else if (isDir) FileSystem.CopyDirectory(src, dst, Ui);
-                    else if (move) FileSystem.MoveFile(src, dst, Ui);
-                    else FileSystem.CopyFile(src, dst, Ui);
-                }
-                catch (OperationCanceledException) { return; }
+                if (!Put(src, dst, run)) return;
             }
+        }
+
+        /// <summary>Переносит один объект; false — пользователь остановил всё.</summary>
+        static bool Put(string src, string dst, Run run)
+        {
+            var isDir = Directory.Exists(src);
+            string aside = null;
+            if (File.Exists(dst) || Directory.Exists(dst))
+            {
+                bool canMerge = isDir && Directory.Exists(dst);
+                Clash choice;
+                if (run.All != null && (run.All != Clash.Merge || canMerge)) choice = run.All.Value;
+                else
+                {
+                    var answer = Ask(src, Path.GetFileName(dst), run.Many, canMerge, run.Move);
+                    choice = answer.Choice;
+                    if (answer.All) run.All = choice;
+                }
+                if (choice == Clash.Stop) return false;
+                if (choice == Clash.Skip) return true;
+                if (choice == Clash.KeepBoth) dst = FreeName(Path.GetDirectoryName(dst), Path.GetFileName(dst), isDir);
+                else if (choice == Clash.Merge)
+                {
+                    bool many = run.Many;
+                    run.Many = true;
+                    foreach (var child in Directory.GetFileSystemEntries(src))
+                        if (!Put(child, Path.Combine(dst, Path.GetFileName(child)), run)) return false;
+                    run.Many = many;
+                    if (run.Move && !Directory.EnumerateFileSystemEntries(src).Any()) Directory.Delete(src);
+                    return true;
+                }
+                else
+                {
+                    if ((src + "\\").StartsWith(dst + "\\", StringComparison.OrdinalIgnoreCase))
+                        throw new IOException("Нельзя заменить объект, внутри которого лежит то, что Вы переносите.");
+                    // старый объект пока отложен: если копирование сорвётся, он вернётся на место
+                    aside = dst + ".~replaced-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+                    if (Directory.Exists(dst)) Directory.Move(dst, aside); else File.Move(dst, aside);
+                }
+            }
+            bool done = false;
+            try
+            {
+                if (isDir && run.Move) FileSystem.MoveDirectory(src, dst, Ui);
+                else if (isDir) FileSystem.CopyDirectory(src, dst, Ui);
+                else if (run.Move) FileSystem.MoveFile(src, dst, Ui);
+                else FileSystem.CopyFile(src, dst, Ui);
+                done = true;
+            }
+            catch (OperationCanceledException) { return false; }
+            finally
+            {
+                if (aside != null) Settle(aside, dst, done);
+            }
+            return true;
+        }
+
+        // замена удалась — старое уходит в Корзину под своим именем; нет — возвращается
+        static void Settle(string aside, string dst, bool done)
+        {
+            bool dir = Directory.Exists(aside);
+            if (!done)
+            {
+                if (File.Exists(dst) || Directory.Exists(dst)) return;   // недокопированное не затираем: старое остаётся рядом
+                if (dir) Directory.Move(aside, dst); else File.Move(aside, dst);
+                return;
+            }
+            // в Корзине объект должен называться как раньше, поэтому кладём его из временной папки
+            var box = dst + ".~old-" + Guid.NewGuid().ToString("N").Substring(0, 8);
+            Directory.CreateDirectory(box).Attributes |= FileAttributes.Hidden;
+            var old = Path.Combine(box, Path.GetFileName(dst));
+            if (dir) Directory.Move(aside, old); else File.Move(aside, old);
+            if (dir) FileSystem.DeleteDirectory(old, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+            else FileSystem.DeleteFile(old, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+            Directory.Delete(box);
         }
 
         public static void Zip(List<string> paths, string dir)

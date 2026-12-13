@@ -168,6 +168,42 @@ namespace MacExplorer
                 var renamed = FileOps.Rename(made, "Готово");
                 Check("rename folder", Directory.Exists(renamed) && !Directory.Exists(made));
                 var note = Path.Combine(root, "заметки.txt");
+                {
+                    // имя занято: свои ответы вместо окна
+                    var from = Directory.CreateDirectory(Path.Combine(root, "откуда")).FullName;
+                    var to = Directory.CreateDirectory(Path.Combine(root, "куда")).FullName;
+                    var a = Path.Combine(from, "а.txt");
+                    var b = Path.Combine(to, "а.txt");
+                    File.WriteAllText(a, "новый");
+                    File.WriteAllText(b, "старый");
+                    var real = FileOps.Ask;
+                    var say = Clash.Skip;
+                    int asked = 0;
+                    FileOps.Ask = (src, name, many, merge, move) => { asked++; return (say, false); };
+                    FileOps.Transfer(new[] { a }, to, false);
+                    Check("conflict: skip", File.ReadAllText(b) == "старый" && asked == 1);
+                    say = Clash.KeepBoth;
+                    FileOps.Transfer(new[] { a }, to, false);
+                    Check("conflict: keep both", File.ReadAllText(b) == "старый" && Directory.GetFiles(to).Length == 2);
+                    say = Clash.Replace;
+                    FileOps.Transfer(new[] { a }, to, false);
+                    Check("conflict: replace leaves no leftovers", File.ReadAllText(b) == "новый" && Directory.GetFileSystemEntries(to).Length == 2);
+                    Directory.CreateDirectory(Path.Combine(from, "п"));
+                    Directory.CreateDirectory(Path.Combine(to, "п"));
+                    File.WriteAllText(Path.Combine(from, "п", "1.txt"), "1");
+                    File.WriteAllText(Path.Combine(to, "п", "2.txt"), "2");
+                    say = Clash.Merge;
+                    FileOps.Transfer(new[] { Path.Combine(from, "п") }, to, true);
+                    Check("conflict: merge folders", Directory.GetFiles(Path.Combine(to, "п")).Length == 2 && !Directory.Exists(Path.Combine(from, "п")));
+                    FileOps.Ask = real;
+                    var dialog = ConflictDialog.Build(a, "а.txt", true, false, false, out _);
+                    dialog.Show();
+                    await Task.Delay(500);
+                    Shot(dialog, Path.Combine(outDir, "conflict.png"));
+                    dialog.Close();
+                    Directory.Delete(from, true);
+                    Directory.Delete(to, true);
+                }
                 FileOps.Transfer(new[] { note }, renamed, false);
                 Check("copy", File.Exists(note) && File.Exists(Path.Combine(renamed, "заметки.txt")));
                 FileOps.Transfer(new[] { note }, root, false);
