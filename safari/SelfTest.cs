@@ -317,42 +317,42 @@ namespace MacSafari
                         var win = w;
                         win.Activate();
                         await Task.Delay(1500);
-                        var corner = win.PointToScreen(new Point());
-                        var far = win.PointToScreen(new Point(((FrameworkElement)win.Content).ActualWidth, ((FrameworkElement)win.Content).ActualHeight));
-                        const int Around = 40;
-                        int sw = (int)(far.X - corner.X), sh = (int)(far.Y - corner.Y);
+                        var winCorner = win.PointToScreen(new Point());
+                        var winFar = win.PointToScreen(new Point(((FrameworkElement)win.Content).ActualWidth, ((FrameworkElement)win.Content).ActualHeight));
+                        const int FrostAround = 40;
+                        int winW = (int)(winFar.X - winCorner.X), winH = (int)(winFar.Y - winCorner.Y);
                         System.Drawing.Bitmap Screen_(string name)
                         {
-                            var bitmap = new System.Drawing.Bitmap(sw + 2 * Around, sh + 2 * Around);
-                            using (var g = System.Drawing.Graphics.FromImage(bitmap)) g.CopyFromScreen((int)corner.X - Around, (int)corner.Y - Around, 0, 0, bitmap.Size);
+                            var bitmap = new System.Drawing.Bitmap(winW + 2 * FrostAround, winH + 2 * FrostAround);
+                            using (var g = System.Drawing.Graphics.FromImage(bitmap)) g.CopyFromScreen((int)winCorner.X - FrostAround, (int)winCorner.Y - FrostAround, 0, 0, bitmap.Size);
                             bitmap.Save(System.IO.Path.Combine(outDir, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
                             return bitmap;
                         }
-                        using var live = Screen_("frost-live");
+                        using var liveShot = Screen_("frost-live");
                         await Frost.Freeze(win);
                         await Task.Delay(500);
-                        using var frozen = Screen_("frost-frozen");
-                        double inside = 0, around = 0; int inner = 0, outer = 0;
-                        for (int x = 0; x < live.Width; x += 4) for (int y = 0; y < live.Height; y += 4)
+                        using var frozenShot = Screen_("frost-frozen");
+                        double insideDiff = 0, aroundDiff = 0; int nIn = 0, nOut = 0;
+                        for (int x = 0; x < liveShot.Width; x += 4) for (int y = 0; y < liveShot.Height; y += 4)
                         {
-                            var p = live.GetPixel(x, y); var q = frozen.GetPixel(x, y);
+                            var p = liveShot.GetPixel(x, y); var q = frozenShot.GetPixel(x, y);
                             var d = (Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B)) / 3.0;
-                            if (x >= Around + 12 && y >= Around + 12 && x < Around + sw - 12 && y < Around + sh - 12) { inside += d; inner++; }
-                            else if (x < Around - 2 || y < Around - 2 || x > Around + sw + 2 || y > Around + sh + 2) { around += d; outer++; }
+                            if (x >= FrostAround + 12 && y >= FrostAround + 12 && x < FrostAround + winW - 12 && y < FrostAround + winH - 12) { insideDiff += d; nIn++; }
+                            else if (x < FrostAround - 2 || y < FrostAround - 2 || x > FrostAround + winW + 2 || y > FrostAround + winH + 2) { aroundDiff += d; nOut++; }
                         }
-                        inside /= inner; around /= outer;
-                        Check("frozen picture looks like the live window " + inside.ToString("0.0"), Frost.IsFrozen(win) && inside < 4);
-                        Check("shadow stays around the frozen window " + around.ToString("0.0"), around < 5);
+                        insideDiff /= nIn; aroundDiff /= nOut;
+                        Check("frozen picture looks like the live window " + insideDiff.ToString("0.0"), Frost.IsFrozen(win) && insideDiff < 4);
+                        Check("shadow stays aroundDiff the frozen window " + aroundDiff.ToString("0.0"), aroundDiff < 5);
                         await Frost.Thaw(win);
                         await Task.Delay(700);
-                        using (var back = Screen_("frost-thawed"))
-                            Check("window is back to its size", Math.Abs(win.PointToScreen(new Point()).X - corner.X) < 2 && Math.Abs(win.PointToScreen(new Point()).Y - corner.Y) < 2);
+                        using (var thawed = Screen_("frost-thawed"))
+                            Check("window is thawed to its size", Math.Abs(win.PointToScreen(new Point()).X - winCorner.X) < 2 && Math.Abs(win.PointToScreen(new Point()).Y - winCorner.Y) < 2);
                         Frost.Minimize(win);
                         await Task.Delay(900);
                         Check("minimize takes the picture along", win.WindowState == WindowState.Minimized && Frost.IsFrozen(win));
                         win.WindowState = WindowState.Normal;
                         await Task.Delay(1800);
-                        Check("picture is removed after restore", !Frost.IsFrozen(win) && Math.Abs(win.PointToScreen(new Point()).X - corner.X) < 2);
+                        Check("picture is removed after restore", !Frost.IsFrozen(win) && Math.Abs(win.PointToScreen(new Point()).X - winCorner.X) < 2);
                     }
                     // развёрнутое окно не должно накрывать панель задач (док) и вылезать за экран
                     w.Activate();

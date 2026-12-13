@@ -60,8 +60,11 @@ namespace MacSafari
             s.Content = content;
             s.Shade = new Grid { Visibility = Visibility.Collapsed, IsHitTestVisible = false };
             s.Root.Children.Add(content);
-            s.Root.Children.Add(s.Shade);
-            s.Root.Children.Add(s.Picture);
+            // на холсте размеры задаются явно: иначе WPF ужимает увеличенное окно до размеров экрана
+            var cover = new Canvas { IsHitTestVisible = false };
+            cover.Children.Add(s.Shade);
+            cover.Children.Add(s.Picture);
+            s.Root.Children.Add(cover);
             w.Content = s.Root;
             all.Add(w, s);
             w.SourceInitialized += (a, b) => HwndSource.FromHwnd(new WindowInteropHelper(w).Handle).AddHook(
@@ -104,6 +107,8 @@ namespace MacSafari
             if (shot == null) return;
             s.Frozen = true;
             s.Picture.Source = shot;
+            s.Picture.Width = s.Root.ActualWidth;
+            s.Picture.Height = s.Root.ActualHeight;
             s.Picture.Visibility = Visibility.Visible;
             await Task.Delay(30);
             s.Pages?.Invoke(true);
@@ -122,14 +127,17 @@ namespace MacSafari
             int m = (int)Math.Round(Shadow.Room * dpi / 96.0);
             var room = m * 96.0 / dpi;
             GetWindowRect(h, out var r);
-            double width = s.Picture.ActualWidth, height = s.Picture.ActualHeight;
+            double width = s.Picture.Width, height = s.Picture.Height;
             s.Grown = m;
             Shadow.Of(w)?.Hold(true);
 
             if (s.Shade.Children.Count == 0) s.Shade.Children.Add(Shadow.Painted());
             s.Content.Visibility = Visibility.Hidden;
             s.Shade.Visibility = Visibility.Visible;
-            s.Picture.Margin = new Thickness(room);
+            Canvas.SetLeft(s.Picture, room);
+            Canvas.SetTop(s.Picture, room);
+            s.Shade.Width = width + 2 * room;
+            s.Shade.Height = height + 2 * room;
             s.Picture.Clip = new RectangleGeometry(new Rect(0, 0, width, height), 8, 8);
 
             var target = HwndSource.FromHwnd(h).CompositionTarget;
@@ -159,7 +167,8 @@ namespace MacSafari
             if (chrome != null) chrome.GlassFrameThickness = s.Glass;
             Look(h, 3, 0, unchecked((int)0xFFFFFFFF));
             s.Shade.Visibility = Visibility.Collapsed;
-            s.Picture.Margin = new Thickness();
+            Canvas.SetLeft(s.Picture, 0);
+            Canvas.SetTop(s.Picture, 0);
             s.Picture.Clip = null;
             s.Content.Visibility = Visibility.Visible;
         }
