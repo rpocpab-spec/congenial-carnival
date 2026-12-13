@@ -1,0 +1,156 @@
+﻿using System;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+
+namespace MacExplorer
+{
+    /// <summary>
+    /// Большая мягкая тень macOS. Windows даёт только узкую, поэтому под окном лежит отдельное прозрачное окно
+    /// с нарисованной тенью: мышь проходит сквозь него, в Alt+Tab и на панели задач его нет.
+    /// У неактивного окна тень меньше и бледнее.
+    /// </summary>
+    sealed class Shadow
+    {
+        /// <summary>Само окно-тень: ему своя тень не нужна.</summary>
+        sealed class Sheet : Window { }
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Window, Shadow> all = new System.Runtime.CompilerServices.ConditionalWeakTable<Window, Shadow>();
+        static bool watching;
+
+        public static Shadow Of(Window w) => all.TryGetValue(w, out var s) ? s : null;
+
+        /// <summary>Тень получают все окна программы, в том числе окна настроек и диалоги.</summary>
+        public static void Watch()
+        {
+            if (watching) return;
+            watching = true;
+            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, e) =>
+            {
+                var w = (Window)s;
+                // прозрачные окна сами рисуют свои края и тень
+                if (w is Sheet || w.AllowsTransparency || all.TryGetValue(w, out _) || new WindowInteropHelper(w).Handle == IntPtr.Zero) return;
+                all.Add(w, new Shadow(w));
+            }));
+        }
+
+        const int Margin = 70, Corner = 5, Core = 2 * (Margin + 40) + 2;
+        [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+        [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT value, int size);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int height, uint flags);
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
+        [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+        [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
+
+        static BitmapSource strong, weak;
+        readonly Window owner;
+        readonly IntPtr main;
+        Window window;
+        IntPtr handle;
+        readonly Grid picture = new Grid();
+        bool active;
+
+        public Shadow(Window owner)
+        {
+            this.owner = owner;
+            main = new WindowInteropHelper(owner).Handle;
+            HwndSource.FromHwnd(main).AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
+            {
+                if (msg == 0x0047) Place();   // WM_WINDOWPOSCHANGED: переместили, изменили размер или порядок окон
+                return IntPtr.Zero;
+            });
+            owner.Activated += (s, e) => { active = true; Paint(); Place(); };
+            owner.Deactivated += (s, e) => { active = false; Paint(); Place(); };
+            owner.Closed += (s, e) => { window?.Close(); window = null; handle = IntPtr.Zero; };
+            owner.ContentRendered += (s, e) => { active = owner.IsActive; Create(); };
+            // если окно уже нарисовано к этому моменту, событие не придёт
+            owner.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { if (new WindowInteropHelper(owner).Handle != IntPtr.Zero && owner.IsVisible) { active = owner.IsActive; Create(); } }));
+        }
+
+        internal IntPtr Handle => handle;
+
+        void Create()
+        {
+            if (window != null) return;
+            window = new Sheet
+            {
+                WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ResizeMode = ResizeMode.NoResize,
+                ShowInTaskbar = false, ShowActivated = false, Focusable = false, Width = 10, Height = 10, Left = -20000, Top = -20000, Content = picture, Title = ""
+            };
+            var h = new WindowInteropHelper(window).EnsureHandle();
+            // сквозной для мыши, не берёт фокус, не виден в Alt+Tab
+            SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x00000020 | 0x08000000 | 0x00000080);
+            window.Show();
+            handle = h;
+            Paint();
+            Place();
+        }
+
+        void Paint()
+        {
+            if (strong == null) { strong = Render(46, 18, 0.50, 10, 3, 0.30); weak = Render(22, 8, 0.30, 6, 1, 0.20); }
+            var source = active ? strong : weak;
+            picture.Children.Clear();
+            picture.ColumnDefinitions.Clear();
+            picture.RowDefinitions.Clear();
+            // девять частей: углы как есть, стороны тянутся, середина пустая (под окном тени нет — оно бывает прозрачным)
+            int edge = Margin + 40;
+            foreach (var size in new[] { new GridLength(edge), new GridLength(1, GridUnitType.Star), new GridLength(edge) })
+            {
+                picture.ColumnDefinitions.Add(new ColumnDefinition { Width = size });
+                picture.RowDefinitions.Add(new RowDefinition { Height = size });
+            }
+            int[] at = { 0, edge, Core - edge }, len = { edge, Core - 2 * edge, edge };
+            for (int y = 0; y < 3; y++)
+                for (int x = 0; x < 3; x++)
+                {
+                    if (x == 1 && y == 1) continue;
+                    var part = new Image { Source = new CroppedBitmap(source, new Int32Rect(at[x], at[y], len[x], len[y])), Stretch = Stretch.Fill, SnapsToDevicePixels = true };
+                    Grid.SetColumn(part, x); Grid.SetRow(part, y);
+                    picture.Children.Add(part);
+                }
+        }
+
+        static BitmapSource Render(double blur, double drop, double opacity, double nearBlur, double nearDrop, double nearOpacity)
+        {
+            var box = new Rect(Margin, Margin, Core - 2 * Margin, Core - 2 * Margin);
+            Rectangle Layer(double b, double d, double o)
+            {
+                var r = new Rectangle { Width = box.Width, Height = box.Height, RadiusX = Corner, RadiusY = Corner, Fill = Brushes.Black, Effect = new DropShadowEffect { BlurRadius = b, ShadowDepth = d, Direction = 270, Opacity = o } };
+                Canvas.SetLeft(r, box.X); Canvas.SetTop(r, box.Y);
+                return r;
+            }
+            var canvas = new Canvas { Width = Core, Height = Core };
+            canvas.Children.Add(Layer(blur, drop, opacity));
+            canvas.Children.Add(Layer(nearBlur, nearDrop, nearOpacity));
+            var holder = new Grid { Width = Core, Height = Core, Children = { canvas } };
+            holder.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, new RectangleGeometry(new Rect(0, 0, Core, Core)), new RectangleGeometry(box, Corner, Corner));
+            holder.Measure(new Size(Core, Core));
+            holder.Arrange(new Rect(0, 0, Core, Core));
+            var bitmap = new RenderTargetBitmap(Core, Core, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(holder);
+            bitmap.Freeze();
+            return bitmap;
+        }
+
+        void Place()
+        {
+            if (handle == IntPtr.Zero) return;
+            if (!IsWindowVisible(main) || IsIconic(main) || IsZoomed(main) || DwmGetWindowAttribute(main, 9, out var r, Marshal.SizeOf(typeof(RECT))) != 0)
+            {
+                SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, 0x0080 | 0x0010 | 0x0004 | 0x0002 | 0x0001);   // спрятать
+                return;
+            }
+            var m = (int)Math.Round(Margin * GetDpiForWindow(main) / 96.0);
+            // сразу под своим окном; без активации
+            SetWindowPos(handle, main, r.Left - m, r.Top - m, r.Right - r.Left + 2 * m, r.Bottom - r.Top + 2 * m, 0x0010 | 0x0040);
+        }
+    }
+}

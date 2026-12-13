@@ -33,6 +33,7 @@ namespace MacExplorer
                 return;
             }
             Corners.ForOwnWindows();
+            Shadow.Watch();
             Assets.Init();
             if (picking) { Picker.Run(args[1], args[2]); return; }
             if (test) { SelfTest.Run(args[1]); return; }
