@@ -322,7 +322,7 @@ namespace MacSafari
                     foreach (var csp in new[] { "", "<meta http-equiv='Content-Security-Policy' content=\"style-src 'none'\">" })
                     {
                         var file = Path.Combine(Store.Root, csp.Length == 0 ? "bars.html" : "bars-csp.html");
-                        File.WriteAllText(file, "<!doctype html><meta charset='utf-8'>" + csp + "<title>Полосы" + csp.Length + "</title><body><div style='height:3000px'>x</div></body>");
+                        File.WriteAllText(file, "<!doctype html><meta charset='utf-8'>" + csp + "<title>Полосы" + csp.Length + "</title><body>x" + string.Concat(Enumerable.Repeat("<br>", 200)) + "</body>");
                         var tab = w.NewTab(new Uri(file).AbsoluteUri, true);
                         await Wait(() => tab.Title == "Полосы" + csp.Length);
                         await Task.Delay(400);
