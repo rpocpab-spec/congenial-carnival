@@ -1,0 +1,4 @@
+once exit=0
+file Календарь_5dc54e36.png 52364
+running=True autostart=True
+after off: running=False autostart=False
