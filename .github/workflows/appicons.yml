@@ -26,18 +26,6 @@ jobs:
               echo "discord $v not available" >> out/appicons/log.txt
             fi
           done
-          git clone -q --filter=blob:none --no-checkout https://github.com/overtake/TelegramSwift /tmp/tg
-          cd /tmp/tg
-          for when in 2020-06-01 2026-01-01; do
-            c=$(git rev-list -1 --before=$when HEAD)
-            git log -1 --format="telegram $when %h %cs" $c >> $GITHUB_WORKSPACE/out/appicons/log.txt
-            git ls-tree -r --name-only $c | grep -iE 'appicon[^/]*\.appiconset/.*\.png$' > /tmp/list.txt || true
-            cat /tmp/list.txt
-            cat /tmp/list.txt | while read -r f; do
-              set_name=$(basename "$(dirname "$f")" .appiconset)
-              case "$f" in *1024*|*512*) git show "$c:$f" > "$GITHUB_WORKSPACE/out/appicons/tg-${when%%-*}-${set_name}-$(basename "$f")";; esac
-            done
-          done
       - name: Commit
         run: |
           git config user.name ci && git config user.email ci@users.noreply.github.com
