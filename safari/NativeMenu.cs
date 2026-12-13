@@ -23,7 +23,7 @@ namespace MacSafari
         [DllImport("gdi32.dll")] static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
         [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr handle);
 
-        internal static int Mode;
+        internal static int Mode, Seen;
         struct Box { public int Left, Top, Right, Bottom; }
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out Box r);
         [DllImport("gdi32.dll")] static extern int CombineRgn(IntPtr result, IntPtr a, IntPtr b, int mode);
@@ -118,19 +118,7 @@ namespace MacSafari
         {
             if (HideMenuPaint && (msg == 0x0091 || msg == 0x0092)) { handled = true; return (IntPtr)1; } // отрисовка строки меню и её пунктов
 
-            if (Mode == 1 && msg == 0x0085) { handled = true; return IntPtr.Zero; }
-            if (Mode == 2 && msg == 0x0085)
-            {
-                GetWindowRect(hwnd, out var r);
-                var all = CreateRectRgn(r.Left, r.Top, r.Right, r.Bottom);
-                var row = CreateRectRgn(r.Left, r.Top + 46, r.Right, r.Top + 56);
-                CombineRgn(all, all, row, 4);
-                DefWindowProc(hwnd, msg, all, lParam);
-                DeleteObject(all); DeleteObject(row);
-                handled = true;
-                return IntPtr.Zero;
-            }
-            if (Mode >= 3 && (msg == 0x00AE || msg == 0x00AF)) { handled = true; return IntPtr.Zero; }
+            if (msg == 0x0086) { Seen++; if (Mode == 1 && wParam == IntPtr.Zero) { handled = true; return (IntPtr)1; } }
             if (msg == 0x0117) RefreshMenu();                                   // WM_INITMENUPOPUP
             else if (msg == 0x00A5 && wParam.ToInt64() == 2) { handled = true; Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(ShowToolbarMenu)); }
             else if (msg == 0x0112 && (wParam.ToInt64() & 0xFFF0) == 0xF100) handled = true; // Alt не уводит ввод в скрытое меню

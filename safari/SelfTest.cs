@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
@@ -10,6 +10,9 @@ namespace MacSafari
 {
     static class SelfTest
     {
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetWindowLong(IntPtr hwnd, int index);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, int flags);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
 
         public static int Run(Application app, string outDir)
@@ -245,25 +248,27 @@ namespace MacSafari
                         return string.Join("; ", bad);
                     }
                     // подбор: что рисует рамку (только сообщаем)
-                    foreach (var mode in new[] { 0, 1, 2, 3, 4, 5 })
+                    var handle = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+                    var style = GetWindowLong(handle, -16);
+                    foreach (var mode in new[] { 0, 1, 2, 3 })
                     {
-                        BrowserWindow.Mode = mode == 4 ? 0 : mode;
-                        w.MenuAttached(mode != 5);
+                        BrowserWindow.Mode = mode == 3 ? 1 : mode;
+                        SetWindowLong(handle, -16, mode >= 2 ? style & ~0x00C00000 | 0x00800000 * (mode == 3 ? 0 : 0) : style);
+                        SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, 0x37);
                         w.Width = 1001; await Wait(() => false, 0); w.Width = 1000;
                         w.Select(first); w.Activate();
                         await Wait(() => false, 1);
+                        BrowserWindow.Seen = 0;
                         var cover = new Window { Left = 700, Top = 500, Width = 240, Height = 120, Topmost = true };
                         cover.Show(); cover.Activate();
-                        if (mode == 4) w.MenuAttached(false);
                         await Wait(() => false, 1);
                         var bg = Frame("m" + mode + "-inactive");
                         cover.Close(); w.Activate();
-                        if (mode == 4) w.MenuAttached(true);
                         await Wait(() => false, 1);
                         var fg = Frame("m" + mode + "-active");
-                        Say("mode " + mode + " inactive[" + bg + "] active[" + fg + "]");
+                        Say("mode " + mode + " seen " + BrowserWindow.Seen + " inactive[" + bg + "] active[" + fg + "]");
                     }
-                    BrowserWindow.Mode = 0; w.MenuAttached(true);
+                    BrowserWindow.Mode = 0; SetWindowLong(handle, -16, style); SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, 0x37);
                     w.Select(first);
                     var other = new Window { Left = 700, Top = 500, Width = 240, Height = 120, Topmost = true };
                     other.Show(); other.Activate();
