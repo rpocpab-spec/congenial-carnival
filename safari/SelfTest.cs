@@ -336,6 +336,20 @@ namespace MacSafari
                     Check("agent can be overridden", named == "\"Custom/1.0\"", named);
                     Store.Data.UserAgent = null;
 
+                    for (int variant = 0; variant < 2; variant++)
+                    {
+                        Store.Data.UserAgent = variant == 0 ? null : "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0";
+                        var g = w.NewTab("https://www.google.com/search?q=%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82&hl=ru", true);
+                        await Wait(() => !g.Loading && g.Core != null, 20);
+                        await Task.Delay(4000);
+                        g.View.Focus();
+                        var info = await g.Core.ExecuteScriptAsync("(() => { const f = document.querySelector('textarea[name=q], input[name=q]'); if (!f) return 'no field ' + location.href; f.focus(); const s = getComputedStyle(f); return [f.tagName, f.className, 'outline=' + s.outline, 'border=' + s.border, document.activeElement === f, location.href.slice(0,80)].join(' ; '); })()");
+                        Check("google variant " + variant, true, info);
+                        await Task.Delay(500);
+                        Shot("google" + variant, w);
+                    }
+                    Store.Data.UserAgent = null;
+
                     // ссылка из другой программы приходит в уже открытое окно
                     Single.Listen(w.Dispatcher, Single.Open);
                     await Task.Delay(300);
