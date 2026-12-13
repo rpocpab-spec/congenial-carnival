@@ -161,15 +161,21 @@ namespace MacExplorer
         void Present(int x, int y, int left)
         {
             open.Add(this);
-            Show();
-            UpdateLayout();
-            GetWindowRect(handle, out var r);
-            int w = r.Right - r.Left, h = r.Bottom - r.Top;
+            // размер известен до показа: окно сразу появляется на месте и нарисованным
+            new WindowInteropHelper(this).EnsureHandle();
+            var content = (FrameworkElement)Content;
+            content.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var scale = HwndSource.FromHwnd(handle).CompositionTarget.TransformToDevice.M11;
+            int w = (int)Math.Ceiling(content.DesiredSize.Width * scale), h = (int)Math.Ceiling(content.DesiredSize.Height * scale);
             var info = new MONITORINFO { Size = Marshal.SizeOf(typeof(MONITORINFO)) };
             GetMonitorInfo(MonitorFromPoint(new POINT { X = x, Y = y }, 2), ref info);
             if (x + w > info.Work.Right) x = left - w;
             if (y + h > info.Work.Bottom) y = Math.Max(info.Work.Top, y - h);
+            Left = x / scale;
+            Top = y / scale;
+            Show();
             SetWindowPos(handle, (IntPtr)(-1), x, y, 0, 0, 0x0001 | 0x0010);
+            InvalidateVisual();
         }
 
         /// <summary>Показывает меню левым верхним углом в точке экрана (в пикселях).</summary>

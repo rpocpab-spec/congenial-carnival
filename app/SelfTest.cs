@@ -32,6 +32,9 @@ namespace MacExplorer
                 enc.Frames.Add(BitmapFrame.Create(BitmapSource.Create(200, 150, 96, 96, PixelFormats.Bgra32, null, pix, 800)));
                 using (var s = File.Create(Path.Combine(root, "закат.png"))) enc.Save(s);
 
+                // в проверке меню рабочего стола включается только там, где его проверяют
+                using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\MacExplorer")) k.SetValue("DesktopMenuAsked", 1);
+
                 var w = new MainWindow(root) { Width = 971, Height = 436 };
                 w.Show();
                 var names = new[] { "icons", "list", "columns", "gallery" };
@@ -370,7 +373,7 @@ namespace MacExplorer
                     await Task.Delay(1500);
                     var d_anchorWindow = MenuProbe.FindWindow(null, DesktopAgent.MenuTitle);
                     var d_barTitles = MenuProbe.Titles(d_anchorWindow);
-                    Check("desktop d_menu bar " + d_barTitles, d_barTitles == "Файл,Правка,Вид,Переход,Окно,Справка");
+                    Check("desktop menu bar " + d_barTitles, d_barTitles == "Файл,Правка,Вид,Переход,Окно,Справка");
                     var d_area = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea;
                     void Shoot(string name)
                     {
@@ -408,7 +411,8 @@ namespace MacExplorer
                     {
                         await Right(d_spot.Value.X, d_spot.Value.Y);
                         var d_texts = MenuWindow.Windows.Count == 1 ? MenuProbe.Texts(MenuWindow.Windows[0]) : "";
-                        Check("right click on an icon opens the file d_menu: " + d_texts, d_texts.Contains("Переместить в Корзину") && d_texts.Contains("Дублировать"));
+                        Check("right click on an icon opens the file menu: " + d_texts, d_texts.Contains("Переместить в Корзину") && d_texts.Contains("Дублировать"));
+                        await Task.Delay(600);
                         Shoot("desktop-file-menu");
                         // щелчок мимо закрывает
                         MenuProbe.SetCursorPos(d_area.Width - 40, d_area.Height / 2); await Task.Delay(100);
@@ -434,7 +438,7 @@ namespace MacExplorer
                         Check("notifications are read " + d_notes.Count, d_notes.Count == 2 && d_notes[0].Title.StartsWith("Снимок"));
                         NotificationPanel.Toggle(30);
                         await Task.Delay(1500);
-                        Check("notification d_panel opens", NotificationPanel.IsOpen);
+                        Check("notification panel opens", NotificationPanel.IsOpen);
                         Shoot("notifications");
                         Notifications.Hide(d_notes.Take(1));
                         Check("removed notification stays removed", Notifications.Read().Count == 1);
