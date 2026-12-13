@@ -326,16 +326,16 @@ namespace MacSafari
                         var tab = w.NewTab(new Uri(file).AbsoluteUri, true);
                         await Wait(() => tab.Title == "Полосы" + csp.Length);
                         await Task.Delay(400);
-                        var before = await tab.Core.ExecuteScriptAsync("navigator.userAgent + '|' + (innerWidth - document.documentElement.clientWidth) + '|' + " + look);
+                        var stillBars = await tab.Core.ExecuteScriptAsync("navigator.userAgent + '|' + (innerWidth - document.documentElement.clientWidth) + '|' + " + look);
                         await tab.Core.ExecuteScriptAsync("scrollTo(0, 800)");
                         await Task.Delay(250);
                         var during = await tab.Core.ExecuteScriptAsync(look + " + '/' + (innerWidth - 15)");
                         Shot("25-scrollbar" + csp.Length, w);
                         await Task.Delay(1800);
                         var after = await tab.Core.ExecuteScriptAsync(look);
-                        var seen = during.Trim('"').Split('/');
-                        Check("new tab has Safari agent, scrollbar takes no space " + csp.Length, before == "\"" + BrowserWindow.SafariAgent + "|0|none\"", before);
-                        Check("scrollbar shows while scrolling and then hides " + csp.Length, seen[0] == seen[1] && after == "\"none\"", during + " " + after);
+                        var parts = during.Trim('"').Split('/');
+                        Check("new tab has Safari agent, scrollbar takes no space " + csp.Length, stillBars == "\"" + BrowserWindow.SafariAgent + "|0|none\"", stillBars);
+                        Check("scrollbar shows while scrolling and then hides " + csp.Length, parts[0] == parts[1] && after == "\"none\"", during + " " + after);
                     }
                     // блоки внутри страницы: обычный, со своей полосой сайта и со спрятанной
                     var inner = Path.Combine(Store.Root, "inner.html");
@@ -350,8 +350,8 @@ namespace MacSafari
                         await Task.Delay(1500);
                         await blocks.Core.ExecuteScriptAsync("document.getElementById('" + one.Item1 + "').scrollTop = 100");
                         await Task.Delay(250);
-                        var got = await blocks.Core.ExecuteScriptAsync(look);
-                        Check("inner block " + one.Item1 + " scrollbar", (got != "\"none\"") == one.Item2, got);
+                        var barNow = await blocks.Core.ExecuteScriptAsync(look);
+                        Check("inner block " + one.Item1 + " scrollbar", (barNow != "\"none\"") == one.Item2, barNow);
                     }
                     Store.Data.UserAgent = "Custom/1.0";
                     var custom = w.NewTab(Page("agent", "Свой агент", "#fff"), true);
