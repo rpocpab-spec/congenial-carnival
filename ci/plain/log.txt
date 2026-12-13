@@ -16,12 +16,12 @@ ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
 ok   frozen picture looks like the live window 0.0
-ok   shadow stays around the frozen window 0.5
+ok   shadow stays around the frozen window 0.6
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66078 66078
+ok   resize grip just outside and inside the edge 197098 197098
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -51,19 +51,19 @@ ok   window frame is still drawn by DWM
 info probe composed before=True after=False
 ok   drive argument
 ok   default on
-FAIL folder opens in this program
+ok   folder opens in this program
 ok   zip opened from outside is unpacked by us
 ok   default off
-ok   desktop d_menu bar Файл,Правка,Вид,Переход,Окно,Справка
+ok   desktop menu bar Файл,Правка,Вид,Переход,Окно,Справка
 ok   right click on the desktop opens our menu
 ok   submenu opens on hover
 ok   escape closes the menu
 ok   desktop icon is found {X=39,Y=616}
-ok   right click on an icon opens the file d_menu: Открыть|Переместить в Корзину|Свойства|Переименовать|Сжать «проверка.txt»|Дублировать|Вырезать|Скопировать «проверка.txt»
+ok   right click on an icon opens the file menu: Открыть|Переместить в Корзину|Свойства|Переименовать|Сжать «проверка.txt»|Дублировать|Вырезать|Скопировать «проверка.txt»
 ok   click outside closes the menu
 ok   notifications are read 2
-ok   notification d_panel opens
+ok   notification panel opens
 ok   removed notification stays removed
 ok   click inside keeps the panel
 ok   escape closes the panel
-failed=1
+failed=0
