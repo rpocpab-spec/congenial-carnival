@@ -374,6 +374,10 @@ namespace MacSafari
                     var shadowOk = under != IntPtr.Zero && ShadowCheck.IsWindowVisible(under) && ShadowCheck.GetWindow(mine, 2) == under
                         && ShadowCheck.GetWindowRect(under, out var sr) && ShadowCheck.GetWindowRect(mine, out var or) && sr.Left < or.Left && sr.Bottom > or.Bottom;
                     Check("soft shadow lies right under the window", shadowOk, under.ToString());
+                    w.FocusAddress();
+                    await Task.Delay(600);
+                    Check("long address is shown from its start", w.address.HorizontalOffset == 0 && w.address.SelectionLength == w.address.Text.Length, w.address.HorizontalOffset.ToString());
+
                     // снимок с полями на белом фоне, чтобы тень было видно
                     var sheet = new Window { WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Background = System.Windows.Media.Brushes.White, Left = 0, Top = 0, Width = 1024, Height = 700, ShowInTaskbar = false };
                     sheet.Show();

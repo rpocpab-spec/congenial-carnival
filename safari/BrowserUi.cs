@@ -157,6 +157,7 @@ namespace MacSafari
             if (address.Text != url) address.Text = url;
             suggestions.IsOpen = false;
             address.SelectAll();
+            address.ScrollToHome();   // длинный адрес виден с начала, а не с хвоста
             Anim.To(slide, TranslateTransform.XProperty, 0, 0.43, new Spring(3, 1500, 500, 0.43), from);
             // кольцо фокуса сжимается к полю
             var scale = new ScaleTransform(1, 1);
