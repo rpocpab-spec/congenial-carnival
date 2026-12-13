@@ -360,6 +360,16 @@ namespace MacSafari
                     Check("agent can be overridden", named == "\"Custom/1.0\"", named);
                     Store.Data.UserAgent = null;
 
+                    // тень: отдельное окно прямо под своим, шире него
+                    w.Activate();
+                    await Task.Delay(500);
+                    var under = w.shadow?.Handle ?? IntPtr.Zero;
+                    var own = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+                    var shadowOk = under != IntPtr.Zero && ShadowCheck.IsWindowVisible(under) && ShadowCheck.GetWindow(own, 2) == under
+                        && ShadowCheck.GetWindowRect(under, out var sr) && ShadowCheck.GetWindowRect(own, out var or) && sr.Left < or.Left && sr.Bottom > or.Bottom;
+                    Check("soft shadow lies right under the window", shadowOk, under.ToString());
+                    Shot("26-shadow", w);
+
                     // ссылка из другой программы приходит в уже открытое окно
                     Single.Listen(w.Dispatcher, Single.Open);
                     await Task.Delay(300);

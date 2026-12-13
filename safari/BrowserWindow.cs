@@ -26,6 +26,7 @@ namespace MacSafari
 
         internal static bool Silent;
         readonly bool isPrivate;
+        internal Shadow shadow;
         internal bool IsPrivate => isPrivate;
         internal static BrowserWindow LastActive;
         internal readonly List<Tab> tabs = new List<Tab>();
@@ -54,6 +55,8 @@ namespace MacSafari
             Title = "Safari";
             Width = 1100; Height = 720; MinWidth = 520; MinHeight = 320;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            // сглаживание без цветной каймы, как в macOS
+            TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale);
             FontFamily = Ui.Font; UseLayoutRounding = true; SnapsToDevicePixels = true; Background = Brushes.White;
             RenderOptions.SetBitmapScalingMode(this, BitmapScalingMode.HighQuality);
             WindowChrome.SetWindowChrome(this, new WindowChrome { CaptionHeight = 38, ResizeBorderThickness = new Thickness(5), GlassFrameThickness = new Thickness(0, 0, 0, 1), CornerRadius = new CornerRadius(0), UseAeroCaptionButtons = false });
@@ -77,7 +80,8 @@ namespace MacSafari
             newTabButton.Background = Ui.Rgb(0x14000000);
 
             BuildToolbar();
-            var toolbarBorder = new Border { Child = toolbar };
+            // светлая кромка по верху и бокам окна
+            var toolbarBorder = new Border { Child = toolbar, BorderThickness = new Thickness(1, 1, 1, 0), BorderBrush = Ui.Rgb(0x8CFFFFFF) };
             DockPanel.SetDock(toolbarBorder, Dock.Top);
             root.Children.Add(toolbarBorder);
 
@@ -89,6 +93,9 @@ namespace MacSafari
             tabBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(25) });
             tabBar.Children.Add(tabStrip);
             Grid.SetColumn(plus, 1); plus.Height = 23; tabBar.Children.Add(plus);
+            // «+» отделён чертой на всю высоту строки
+            var divider = new Border { Width = 1, HorizontalAlignment = HorizontalAlignment.Left, Background = Ui.Rgb(0xFF9C9C9C), IsHitTestVisible = false };
+            Grid.SetColumn(divider, 1); tabBar.Children.Add(divider);
             tabBarBorder = new Border { Height = 25, ClipToBounds = true, Visibility = Visibility.Collapsed, Child = tabBar, BorderThickness = new Thickness(0, 1, 0, 1), BorderBrush = Ui.Rgb(0xFFA8A8A8), Background = TabStrip.InactiveFill };
             DockPanel.SetDock(tabBarBorder, Dock.Top);
             root.Children.Add(tabBarBorder);
@@ -127,6 +134,7 @@ namespace MacSafari
                 Backdrop.HideSystemButtons(this);
                 Backdrop.ComposedFrame(this);
                 BuildNativeMenu(h);
+                shadow = new Shadow(this);
                 int small = 3; // скругление углов поменьше, как в Catalina
                 DwmSetWindowAttribute(h, 33, ref small, 4);
                 translucent = !Store.Data.NoBlur && Backdrop.Apply(this);
@@ -134,7 +142,7 @@ namespace MacSafari
                 if (translucent)
                 {
                     startPage.Background = Ui.Rgb(0xC0B6B5B9);
-                    overview.Background = Ui.Rgb(0xC0D4D3D6);
+                    overview.Background = Ui.Rgb(0x80D4D3D6);
                     sidebar.Background = Ui.Rgb(0xD0ECEBEE);
                 }
             };

@@ -48,11 +48,13 @@ namespace MacSafari
                 var close = Ui.Button(Ui.Icon("TabCloseButton", 0.7), 19, null, null, true);
                 close.Height = 19; close.Background = Ui.Rgb(0xE6FFFFFF); close.HorizontalAlignment = HorizontalAlignment.Left; close.VerticalAlignment = VerticalAlignment.Top;
                 close.Margin = new Thickness(5); close.Opacity = 0;
+                close.Clip = new EllipseGeometry(new Point(9.5, 9.5), 9.5, 9.5);
+                var outline = new Border { CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(3), BorderBrush = Ui.Rgb(0x993B99FC), Margin = new Thickness(-3), Opacity = 0, IsHitTestVisible = false };
                 close.Click += (s, e) => { e.Handled = true; CloseTab(tab); overview.Visibility = Visibility.Collapsed; if (tabs.Count > 0) ToggleOverview(); };
                 var face = new Grid { Width = w, Height = h };
-                face.Children.Add(shade); face.Children.Add(picture); face.Children.Add(close);
-                face.MouseEnter += (s, e) => Anim.To(close, OpacityProperty, 1, 0.16);
-                face.MouseLeave += (s, e) => Anim.To(close, OpacityProperty, 0, 0.16);
+                face.Children.Add(shade); face.Children.Add(picture); face.Children.Add(outline); face.Children.Add(close);
+                face.MouseEnter += (s, e) => { Anim.To(close, OpacityProperty, 1, 0.16); Anim.To(outline, OpacityProperty, 1, 0.16); };
+                face.MouseLeave += (s, e) => { Anim.To(close, OpacityProperty, 0, 0.16); Anim.To(outline, OpacityProperty, 0, 0.16); };
                 face.MouseLeftButtonUp += (s, e) => { if (!(e.OriginalSource is DependencyObject d && IsInside(d, close))) LeaveOverview(tab); };
                 Canvas.SetLeft(face, r.X); Canvas.SetTop(face, r.Y);
                 var title = Ui.Text(tab.Title, 11);
@@ -77,6 +79,11 @@ namespace MacSafari
                 else Anim.FadeIn(face, ZoomTime);
                 Anim.FadeIn(title, ZoomTime);
             }
+            // новая вкладка прямо из обзора
+            var add = Ui.Button(Ui.Icon("Plus", 0.6), 28, () => { overview.Visibility = Visibility.Collapsed; NewTab(null, true); }, "Новая вкладка", true);
+            add.Height = 28; add.Background = Ui.Rgb(0xB3FFFFFF); add.Clip = new EllipseGeometry(new Point(14, 14), 14, 14);
+            Canvas.SetLeft(add, width - 38); Canvas.SetTop(add, 9);
+            canvas.Children.Add(add);
             overview.Content = canvas;
             overview.Visibility = Visibility.Visible;
             startPage.Visibility = Visibility.Collapsed;

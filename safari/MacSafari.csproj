@@ -8,6 +8,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Safari.ico</ApplicationIcon>
     <AssemblyName>MacSafari</AssemblyName>
+    <AssemblyTitle>Safari</AssemblyTitle>
+    <Product>Safari</Product>
     <RootNamespace>MacSafari</RootNamespace>
     <DebugType>none</DebugType>
   </PropertyGroup>
