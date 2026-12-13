@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: заметки.txt
+ok   rename editor shows the name: Отчёт.pdf
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -15,13 +15,13 @@ ok   choosing a size in the menu applies it
 ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
-FAIL frozen picture looks like the live window 18.3
-ok   shadow stays around the frozen window 0.0
+ok   frozen picture looks like the live window 0.0
+ok   shadow stays around the frozen window 0.6
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66088 66088
+ok   resize grip just outside and inside the edge 66144 66144
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -54,4 +54,4 @@ ok   default on
 ok   folder opens in this program
 ok   zip opened from outside is unpacked by us
 ok   default off
-failed=1
+failed=0
