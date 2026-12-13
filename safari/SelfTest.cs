@@ -374,7 +374,33 @@ namespace MacSafari
                     var shadowOk = under != IntPtr.Zero && ShadowCheck.IsWindowVisible(under) && ShadowCheck.GetWindow(mine, 2) == under
                         && ShadowCheck.GetWindowRect(under, out var sr) && ShadowCheck.GetWindowRect(mine, out var or) && sr.Left < or.Left && sr.Bottom > or.Bottom;
                     Check("soft shadow lies right under the window", shadowOk, under.ToString());
-                    Shot("26-shadow", w);
+                    // снимок с полями на белом фоне, чтобы тень было видно
+                    var sheet = new Window { WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Background = System.Windows.Media.Brushes.White, Left = 0, Top = 0, Width = 1024, Height = 700, ShowInTaskbar = false };
+                    sheet.Show();
+                    var old = new Rect(w.Left, w.Top, w.Width, w.Height);
+                    w.Left = 130; w.Top = 100; w.Width = 760; w.Height = 460;
+                    w.Activate();
+                    await Task.Delay(700);
+                    void Around(string name)
+                    {
+                        var m = PresentationSource.FromVisual(w).CompositionTarget.TransformToDevice;
+                        using (var bmp = new System.Drawing.Bitmap((int)((w.ActualWidth + 120) * m.M11), (int)((w.ActualHeight + 140) * m.M22)))
+                        {
+                            var p = w.PointToScreen(new Point(-60, -60));
+                            using (var g = System.Drawing.Graphics.FromImage(bmp)) g.CopyFromScreen((int)p.X, (int)p.Y, 0, 0, bmp.Size);
+                            bmp.Save(Path.Combine(outDir, name + ".png"), ImageFormat.Png);
+                        }
+                    }
+                    Around("26-shadow");
+                    sheet.Activate();
+                    w.Topmost = true; await Task.Delay(100); w.Topmost = false;
+                    sheet.Activate();
+                    await Task.Delay(500);
+                    Around("27-shadow-inactive");
+                    sheet.Close();
+                    w.Left = old.X; w.Top = old.Y; w.Width = old.Width; w.Height = old.Height;
+                    w.Activate();
+                    await Task.Delay(300);
 
                     // ссылка из другой программы приходит в уже открытое окно
                     Single.Listen(w.Dispatcher, Single.Open);
