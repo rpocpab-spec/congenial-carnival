@@ -1,5 +1,2 @@
+    0 Error(s)
     0 Warning(s)
-    3 Error(s)
-D:\a\congenial-carnival\congenial-carnival\safari\SelfTest.cs(329,29): error CS0136: A local or parameter named 'got' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter [D:\a\congenial-carnival\congenial-carnival\safari\MacSafari.csproj]
-D:\a\congenial-carnival\congenial-carnival\safari\SelfTest.cs(333,25): error CS0128: A local variable or function named 'other' is already defined in this scope [D:\a\congenial-carnival\congenial-carnival\safari\MacSafari.csproj]
-D:\a\congenial-carnival\congenial-carnival\safari\SelfTest.cs(335,45): error CS1061: 'Window' does not contain a definition for 'Core' and no accessible extension method 'Core' accepting a first argument of type 'Window' could be found (are you missing a using directive or an assembly reference?) [D:\a\congenial-carnival\congenial-carnival\safari\MacSafari.csproj]
