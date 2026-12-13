@@ -32,6 +32,13 @@ namespace MacExplorer
                 Shutdown();
                 return;
             }
+            if (args.Length == 1 && args[0] == "--shadows-agent") { WindowShadows.Agent(this); return; }
+            if (args.Length == 2 && args[0] == "--shadows")
+            {
+                if (args[1] == "on") WindowShadows.Enable(); else WindowShadows.Disable();
+                Shutdown();
+                return;
+            }
             Corners.ForOwnWindows();
             Shadow.Watch();
             Assets.Init();
@@ -40,6 +47,7 @@ namespace MacExplorer
             DefaultManager.Repair();
             FileDialogs.Repair();
             Corners.Repair();
+            WindowShadows.Repair();
             var path = args.Length > 0 ? DefaultManager.FromArgument(args[0]) : null;
             var start = path != null && Directory.Exists(path) ? path : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             // открыли архив (из браузера, Claude и т. п.): показываем его папку и распаковываем рядом

@@ -883,6 +883,24 @@ namespace MacExplorer
             catch (Exception ex) { Alert.Show(this, ex.Message, "Ошибка"); }
         }
 
+        void ToggleShadows()
+        {
+            try
+            {
+                if (WindowShadows.Enabled)
+                {
+                    WindowShadows.Disable();
+                    Alert.Show(this, "Тени окон снова как в Windows.", "MacExplorer");
+                }
+                else
+                {
+                    WindowShadows.Enable();
+                    Alert.Show(this, "Окна всех программ получают мягкую тень, как в Catalina. Это будет включаться вместе с Windows.", "MacExplorer");
+                }
+            }
+            catch (Exception ex) { Alert.Show(this, ex.Message, "Ошибка"); }
+        }
+
         void TogglePathBar()
         {
             settings.PathBar = !settings.PathBar;
@@ -1005,6 +1023,7 @@ namespace MacExplorer
             m.Items.Add(Entry("Сделать основным проводником", ToggleDefault, null, DefaultManager.Enabled));
             m.Items.Add(Entry("Заменить окна «Открыть» и «Сохранить»", ToggleDialogs, null, FileDialogs.Enabled));
             m.Items.Add(Entry("Углы окон как в Catalina", ToggleCorners, null, Corners.Enabled));
+            m.Items.Add(Entry("Тени окон как в Catalina", ToggleShadows, null, WindowShadows.Enabled));
             return m;
         }
 

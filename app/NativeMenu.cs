@@ -80,7 +80,8 @@ namespace MacExplorer
                 null,
                 Item_("Сделать основным проводником", ToggleDefault, () => DefaultManager.Enabled),
                 Item_("Заменить окна «Открыть» и «Сохранить»", ToggleDialogs, () => FileDialogs.Enabled),
-                Item_("Углы окон как в Catalina", ToggleCorners, () => Corners.Enabled));
+                Item_("Углы окон как в Catalina", ToggleCorners, () => Corners.Enabled),
+                Item_("Тени окон как в Catalina", ToggleShadows, () => WindowShadows.Enabled));
             Menu("Сортировать",
                 Item_("Имя", () => SortBy("Name"), () => sortKey == "Name"),
                 Item_("Дата изменения", () => SortBy("Date"), () => sortKey == "Date"),

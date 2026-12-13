@@ -88,6 +88,40 @@ namespace MacExplorer
 
         internal IntPtr Handle => handle;
 
+        /// <summary>Тень под окном чужой программы: следит за ним не сама, а по вызовам фонового процесса.</summary>
+        internal Shadow(IntPtr other, bool isNew)
+        {
+            main = other;
+            active = GetForegroundWindow() == other;
+            Create();
+            // окно, открытое только что, ещё «вылетает» из Dock
+            if (!isNew) { showAt = DateTime.MinValue; state = ""; Check(); Place(); }
+        }
+
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
+        RECT last;
+
+        /// <summary>Шаг слежения за чужим окном: активность, положение, порядок окон.</summary>
+        internal void Follow()
+        {
+            var now = GetForegroundWindow() == main;
+            if (now != active) { active = now; Paint(); Place(); }
+            var before = state;
+            Check();
+            if (state != "" || before != state) return;
+            if (DwmGetWindowAttribute(main, 9, out var r, Marshal.SizeOf(typeof(RECT))) != 0) return;
+            if (r.Left != last.Left || r.Top != last.Top || r.Right != last.Right || r.Bottom != last.Bottom || IsZoomed(main) != zoomed || GetWindow(main, 2) != handle) Place();
+        }
+        bool zoomed;
+
+        internal void Remove()
+        {
+            window?.Close();
+            window = null;
+            handle = IntPtr.Zero;
+        }
+
         void Create()
         {
             if (window != null) return;
@@ -108,6 +142,7 @@ namespace MacExplorer
             showAt = DateTime.UtcNow.AddMilliseconds(OpenMs);
             Paint();
             Check();
+            if (owner == null) return;
             watch = new System.Windows.Threading.DispatcherTimer(System.Windows.Threading.DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
             watch.Tick += (s, e) => Check();
             watch.Start();
@@ -127,8 +162,8 @@ namespace MacExplorer
         {
             if (handle == IntPtr.Zero) return;
             var now = Concealed();
-            if (now == "" && gripsShown && !IsWindowEnabled(main)) Place();
-            if (now == "" && !gripsShown && Resizable && state == "" && IsWindowEnabled(main) && !IsZoomed(main)) Place();
+            if (owner != null && now == "" && gripsShown && !IsWindowEnabled(main)) Place();
+            if (owner != null && now == "" && !gripsShown && Resizable && state == "" && IsWindowEnabled(main) && !IsZoomed(main)) Place();
             // после Dock окно ещё «летит» на место
             if (now != "") wasHidden = true;
             else if (wasHidden) { wasHidden = false; showAt = DateTime.UtcNow.AddMilliseconds(SettleMs); }
@@ -204,13 +239,15 @@ namespace MacExplorer
         void Place()
         {
             if (handle == IntPtr.Zero) return;
-            if (state != "" || Concealed() != "" || IsZoomed(main) || DwmGetWindowAttribute(main, 9, out var r, Marshal.SizeOf(typeof(RECT))) != 0)
+            zoomed = IsZoomed(main);
+            if (state != "" || Concealed() != "" || zoomed || DwmGetWindowAttribute(main, 9, out var r, Marshal.SizeOf(typeof(RECT))) != 0)
             {
                 SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, 0x0080 | 0x0010 | 0x0004 | 0x0002 | 0x0001);   // спрятать
-                PlaceGrips(false, default(RECT));
+                if (owner != null) PlaceGrips(false, default(RECT));
                 return;
             }
-            PlaceGrips(true, r);
+            last = r;
+            if (owner != null) PlaceGrips(true, r);
             var m = (int)Math.Round(Margin * GetDpiForWindow(main) / 96.0);
             // сразу под своим окном; без активации
             SetWindowPos(handle, main, r.Left - m, r.Top - m, r.Right - r.Left + 2 * m, r.Bottom - r.Top + 2 * m, 0x0010 | 0x0040);
