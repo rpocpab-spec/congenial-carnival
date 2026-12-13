@@ -133,7 +133,7 @@ namespace MacExplorer
                     await Task.Run(() => GripProbe.Drag(g_a.Right + 4, g_y, 60, 0));
                     await Task.Delay(500);
                     GripProbe.GetWindowRect(g_h, out var g_b);
-                    Check("dragging the grip resizes the window " + g_a.Left + ".." + g_a.Right + " -> " + g_b.Left + ".." + g_b.Right, g_b.Right - g_a.Right > 40 && b.Left == a.Left);
+                    Check("dragging the grip resizes the window " + g_a.Left + ".." + g_a.Right + " -> " + g_b.Left + ".." + g_b.Right, g_b.Right - g_a.Right > 40 && b.Left == g_a.Left);
                 }
                 var info = new InfoWindow(new System.Collections.Generic.List<string> { Path.Combine(root, "заметки.txt") }, null);
                 info.Show();
