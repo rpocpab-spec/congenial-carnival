@@ -18,6 +18,13 @@ namespace MacSafari
   sheet.replaceSync('@layer mac-scrollbars { ::-webkit-scrollbar { width: 0; height: 0 } }');
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 
+  // старому Safari Google отдаёт страницу, где строка поиска обводится чёрной рамкой фокуса Chromium
+  if (/(^|\.)google\.[a-z.]+$/.test(location.hostname)) {
+    const ring = new CSSStyleSheet();
+    ring.replaceSync('input[name=q]:focus, input[name=q]:focus-visible, textarea[name=q]:focus, textarea[name=q]:focus-visible { outline: none !important }');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, ring];
+  }
+
   const bars = {}, last = new WeakMap();
   const put = (e, list) => { for (const k in list) e.style.setProperty(k, list[k], 'important'); };
   const page = () => document.scrollingElement || document.documentElement;
