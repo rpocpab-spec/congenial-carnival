@@ -360,6 +360,19 @@ namespace MacSafari
                     Check("agent can be overridden", named == "\"Custom/1.0\"", named);
                     Store.Data.UserAgent = null;
 
+                    {
+                        const string facts = "(() => { const f = document.querySelector('textarea[name=q], input[name=q]'); if (!f) return 'no field ' + location.href.slice(0,70); const d = e => { const s = getComputedStyle(e); return e.tagName + '.' + e.className + ' outline=' + s.outlineStyle + ' ' + s.outlineWidth + ' ' + s.outlineColor + ' border=' + s.borderTopWidth + ' ' + s.borderTopStyle + ' ' + s.borderTopColor + ' radius=' + s.borderTopLeftRadius + ' h=' + e.offsetHeight + ' shadow=' + s.boxShadow; }; f.focus(); return d(f) + ' || ' + d(f.parentElement) + ' || ' + d(f.parentElement.parentElement) + ' || ' + location.href.slice(0,90); })()";
+                        var g = w.NewTab("https://www.google.com/?hl=ru", true);
+                        await Wait(() => !g.Loading && g.Core != null, 20);
+                        await Task.Delay(3000);
+                        await g.Core.ExecuteScriptAsync("(() => { const f = document.querySelector('input[name=q], textarea[name=q]'); f.value = 'привет'; f.form.submit(); })()");
+                        await Task.Delay(7000);
+                        g.View.Focus();
+                        var info = await g.Core.ExecuteScriptAsync(facts);
+                        Check("google results probe", true, info);
+                        await Task.Delay(600);
+                        Shot("google-results", w);
+                    }
                     // ссылка из другой программы приходит в уже открытое окно
                     Single.Listen(w.Dispatcher, Single.Open);
                     await Task.Delay(300);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
 
@@ -7,11 +7,8 @@ namespace MacSafari
     /// <summary>Что получает каждая новая вкладка: имя браузера (User-Agent) и полосы прокрутки, как в macOS.</summary>
     public partial class BrowserWindow
     {
-        /// <summary>
-        /// Safari на Mac. Версия 18.6, а не 15.6.1 из Catalina: старому Safari Google и другие отдают
-        /// старые страницы. Другую строку можно задать в настройках.
-        /// </summary>
-        internal const string SafariAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15";
+        /// <summary>Safari 15.6.1 — последний для Catalina. Google отдаёт ему прежнюю, старую главную. Другую строку можно задать в настройках.</summary>
+        internal const string SafariAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6.1 Safari/605.1.15";
 
         // Полоса прокрутки macOS лежит поверх страницы и видна только во время прокрутки. Стилями Chromium
         // такого не сделать, поэтому родная полоса убирается (в слое: свои полосы сайтов остаются главнее),
