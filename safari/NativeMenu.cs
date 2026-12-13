@@ -73,11 +73,7 @@ namespace MacSafari
 
             (string, Action, Func<bool>)? Item_(string text, Action run, Func<bool> isChecked = null) => (text, run, isChecked);
 
-            Menu("Safari",
-                Item_("Настройки…\tCtrl+,", () => Prefs.Show(this)),
-                Item_("Очистить историю…", () => ClearHistory()),
-                null,
-                Item_("Завершить Safari", () => Application.Current.Shutdown()));
+            // меню с названием программы MyDockFinder добавляет сам: своё дало бы второе «Safari»
             Menu("Файл",
                 Item_("Новое окно\tCtrl+N", () => new BrowserWindow().Show()),
                 Item_("Новое частное окно\tCtrl+Shift+N", () => new BrowserWindow(true).Show()),
@@ -87,7 +83,10 @@ namespace MacSafari
                 Item_("Закрыть окно\tCtrl+Shift+W", Close),
                 Item_("Закрыть вкладку\tCtrl+W", CloseKey),
                 null,
-                Item_("Напечатать…\tCtrl+P", () => current.Core?.ShowPrintUI()));
+                Item_("Напечатать…\tCtrl+P", () => current.Core?.ShowPrintUI()),
+                null,
+                Item_("Настройки…\tCtrl+,", () => Prefs.Show(this)),
+                Item_("Завершить Safari", () => Application.Current.Shutdown()));
             Menu("Правка",
                 Item_("Скопировать ссылку", () => { if (!current.StartPage) Clipboard.SetText(current.Url); }),
                 Item_("Найти…\tCtrl+F", ShowFind));
@@ -110,7 +109,9 @@ namespace MacSafari
                 Item_("Вперёд\tCtrl+]", () => current.Core?.GoForward()),
                 Item_("Начальная страница", Home),
                 null,
-                Item_("Открыть закрытую вкладку\tCtrl+Shift+T", Reopen));
+                Item_("Открыть закрытую вкладку\tCtrl+Shift+T", Reopen),
+                null,
+                Item_("Очистить историю…", () => ClearHistory()));
             Menu("Закладки",
                 Item_("Показать закладки", () => ShowSidebar(false)),
                 Item_("Добавить закладку…\tCtrl+D", AddFavorite));
