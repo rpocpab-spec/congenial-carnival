@@ -19,11 +19,12 @@ jobs:
           "files=$n failed=$bad" | Tee-Object ci-cursors\log.txt
           $key = 'HKCU:\Control Panel\Cursors'
           $before = (Get-ItemProperty $key).Arrow
-          cmd /c '"cursorpack\Включить курсоры Mac.bat"'
+          $bats = Get-ChildItem cursorpack\*.bat; $on = $bats | Where-Object { (Get-Content $_.FullName -Raw) -notmatch '-Restore' }; $back = $bats | Where-Object { (Get-Content $_.FullName -Raw) -match '-Restore' }
+          & $on.FullName
           "on: Arrow=$((Get-ItemProperty $key).Arrow) Wait=$((Get-ItemProperty $key).Wait)" | Tee-Object -Append ci-cursors\log.txt
-          cmd /c '"cursorpack\Вернуть обычные курсоры.bat"'
+          & $back.FullName
           "restored: $((Get-ItemProperty $key).Arrow -eq $before) Arrow=$((Get-ItemProperty $key).Arrow)" | Tee-Object -Append ci-cursors\log.txt
-          Remove-Item cursorpack\backup.json
+          Remove-Item cursorpack\backup.json -ErrorAction SilentlyContinue
           if ($bad) { exit 1 }
       - name: Commit results
         shell: bash
