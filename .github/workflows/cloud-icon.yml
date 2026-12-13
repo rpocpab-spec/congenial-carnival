@@ -1,0 +1,24 @@
+name: cloud-icon
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/cloud-icon.yml']
+permissions:
+  contents: write
+jobs:
+  find:
+    runs-on: macos-13
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find iCloud artwork in the system
+        run: |
+          mkdir -p out/cloud
+          sudo find /System/Library /System/Applications -iname '*.icns' 2>/dev/null | grep -i cloud | head -30 > out/cloud/list.txt || true
+          n=0
+          while read -r f; do n=$((n+1)); sips -s format png -Z 256 "$f" --out "out/cloud/$n-$(basename "$f" .icns).png" >/dev/null 2>&1 || true; done < out/cloud/list.txt
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add out/cloud
+          git commit -m "cloud icon [skip ci]" || true
+          git pull --rebase && git push
