@@ -140,6 +140,20 @@ namespace MacSafari
         }
 
         /// <summary>Значок-шаблон, залитый цветом (синий динамик, включённый Reader).</summary>
+        /// <summary>Тот же значок, но белый — для тёмного поля частного окна.</summary>
+        public static Image White(Image icon)
+        {
+            var src = new FormatConvertedBitmap((BitmapSource)icon.Source, PixelFormats.Bgra32, null, 0);
+            var data = new byte[src.PixelWidth * src.PixelHeight * 4];
+            src.CopyPixels(data, src.PixelWidth * 4, 0);
+            for (int i = 0; i < data.Length; i += 4) data[i] = data[i + 1] = data[i + 2] = 255;
+            var white = BitmapSource.Create(src.PixelWidth, src.PixelHeight, 96, 96, PixelFormats.Bgra32, null, data, src.PixelWidth * 4);
+            white.Freeze();
+            icon.Source = white;
+            icon.Opacity = Math.Min(1, icon.Opacity + 0.2);
+            return icon;
+        }
+
         public static FrameworkElement Tint(string name, Brush color, double width, double height) =>
             new System.Windows.Shapes.Rectangle { Width = width, Height = height, Fill = color, OpacityMask = new ImageBrush(Image(name)) { Stretch = Stretch.Uniform }, IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
 

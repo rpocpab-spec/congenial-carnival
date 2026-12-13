@@ -328,6 +328,7 @@ namespace MacSafari
                     await Wait(() => priv.current.Title == "Частная");
                     Check("private window loads", priv.current.Title == "Частная", priv.current.Title);
                     Check("private page stays out of history", !Store.Data.History.Any(h => h.Title == "Частная"));
+                    Shot("24-private", priv);
                     priv.Close();
                 }
                 catch (Exception ex) { Check("exception", false, ex.ToString()); }

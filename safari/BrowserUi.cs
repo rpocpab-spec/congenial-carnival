@@ -25,6 +25,10 @@ namespace MacSafari
         Grid progressClip;
         MacButton reload, sound, reader;
         Image magnifier;
+
+        // частное окно в Safari отличается тёмной адресной строкой с белым текстом
+        string FieldArt(string state) => (isPrivate ? "field_private_" : "field_") + state;
+        Image FieldIcon(Image icon) => isPrivate ? Ui.White(icon) : icon;
         internal Popup suggestions;
         readonly StackPanel suggestionList = new StackPanel();
         List<Link> found = new List<Link>();
@@ -48,7 +52,8 @@ namespace MacSafari
             foreach (var b in new[] { downloadsButton, share, grid }) { b.Margin = new Thickness(8, 0, 0, 0); rightButtons.Children.Add(b); }
 
             address = new TextBox { BorderThickness = new Thickness(0), Background = Brushes.Transparent, FontSize = 13, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 22, 0), Opacity = 0, Padding = new Thickness(0), RenderTransform = slide };
-            var hint = Ui.Text(Placeholder, 13, Ui.Tertiary);
+            var hint = Ui.Text(Placeholder, 13, isPrivate ? Ui.Rgb(0x99FFFFFF) : Ui.Tertiary);
+            if (isPrivate) address.Foreground = address.CaretBrush = Brushes.White;
             hint.Margin = new Thickness(23, 0, 0, 0); hint.IsHitTestVisible = false; hint.Visibility = Visibility.Collapsed;
             address.TextChanged += (s, e) => hint.Visibility = address.IsKeyboardFocused && address.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             address.IsKeyboardFocusedChanged += (s, e) => hint.Visibility = address.IsKeyboardFocused && address.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -59,11 +64,11 @@ namespace MacSafari
             progressClip = new Grid { IsHitTestVisible = false, ClipToBounds = true, Margin = new Thickness(1, 1, 1, 0) };
             progressClip.Children.Add(progress);
 
-            magnifier = Ui.Icon("SearchMagGlassTemplate", 0.45);
+            magnifier = FieldIcon(Ui.Icon("SearchMagGlassTemplate", 0.45));
             magnifier.Width = 11; magnifier.Height = 11;
             magnifier.HorizontalAlignment = HorizontalAlignment.Left; magnifier.Margin = new Thickness(6, 0, 0, 0);
 
-            var readerIcon = Ui.Icon("SmartSearchFieldReader", 0.75);
+            var readerIcon = FieldIcon(Ui.Icon("SmartSearchFieldReader", 0.75));
             reader = Ui.Button(readerIcon, 22, ToggleReader, "Показать режим Reader", true);
             reader.Height = 18; reader.HorizontalAlignment = HorizontalAlignment.Left; reader.Margin = new Thickness(2, 0, 0, 0); reader.Visibility = Visibility.Collapsed;
 
@@ -72,7 +77,7 @@ namespace MacSafari
             sound = Ui.Button(null, 20, () => { if (current?.Core != null) current.Core.IsMuted = !current.Core.IsMuted; }, "Выключить звук", true);
             sound.Height = 18; sound.HorizontalAlignment = HorizontalAlignment.Right; sound.Margin = new Thickness(0, 0, 23, 0); sound.Visibility = Visibility.Collapsed;
 
-            fieldBack = new Slice("field_n");
+            fieldBack = new Slice(FieldArt("n"));
             ring = new Border { BorderThickness = new Thickness(3), BorderBrush = Ui.Rgb(0x803B99FC), CornerRadius = new CornerRadius(6), Margin = new Thickness(-3), IsHitTestVisible = false, Opacity = 0 };
             field = new Grid { Height = 22, Width = 343, Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center };
             foreach (var e in new UIElement[] { fieldBack, progressClip, shown, hint, address, magnifier, reader, sound, reload, ring }) field.Children.Add(e);
@@ -147,7 +152,7 @@ namespace MacSafari
             shown.Visibility = Visibility.Hidden;
             magnifier.Visibility = Visibility.Visible;
             reader.Visibility = Visibility.Collapsed;
-            fieldBack.Source = "field_focus";
+            fieldBack.Source = FieldArt("focus");
             if (address.Text != url) address.Text = url;
             suggestions.IsOpen = false;
             address.SelectAll();
@@ -235,31 +240,31 @@ namespace MacSafari
             if (!editing)
             {
                 address.Opacity = 0;
-                fieldBack.Source = IsActive ? "field_n" : "field_off";
+                fieldBack.Source = FieldArt(IsActive ? "n" : "off");
                 shown.Visibility = Visibility.Visible;
                 magnifier.Visibility = t.StartPage ? Visibility.Visible : Visibility.Collapsed;
                 shown.Children.Clear();
                 if (t.StartPage)
                 {
                     shown.HorizontalAlignment = HorizontalAlignment.Left; shown.Margin = new Thickness(23, 0, 0, 0);
-                    shown.Children.Add(Ui.Text(Placeholder, 13, Ui.Tertiary));
+                    shown.Children.Add(Ui.Text(Placeholder, 13, isPrivate ? Ui.Rgb(0x99FFFFFF) : Ui.Tertiary));
                 }
                 else
                 {
                     shown.HorizontalAlignment = HorizontalAlignment.Center; shown.Margin = new Thickness(24, 0, 24, 0);
                     if (t.Url.StartsWith("https:"))
                     {
-                        var i = Ui.Icon("SmartSearchFieldLock", 0.45); i.Width = 8; i.Height = 10; i.Margin = new Thickness(0, 0, 4, 0);
+                        var i = FieldIcon(Ui.Icon("SmartSearchFieldLock", 0.45)); i.Width = 8; i.Height = 10; i.Margin = new Thickness(0, 0, 4, 0);
                         shown.Children.Add(i);
                     }
-                    var host = Ui.Text(Host(t.Url), 13);
+                    var host = Ui.Text(Host(t.Url), 13, isPrivate ? Brushes.White : null);
                     host.MaxWidth = Math.Max(40, field.Width - 80);
                     shown.Children.Add(host);
                 }
             }
             SetProgress(t);
             reload.Visibility = t.StartPage ? Visibility.Collapsed : Visibility.Visible;
-            reload.SetContent(Ui.Icon(t.Loading ? "StopButton" : "RefreshButton", 0.65));
+            reload.SetContent(FieldIcon(Ui.Icon(t.Loading ? "StopButton" : "RefreshButton", 0.65)));
             reader.Visibility = !editing && !t.StartPage && (t.ReaderAvailable || t.ReaderOn) ? Visibility.Visible : Visibility.Collapsed;
             reader.SetContent(t.ReaderOn ? Ui.Tint("SmartSearchFieldReader", Ui.Rgb(0xFF007AFF), 13, 10) : (UIElement)Ui.Icon("SmartSearchFieldReader", 0.75));
             var audio = !t.StartPage && t.Core != null && (t.Core.IsDocumentPlayingAudio || t.Core.IsMuted);
@@ -305,10 +310,10 @@ namespace MacSafari
         {
             var on = IsActive;
             var bar = (Border)toolbar.Parent;
-            bar.Background = isPrivate ? Ui.Rgb(0xFF4A484A) : on ? new LinearGradientBrush(Color.FromRgb(0xEC, 0xEC, 0xEC), Color.FromRgb(0xD4, 0xD4, 0xD4), 90) : (Brush)Ui.Rgb(0xFFF6F6F6);
+            bar.Background = on ? new LinearGradientBrush(Color.FromRgb(0xEC, 0xEC, 0xEC), Color.FromRgb(0xD4, 0xD4, 0xD4), 90) : (Brush)Ui.Rgb(0xFFF6F6F6);
             favBarBorder.Background = on ? Ui.Rgb(0xFFD4D4D4) : Ui.Rgb(0xFFF6F6F6);
             tabBarBorder.Background = on ? TabStrip.InactiveFill : Ui.Rgb(0xFFE3E3E3);
-            if (current != null && !address.IsKeyboardFocused) fieldBack.Source = on ? "field_n" : "field_off";
+            if (current != null && !address.IsKeyboardFocused) fieldBack.Source = FieldArt(on ? "n" : "off");
             UpdateTabs();
         }
 
@@ -446,6 +451,7 @@ namespace MacSafari
             {
                 (Store.Data.FavoritesBar ? "Скрыть строку избранного" : "Показать строку избранного", ToggleFavoritesBar),
                 (sidebar.Visibility == Visibility.Visible ? "Скрыть боковое меню" : "Показать боковое меню", ToggleSidebar),
+                ("Новое частное окно", () => new BrowserWindow(true).Show()),
                 ("Показать все вкладки", ToggleOverview),
                 ("Показать историю", () => ShowSidebar(true))
             });
