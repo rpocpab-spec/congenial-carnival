@@ -50,16 +50,15 @@ namespace MacExplorer
         [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
         [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
 
-        [DllImport("user32.dll")] static extern bool GetLayeredWindowAttributes(IntPtr h, out uint key, out byte alpha, out uint flags);
         [DllImport("user32.dll")] static extern int GetWindowRgnBox(IntPtr h, out RECT box);
         [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int DwmGetWindowInt(IntPtr h, int attr, out int value, int size);
 
         // MyDockFinder прячет окно на время своей анимации (сворачивание «джинном», открытие, закрытие)
         // и Windows об этом не сообщает, поэтому состояние окна проверяется само, каждый кадр
-        const int SettleMs = 450, OpenMs = 350;
+        const int SettleMs = 650, OpenMs = 600;
         System.Windows.Threading.DispatcherTimer watch;
         string state = "";
-        bool wasIconic;
+        bool wasHidden;
         DateTime showAt;
 
         static BitmapSource strong, weak;
@@ -120,7 +119,6 @@ namespace MacExplorer
             if (IsIconic(main)) return "iconic";
             if (!IsWindowVisible(main)) return "invisible";
             if (DwmGetWindowInt(main, 14, out var cloaked, 4) == 0 && cloaked != 0) return "cloaked " + cloaked;
-            if ((GetWindowLong(main, -20) & 0x00080000) != 0 && GetLayeredWindowAttributes(main, out _, out var alpha, out var flags) && (flags & 2) != 0 && alpha < 250) return "alpha " + alpha;
             if (GetWindowRgnBox(main, out _) == 1) return "empty region";
             return "";
         }
@@ -132,8 +130,8 @@ namespace MacExplorer
             if (now == "" && gripsShown && !IsWindowEnabled(main)) Place();
             if (now == "" && !gripsShown && Resizable && state == "" && IsWindowEnabled(main) && !IsZoomed(main)) Place();
             // после Dock окно ещё «летит» на место
-            if (IsIconic(main)) wasIconic = true;
-            else if (wasIconic) { wasIconic = false; showAt = DateTime.UtcNow.AddMilliseconds(SettleMs); }
+            if (now != "") wasHidden = true;
+            else if (wasHidden) { wasHidden = false; showAt = DateTime.UtcNow.AddMilliseconds(SettleMs); }
             if (now == "" && DateTime.UtcNow < showAt) now = "settling";
             if (now == state) return;
             state = now;

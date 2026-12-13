@@ -143,30 +143,20 @@ namespace MacExplorer
                 Check("soft shadow under the main window", Shadow.Of(w) is Shadow ms && ms.Handle != IntPtr.Zero);
                 Check("soft shadow under the info window", Shadow.Of(info) is Shadow fs && fs.Handle != IntPtr.Zero);
                 {
-                    // MyDockFinder прячет окно прозрачностью: тень обязана исчезнуть вместе с ним и вернуться
+                    // свернули: тень уходит сразу и возвращается только после анимации Dock
                     await Task.Delay(600);
                     var h = new System.Windows.Interop.WindowInteropHelper(info).Handle;
                     var sh = Shadow.Of(info).Handle;
                     var shBefore = ShadowProbe.IsWindowVisible(sh);
-                    var ex = ShadowProbe.GetWindowLong(h, -20);
-                    ShadowProbe.SetWindowLong(h, -20, ex | 0x80000);
-                    ShadowProbe.SetLayeredWindowAttributes(h, 0, 0, 2);
-                    await Task.Delay(200);
-                    var hidden = !ShadowProbe.IsWindowVisible(sh);
-                    File.AppendAllText(log, "note layered: style " + ShadowProbe.GetWindowLong(h, -20).ToString("X") + " set " + ShadowProbe.SetLayeredWindowAttributes(h, 0, 0, 2) + "\n");
-                    ShadowProbe.SetLayeredWindowAttributes(h, 0, 255, 2);
-                    ShadowProbe.SetWindowLong(h, -20, ex);
-                    await Task.Delay(200);
-                    var back = ShadowProbe.IsWindowVisible(sh);
                     info.WindowState = WindowState.Minimized;
                     await Task.Delay(400);
                     var away = !ShadowProbe.IsWindowVisible(sh);
                     info.WindowState = WindowState.Normal;
                     await Task.Delay(150);
                     var waits = !ShadowProbe.IsWindowVisible(sh);
-                    await Task.Delay(700);
+                    await Task.Delay(900);
                     var again = ShadowProbe.IsWindowVisible(sh);
-                    Check("shadow leaves and returns with its window " + shBefore + hidden + back + away + waits + again, shBefore && hidden && back && away && waits && again);
+                    Check("shadow leaves and returns with its window " + shBefore + away + waits + again, shBefore && away && waits && again);
                 }
                 info.Activate();
                 await Task.Delay(300);
