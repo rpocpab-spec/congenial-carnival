@@ -135,7 +135,7 @@ namespace MacSafari
                     await Task.Delay(50);
                     var rest = (System.Windows.Controls.Canvas)w.overview.Content;
                     var still = true;
-                    foreach (var child in rest.Children) still &= ((FrameworkElement)child).RenderTransform.Value.IsIdentity && ((FrameworkElement)child).Opacity == 1;
+                    foreach (FrameworkElement part in rest.Children) still &= part.RenderTransform.Value.IsIdentity && part.Opacity == 1;
                     Check("closing a tile keeps the overview still", still && w.overview.Visibility == Visibility.Visible && rest.Children.Count == w.tabs.Count + 1 && w.current == stayed, rest.Children.Count + " for " + w.tabs.Count);
                     w.ToggleOverview();
                     w.ShowSidebar(true);
