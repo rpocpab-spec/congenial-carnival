@@ -116,7 +116,7 @@ namespace MacSafari
                 Item_("Показать закладки", () => ShowSidebar(false)),
                 Item_("Добавить закладку…\tCtrl+D", AddFavorite));
             Menu("Окно",
-                Item_("Свернуть", () => WindowState = WindowState.Minimized),
+                Item_("Свернуть", () => Frost.Minimize(this)),
                 Item_("Развернуть", () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized),
                 null,
                 Item_("Предыдущая вкладка\tCtrl+Shift+Tab", () => Step(-1)),

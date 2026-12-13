@@ -50,7 +50,8 @@ namespace MacExplorer
             SideColumn.Width = new GridLength(settings.SidebarWidth);
 
             BtnClose.MouseLeftButtonUp += (s, e) => Close();
-            BtnMin.MouseLeftButtonUp += (s, e) => WindowState = WindowState.Minimized;
+            BtnMin.MouseLeftButtonUp += (s, e) => Frost.Minimize(this);
+            Frost.Attach(this, () => Translucent);
             BtnMax.MouseLeftButtonUp += (s, e) => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
             StateChanged += (s, e) => Root.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
 

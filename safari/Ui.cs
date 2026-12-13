@@ -261,7 +261,7 @@ namespace MacSafari
                 dots.Add((i, name));
             }
             Add("close", window.Close);
-            Add("min", () => window.WindowState = WindowState.Minimized);
+            Add("min", () => Frost.Minimize(window));
             Add("zoom", () => window.WindowState = window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
             row.MouseEnter += (s, e) => { over = true; Paint(); };
             row.MouseLeave += (s, e) => { over = false; Paint(); };

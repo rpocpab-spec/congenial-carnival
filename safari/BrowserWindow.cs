@@ -119,6 +119,8 @@ namespace MacSafari
             content.ClipToBounds = true;
             root.Children.Add(content);
             Content = root;
+            // страницы WebView2 рисуются поверх всего: на время снимка прячутся
+            Frost.Attach(this, () => translucent, hide => { if (!current.StartPage) current.View.Visibility = hide ? Visibility.Hidden : Visibility.Visible; });
 
             Activated += (s, e) => Paint();
             Deactivated += (s, e) => Paint();

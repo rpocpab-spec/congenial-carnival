@@ -104,6 +104,37 @@ namespace MacExplorer
                 w.WindowState = WindowState.Normal;
                 await Task.Delay(900);
                 Check("restore shows title row", w.Lights.Visibility == Visibility.Visible);
+                // снимок перед сворачиванием: выглядит так же, как живое окно, и убирается после возвращения
+                {
+                    var win = w;
+                    win.Activate();
+                    await Task.Delay(1500);
+                    System.Drawing.Bitmap Screen_()
+                    {
+                        var a = win.PointToScreen(new Point());
+                        var bitmap = new System.Drawing.Bitmap(400, 300);
+                        using (var g = System.Drawing.Graphics.FromImage(bitmap)) g.CopyFromScreen((int)a.X + 20, (int)a.Y + 60, 0, 0, bitmap.Size);
+                        return bitmap;
+                    }
+                    using var live = Screen_();
+                    await Frost.Freeze(win);
+                    await Task.Delay(500);
+                    using var still = Screen_();
+                    double diff = 0; int points = 0;
+                    for (int x = 0; x < 400; x += 4) for (int y = 0; y < 300; y += 4, points++)
+                    {
+                        var p = live.GetPixel(x, y); var q = still.GetPixel(x, y);
+                        diff += (Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B)) / 3.0;
+                    }
+                    Check("frozen picture looks like the live window", Frost.IsFrozen(win) && diff / points < 4 );
+                    await Frost.Thaw(win);
+                    Frost.Minimize(win);
+                    await Task.Delay(900);
+                    Check("minimize takes the picture along", win.WindowState == WindowState.Minimized && Frost.IsFrozen(win));
+                    win.WindowState = WindowState.Normal;
+                    await Task.Delay(1800);
+                    Check("picture is removed after restore", !Frost.IsFrozen(win));
+                }
                 // настоящий снимок экрана: за окном яркий фон, чтобы увидеть размытие
                 var behind = new Window { WindowStyle = WindowStyle.None, Left = 0, Top = 0, Width = 1024, Height = 560,
                     Background = new LinearGradientBrush(new GradientStopCollection { new GradientStop(Colors.Red, 0), new GradientStop(Colors.Lime, 0.15), new GradientStop(Colors.Blue, 0.3), new GradientStop(Colors.Yellow, 1) }, 90) };

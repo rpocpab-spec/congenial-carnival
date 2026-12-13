@@ -229,7 +229,7 @@ namespace MacExplorer
                 buttons.Add((dot, path, color, enabled));
             }
             Add(Color.FromRgb(0xFF, 0x5F, 0x57), "M3.5,3.5 L8.5,8.5 M8.5,3.5 L3.5,8.5", true, window.Close);
-            Add(Color.FromRgb(0xFE, 0xBC, 0x2E), "M2.5,6 L9.5,6", canMinimize, () => window.WindowState = WindowState.Minimized);
+            Add(Color.FromRgb(0xFE, 0xBC, 0x2E), "M2.5,6 L9.5,6", canMinimize, () => Frost.Minimize(window));
             Add(Color.FromRgb(0x28, 0xC8, 0x40), "M2.5,6 L9.5,6 M6,2.5 L6,9.5", canZoom, () => window.WindowState = window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized);
             void Paint()
             {

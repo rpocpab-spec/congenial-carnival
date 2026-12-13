@@ -100,7 +100,7 @@ namespace MacExplorer
                 Item_("Корзина", () => Open(Bin.Path)),
                 Item_("Переход к папке…\tCtrl+Shift+G", () => Try(GoToFolder)));
             Menu("Окна",
-                Item_("Свернуть", () => WindowState = WindowState.Minimized),
+                Item_("Свернуть", () => Frost.Minimize(this)),
                 Item_("Развернуть", () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized),
                 Item_("Новое окно", () => new MainWindow(Folder).Show()));
 
