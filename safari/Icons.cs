@@ -18,13 +18,13 @@ namespace MacSafari
     /// </summary>
     static class Icons
     {
-        const int Large = 48;
+        const int Large = 48, Enough = 120;
         static readonly Dictionary<string, ImageSource> cache = new Dictionary<string, ImageSource>();
         static readonly HashSet<string> asked = new HashSet<string>();
         static HttpClient http;
         public static event Action Changed;
 
-        static string Folder => Path.Combine(Store.Root, "icons");
+        static string Folder => Path.Combine(Store.Root, "icons2");
         static string FileFor(string host, bool small = false) => Path.Combine(Folder, string.Join("_", host.Split(Path.GetInvalidFileNameChars())) + (small ? ".small" : ".img"));
 
         /// <summary>Самый крупный кадр картинки (в .ico их несколько).</summary>
@@ -44,6 +44,22 @@ namespace MacSafari
         {
             try { return File.Exists(file) ? Decode(File.ReadAllBytes(file)) : null; }
             catch (IOException) { return null; }
+        }
+
+        /// <summary>Значок с прозрачными углами или мелкий: ему нужна белая плитка с полями.</summary>
+        public static bool NeedsTile(ImageSource icon)
+        {
+            if (!(icon is BitmapSource b)) return false;
+            if (b.PixelWidth < 82) return true;
+            var c = new FormatConvertedBitmap(b, PixelFormats.Bgra32, null, 0);
+            var pixel = new byte[4];
+            int clear = 0;
+            foreach (var (x, y) in new[] { (1, 1), (b.PixelWidth - 2, 1), (1, b.PixelHeight - 2), (b.PixelWidth - 2, b.PixelHeight - 2) })
+            {
+                c.CopyPixels(new System.Windows.Int32Rect(x, y, 1, 1), pixel, 4, 0);
+                if (pixel[3] < 200) clear++;
+            }
+            return clear >= 3;
         }
 
         public static ImageSource Get(string url)
@@ -85,6 +101,7 @@ namespace MacSafari
         {
             var site = "https://" + host;
             if (await Try(host, site + "/apple-touch-icon.png") || await Try(host, site + "/apple-touch-icon-precomposed.png")) return true;
+            // нашёлся только мелкий — ищем дальше в разметке страницы что-нибудь чётче
             try
             {
                 var html = await Client().GetStringAsync(site + "/");
@@ -92,7 +109,7 @@ namespace MacSafari
                     if (await Try(host, x)) return true;
             }
             catch (Exception) { }
-            return await Try(host, site + "/favicon.ico");
+            return await Try(host, site + "/favicon.ico") || Read(FileFor(host)) != null;
         }
 
         static string Attribute(string tag, string name)
@@ -121,7 +138,7 @@ namespace MacSafari
             return found.OrderByDescending(x => x.Rank).Select(x => x.Url).Distinct();
         }
 
-        /// <summary>Скачивает значок; true, если он крупный и больше искать нечего.</summary>
+        /// <summary>Скачивает значок; true, если он достаточно крупный и больше искать нечего.</summary>
         static async Task<bool> Try(string host, string url)
         {
             try
@@ -139,14 +156,14 @@ namespace MacSafari
             try
             {
                 var file = FileFor(host, !large);
-                if (!large && Read(file)?.PixelWidth >= picture.PixelWidth) return false;
+                if (Read(file)?.PixelWidth >= picture.PixelWidth) return false;
                 Directory.CreateDirectory(Folder);
                 File.WriteAllBytes(file, bytes);
             }
             catch (IOException) { return false; }
             if (large) cache[host] = picture;
             Changed?.Invoke();
-            return large;
+            return picture.PixelWidth >= Enough;
         }
     }
 }

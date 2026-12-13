@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -251,6 +251,7 @@ namespace MacSafari
 
         internal void Select(Tab t)
         {
+            var switched = current != null && current != t;
             if (current != null && current != t) { Snapshot(current); if (tabsAnimate) Anim.Set(progress, WidthProperty, 0); }
             if (current != t) HideFind();
             current = t;
@@ -259,6 +260,7 @@ namespace MacSafari
             address.Opacity = 0;
             foreach (var x in tabs) x.View.Visibility = x == t && !t.StartPage ? Visibility.Visible : Visibility.Hidden;
             Refresh(t);
+            if (switched && t.StartPage && tabsAnimate) Anim.FadeIn(startPage, 0.2);
             if (t.StartPage) Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusAddress));
         }
 
@@ -324,6 +326,7 @@ namespace MacSafari
 
         void IconsChanged()
         {
+            iconVersion++;
             if (current != null && current.StartPage) FillStartPage();
         }
 
@@ -360,6 +363,7 @@ namespace MacSafari
 
         async Task SnapshotAsync(Tab t)
         {
+            if (t.StartPage && startPicture != null && Math.Abs(startPicture.Width - startPage.ActualWidth) < 2) { t.Preview = startPicture; return; }
             // начальная страница — это наши элементы, её снимаем сами
             if (t.StartPage && startPage.Visibility == Visibility.Visible && startPage.ActualWidth > 1 && startPage.ActualHeight > 1)
             {
@@ -371,17 +375,22 @@ namespace MacSafari
                 var picture = new RenderTargetBitmap((int)(startPage.ActualWidth * k), Math.Max(1, (int)(startPage.ActualHeight * k)), 96, 96, PixelFormats.Pbgra32);
                 picture.Render(visual);
                 picture.Freeze();
-                t.Preview = picture;
+                t.Preview = startPicture = picture;
                 return;
             }
             if (t.StartPage || t.Core == null || t.View.Visibility != Visibility.Visible) return;
             try
             {
                 var ms = new MemoryStream();
-                await t.Core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, ms);
-                ms.Position = 0;
-                var b = new BitmapImage();
-                b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.StreamSource = ms; b.EndInit(); b.Freeze();
+                await t.Core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Jpeg, ms);
+                // распаковка в стороне, чтобы щелчок по вкладке не подлагивал
+                var b = await Task.Run(() =>
+                {
+                    ms.Position = 0;
+                    var picture = new BitmapImage();
+                    picture.BeginInit(); picture.CacheOption = BitmapCacheOption.OnLoad; picture.StreamSource = ms; picture.EndInit(); picture.Freeze();
+                    return picture;
+                });
                 t.Preview = b;
             }
             catch (Exception) { }

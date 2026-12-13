@@ -180,7 +180,11 @@ namespace MacSafari
                     // значки настоящих сайтов (нужен интернет, поэтому только сообщаем)
                     var got = new System.Collections.Generic.List<string>();
                     foreach (var host in new[] { "www.youtube.com", "www.google.com", "www.icloud.com", "ru.wikipedia.org", "github.com", "vk.com", "www.apple.com", "ya.ru" })
-                        got.Add(host + "=" + (await Icons.Find(host) ? "да" : "нет"));
+                        {
+                            await Icons.Find(host);
+                            var icon = Icons.Get("https://" + host + "/") as System.Windows.Media.Imaging.BitmapSource;
+                            got.Add(host + "=" + (icon == null ? "нет" : icon.PixelWidth + (Icons.NeedsTile(icon) ? " с полями" : "")));
+                        }
                     Check("site icons fetched (info)", true, string.Join(" ", got));
                     w.Home();
                     await Wait(() => false, 2);
@@ -202,6 +206,24 @@ namespace MacSafari
                     Shot("17-sidebar");
                     w.ToggleSidebar();
                     await Wait(() => false, 2);
+
+                    // под меню Windows не должна проступать белая линия поверх вкладок
+                    Prefs.Show(w);
+                    await Wait(() => false, 1);
+                    app.Windows.OfType<Prefs>().First().Close();
+                    w.Activate();
+                    var white = new System.Collections.Generic.List<string>();
+                    foreach (var step in new[] { 0, 1, 2 })
+                    {
+                        if (step > 0) { w.Width = 1000 + step * 37; w.Height = 640 + step * 11; }
+                        await Wait(() => false, 1);
+                        Shot("18-resized");
+                        using (var bmp = new System.Drawing.Bitmap(Path.Combine(outDir, "18-resized.png")))
+                            for (int y = 40; y < 61; y++)
+                                if (bmp.GetPixel(400, y).R > 250 && bmp.GetPixel(600, y).R > 250) white.Add(step + ":" + y);
+                    }
+                    w.Width = 1000; w.Height = 640;
+                    Check("no white line across the tabs", white.Count == 0, string.Join(" ", white));
 
                     Check("iCloud extension loads", ICloud.Status == "подключено", ICloud.Status + " " + ICloud.PopupUrl);
 

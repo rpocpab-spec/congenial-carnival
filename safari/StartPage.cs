@@ -29,11 +29,13 @@ namespace MacSafari
         {
             var box = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius) };
             var icon = Icons.Get(l.Url);
-            // только маленький favicon: кладём его по центру белой плитки, а не растягиваем
-            if (icon is System.Windows.Media.Imaging.BitmapSource small && small.PixelWidth < 48)
+            // значок без своего фона (или мелкий) кладём по центру белой плитки с полями, а не растягиваем
+            if (icon != null && Icons.NeedsTile(icon))
             {
+                var pixels = (icon as System.Windows.Media.Imaging.BitmapSource).PixelWidth;
+                var inner = size * (pixels < 48 ? 0.45 : 0.64);
                 box.Background = Brushes.White;
-                box.Child = new Image { Source = icon, Width = size * 0.5, Height = size * 0.5, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                box.Child = new Image { Source = icon, Width = inner, Height = inner, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                 return box;
             }
             if (icon != null)
@@ -94,8 +96,19 @@ namespace MacSafari
             return cell;
         }
 
+        string startKey;
+        int iconVersion;
+        ImageSource startPicture;
+
         void FillStartPage()
         {
+            string Key(IEnumerable<Link> links) => string.Join("\n", links.Select(x => x.Title + "|" + x.Url + (x.Children == null ? "" : "[" + Key(x.Children) + "]")));
+            var key = openFolder?.Title + "#" + iconVersion + Store.Data.MoreFavorites + Store.Data.MoreFrequent + "#" +
+                Key(Store.Data.Favorites.Concat(Store.EdgeBookmarks())) + "#" + Key(Store.Frequent(24));
+            // пересборка всех плиток при каждом переключении вкладок даёт рывок
+            if (key == startKey && startPage.Content != null) return;
+            startKey = key;
+            startPicture = null;
             var page = new StackPanel { Width = 672, Margin = new Thickness(20, 0, 20, 20), HorizontalAlignment = HorizontalAlignment.Center };
             void Section(string title, List<Link> links, bool? more, Action toggle, Action back = null)
             {
@@ -140,7 +153,7 @@ namespace MacSafari
             {
                 Section("Избранное", Store.Data.Favorites.Concat(Store.EdgeBookmarks()).ToList(), Store.Data.MoreFavorites,
                     () => { Store.Data.MoreFavorites = !Store.Data.MoreFavorites; Store.Save(); FillStartPage(); });
-                Section("Часто посещаемые", Store.Data.History.OrderByDescending(x => x.Visits).Take(Store.Data.MoreFrequent ? 24 : 12).ToList(), Store.Data.MoreFrequent,
+                Section("Часто посещаемые", Store.Frequent(Store.Data.MoreFrequent ? 24 : 12), Store.Data.MoreFrequent,
                     () => { Store.Data.MoreFrequent = !Store.Data.MoreFrequent; Store.Save(); FillStartPage(); });
             }
             startPage.Content = page;

@@ -19,6 +19,10 @@ namespace MacSafari
         [DllImport("user32.dll")] static extern bool SetMenu(IntPtr hwnd, IntPtr menu);
         [DllImport("user32.dll")] static extern int CheckMenuItem(IntPtr menu, int id, int flags);
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr DefWindowProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
+        [DllImport("gdi32.dll")] static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
+        [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr handle);
+
         const int FirstId = 0x200;
         readonly List<(Action Run, Func<bool> Checked)> commands = new List<(Action, Func<bool>)>();
         IntPtr menuBar;
@@ -108,7 +112,17 @@ namespace MacSafari
         {
             if (HideMenuPaint && (msg == 0x0091 || msg == 0x0092)) { handled = true; return (IntPtr)1; } // отрисовка строки меню и её пунктов
 
-            // WM_NCPAINT не перехватывать: без него Windows отключает свою рамку и поверх окна рисуется старый заголовок
+            // Windows сама рисует под строкой меню белую линию в один пиксель — она ложится поверх вкладок.
+            // Отдаём отрисовку рамки Windows, но с областью далеко за экраном: рамка DWM остаётся, линия не рисуется.
+            // (Просто проглотить WM_NCPAINT нельзя: тогда поверх окна появляется старый заголовок.)
+            if (msg == 0x0085)
+            {
+                var nothing = CreateRectRgn(-32000, -32000, -31999, -31999);
+                DefWindowProc(hwnd, msg, nothing, lParam);
+                DeleteObject(nothing);
+                handled = true;
+                return IntPtr.Zero;
+            }
             if (msg == 0x0117) RefreshMenu();                                   // WM_INITMENUPOPUP
             else if (msg == 0x00A5 && wParam.ToInt64() == 2) { handled = true; Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(ShowToolbarMenu)); }
             else if (msg == 0x0112 && (wParam.ToInt64() & 0xFFF0) == 0xF100) handled = true; // Alt не уводит ввод в скрытое меню

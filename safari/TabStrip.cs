@@ -46,6 +46,7 @@ namespace MacSafari
         sealed class Cell : Grid
         {
             public readonly Border Back = new Border { BorderThickness = new Thickness(1, 0, 0, 0), BorderBrush = Ui.Rgb(0xFFA4A4A4) };
+            public readonly Border Front = new Border { Margin = new Thickness(1, 0, 0, 0), Opacity = 0, IsHitTestVisible = false };
             public readonly Border Shade = new Border { Background = Ui.Rgb(0x0F000000), Opacity = 0, IsHitTestVisible = false };
             public readonly TextBlock Title = Ui.Text("", 12);
             public readonly Image Favicon = new Image { Width = 16, Height = 16, Margin = new Thickness(0, 0, 5, 0) };
@@ -64,6 +65,7 @@ namespace MacSafari
         {
             var c = new Cell { Height = 23 };
             c.Children.Add(c.Back);
+            c.Children.Add(c.Front);
             c.Children.Add(c.Shade);
             c.Middle.Children.Add(c.Star); c.Middle.Children.Add(c.Favicon); c.Middle.Children.Add(c.Title);
             c.Children.Add(c.Middle);
@@ -165,7 +167,10 @@ namespace MacSafari
                 var c = cells[t];
                 var on = t == window.current;
                 // цвета сняты с записи экрана Safari 13 на Catalina
-                c.Back.Background = !active ? Ui.Rgb(on ? 0xFFF6F6F6 : 0xFFE3E3E3) : on ? ActiveFill : InactiveFill;
+                c.Back.Background = !active ? Ui.Rgb(0xFFE3E3E3) : InactiveFill;
+                c.Front.Background = !active ? Ui.Rgb(0xFFF6F6F6) : ActiveFill;
+                if (c.Fresh || !animate) Anim.Set(c.Front, OpacityProperty, on ? 1 : 0);
+                else Anim.To(c.Front, OpacityProperty, on ? 1 : 0, 0.18);
                 if (on) Anim.Set(c.Shade, OpacityProperty, 0);
                 c.Title.Text = t.Pinned ? "" : t.Title;
                 c.Title.Foreground = Ui.Rgb(!active ? 0x66000000 : on ? 0xE6000000 : 0xC0000000);

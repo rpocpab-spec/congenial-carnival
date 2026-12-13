@@ -76,6 +76,18 @@ namespace MacSafari
             if (Data.History.Count > 3000) Data.History.RemoveRange(3000, Data.History.Count - 3000);
         }
 
+        static bool IsSearch(Uri u) =>
+            System.Text.RegularExpressions.Regex.IsMatch(u.Query, @"[?&](q|text|query|search_query|p|wd)=") &&
+            System.Text.RegularExpressions.Regex.IsMatch(u.Host + u.AbsolutePath, @"search|results|google\.|yandex\.|ya\.ru|duckduckgo|bing\.|yahoo|baidu|sorry");
+
+        /// <summary>«Часто посещаемые»: по одной плитке на сайт, куда заходили не раз; поисковые запросы не в счёт.</summary>
+        public static List<Link> Frequent(int count) =>
+            Data.History.Select(h => new { Link = h, Address = Uri.TryCreate(h.Url, UriKind.Absolute, out var u) ? u : null })
+                .Where(x => x.Address != null && !IsSearch(x.Address))
+                .GroupBy(x => x.Address.Host)
+                .Select(g => new { Visits = g.Sum(x => x.Link.Visits), Best = g.OrderByDescending(x => x.Link.Visits).First().Link })
+                .Where(x => x.Visits >= 2).OrderByDescending(x => x.Visits).Take(count).Select(x => x.Best).ToList();
+
         /// <summary>Bookmarks that iCloud for Windows keeps in Microsoft Edge (read only), with folders.</summary>
         public static List<Link> EdgeBookmarks()
         {
@@ -89,7 +101,12 @@ namespace MacSafari
                 {
                     if (!(node is Dictionary<string, object> d) || !d.TryGetValue("type", out var t)) return null;
                     var link = new Link { Title = d["name"] as string };
-                    if ("url".Equals(t)) link.Url = d["url"] as string;
+                    if ("url".Equals(t))
+                    {
+                        link.Url = d["url"] as string;
+                        // служебные закладки Edge («Новая вкладка» и т. п.) не показываем
+                        if (link.Url == null || !link.Url.StartsWith("http")) return null;
+                    }
                     else if (d.TryGetValue("children", out var c) && c is object[] kids)
                     {
                         link.Children = kids.Select(Walk).Where(x => x != null).ToList();
