@@ -1,3 +1,5 @@
-    0 Error(s)
     1 Warning(s)
+    2 Error(s)
 D:\a\congenial-carnival\congenial-carnival\app\MainWindow.xaml.cs(705,32): warning CS0108: 'MainWindow.Effect(DragEventArgs, string)' hides inherited member 'UIElement.Effect'. Use the new keyword if hiding was intended. [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]
+D:\a\congenial-carnival\congenial-carnival\app\SelfTest.cs(393,29): error CS0136: A local or parameter named 'menu' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]
+D:\a\congenial-carnival\congenial-carnival\app\SelfTest.cs(395,29): error CS0136: A local or parameter named 'row' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]
