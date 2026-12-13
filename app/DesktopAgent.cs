@@ -97,7 +97,7 @@ namespace MacExplorer
         static Window anchor;
         static IntPtr mouse, keys;
         static Hook mouseProc, keyProc;
-        static bool swallowUp;
+        static bool swallowUp, swallowLeft;
         static readonly List<Action> commands = new List<Action>();
 
         public static void Agent(Application app)
@@ -137,6 +137,7 @@ namespace MacExplorer
             UnhookWindowsHookEx(mouse);
             UnhookWindowsHookEx(keys);
             MenuWindow.CloseAll(false);
+            NotificationPanel.Dismiss();
             anchor?.Close();
         }
 
@@ -162,6 +163,30 @@ namespace MacExplorer
             return cls == "SysListView32" || cls == "SHELLDLL_DefView" || cls == "WorkerW" || cls == "Progman";
         }
 
+        [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+        [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+        [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
+        /// <summary>Чья строка меню вверху экрана (для проверки подменяется).</summary>
+        internal static string[] BarOwners = { "Dock_64", "Dock_32" };
+
+        /// <summary>Щелчок по значку списка: крайний справа в строке меню.</summary>
+        static bool OverListIcon(POINT p, out int barHeight)
+        {
+            barHeight = 0;
+            if (p.Y < 0 || p.Y > 80 || p.X < GetSystemMetrics(0) - 120) return false;
+            var root = GetAncestor(WindowFromPoint(p), 2);
+            if (!GetWindowRect(root, out var r)) return false;
+            var scale = Math.Max(1.0, GetDpiForWindow(root) / 96.0);
+            // строка меню — узкая полоса во всю ширину у верхнего края
+            if (r.Top > 0 || r.Bottom > 80 || r.Right - r.Left < GetSystemMetrics(0) * 0.9 || p.X < r.Right - 48 * scale || p.Y >= r.Bottom) return false;
+            GetWindowThreadProcessId(root, out var pid);
+            try { using var process = Process.GetProcessById((int)pid); if (!BarOwners.Contains(process.ProcessName, StringComparer.OrdinalIgnoreCase)) return false; }
+            catch (ArgumentException) { return false; }
+            barHeight = r.Bottom;
+            return true;
+        }
+
         static bool Held(int key) => (GetAsyncKeyState(key) & 0x8000) != 0;
 
         static IntPtr OnMouse(int code, IntPtr wParam, IntPtr lParam)
@@ -172,6 +197,15 @@ namespace MacExplorer
                 if (msg == 0x0201 || msg == 0x0204 || msg == 0x0207)
                 {
                     var m = (MOUSE)Marshal.PtrToStructure(lParam, typeof(MOUSE));
+                    // значок списка в правом углу строки меню MyDockFinder открывает наш центр уведомлений
+                    if (msg == 0x0201 && OverListIcon(m.Point, out int bar))
+                    {
+                        swallowLeft = true;
+                        Application.Current.Dispatcher.BeginInvoke(new Action(() => Safely(() => NotificationPanel.Toggle(bar))));
+                        return (IntPtr)1;
+                    }
+                    if (NotificationPanel.IsOpen && !NotificationPanel.Contains(m.Point.X, m.Point.Y))
+                        Application.Current.Dispatcher.BeginInvoke(new Action(NotificationPanel.Dismiss));
                     if (MenuWindow.IsOpen && !MenuWindow.Contains(m.Point.X, m.Point.Y))
                         Application.Current.Dispatcher.BeginInvoke(new Action(() => MenuWindow.CloseAll()));
                     // Shift, Ctrl и Alt оставляют обычное меню Windows
@@ -181,6 +215,7 @@ namespace MacExplorer
                         return (IntPtr)1;
                     }
                 }
+                else if (msg == 0x0202 && swallowLeft) { swallowLeft = false; return (IntPtr)1; }
                 else if (msg == 0x0205 && swallowUp)
                 {
                     swallowUp = false;
@@ -194,9 +229,9 @@ namespace MacExplorer
 
         static IntPtr OnKey(int code, IntPtr wParam, IntPtr lParam)
         {
-            if (code >= 0 && MenuWindow.IsOpen && Marshal.ReadInt32(lParam) == 0x1B)
+            if (code >= 0 && (MenuWindow.IsOpen || NotificationPanel.IsOpen) && Marshal.ReadInt32(lParam) == 0x1B)
             {
-                if ((int)wParam == 0x0100) Application.Current.Dispatcher.BeginInvoke(new Action(() => MenuWindow.CloseAll()));
+                if ((int)wParam == 0x0100) Application.Current.Dispatcher.BeginInvoke(new Action(() => { MenuWindow.CloseAll(); NotificationPanel.Dismiss(); }));
                 return (IntPtr)1;
             }
             return CallNextHookEx(keys, code, wParam, lParam);

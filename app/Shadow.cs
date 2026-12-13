@@ -33,7 +33,7 @@ namespace MacExplorer
             {
                 var w = (Window)s;
                 // прозрачные окна сами рисуют свои края и тень
-                if (w is Sheet || w is MenuWindow || w.AllowsTransparency || all.TryGetValue(w, out _) || new WindowInteropHelper(w).Handle == IntPtr.Zero) return;
+                if (w is Sheet || w is MenuWindow || w is NotificationPanel || w.AllowsTransparency || all.TryGetValue(w, out _) || new WindowInteropHelper(w).Handle == IntPtr.Zero) return;
                 all.Add(w, new Shadow(w));
             }));
         }

@@ -361,20 +361,20 @@ namespace MacExplorer
                 Check("default off", !DefaultManager.Enabled);
                 // меню рабочего стола: настоящая правая кнопка по пустому месту и по значку
                 {
-                    var shellApp = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application"));
-                    shellApp.GetType().InvokeMember("MinimizeAll", System.Reflection.BindingFlags.InvokeMethod, null, shellApp, null);
+                    var d_shellApp = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application"));
+                    d_shellApp.GetType().InvokeMember("MinimizeAll", System.Reflection.BindingFlags.InvokeMethod, null, d_shellApp, null);
                     await Task.Delay(1500);
-                    var testFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "проверка.txt");
-                    File.WriteAllText(testFile, "x");
+                    var d_testFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "проверка.txt");
+                    File.WriteAllText(d_testFile, "x");
                     DesktopAgent.Start(Application.Current.Dispatcher);
                     await Task.Delay(1500);
-                    var anchorWindow = MenuProbe.FindWindow(null, DesktopAgent.MenuTitle);
-                    var barTitles = MenuProbe.Titles(anchorWindow);
-                    Check("desktop menu bar " + barTitles, barTitles == "Файл,Правка,Вид,Переход,Окно,Справка");
-                    var area = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea;
+                    var d_anchorWindow = MenuProbe.FindWindow(null, DesktopAgent.MenuTitle);
+                    var d_barTitles = MenuProbe.Titles(d_anchorWindow);
+                    Check("desktop d_menu bar " + d_barTitles, d_barTitles == "Файл,Правка,Вид,Переход,Окно,Справка");
+                    var d_area = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea;
                     void Shoot(string name)
                     {
-                        using var bitmap = new System.Drawing.Bitmap(area.Width, area.Height);
+                        using var bitmap = new System.Drawing.Bitmap(d_area.Width, d_area.Height);
                         using (var g = System.Drawing.Graphics.FromImage(bitmap)) g.CopyFromScreen(0, 0, 0, 0, bitmap.Size);
                         bitmap.Save(Path.Combine(outDir, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
                     }
@@ -384,17 +384,17 @@ namespace MacExplorer
                         MenuProbe.mouse_event(8, 0, 0, 0, IntPtr.Zero); await Task.Delay(100);
                         MenuProbe.mouse_event(16, 0, 0, 0, IntPtr.Zero); await Task.Delay(900);
                     }
-                    await Right(area.Width / 2, area.Height / 3);
+                    await Right(d_area.Width / 2, d_area.Height / 3);
                     Check("right click on the desktop opens our menu", MenuWindow.Windows.Count == 1);
                     Shoot("desktop-menu");
                     if (MenuWindow.Windows.Count > 0)
                     {
                         // навести на «Сортировать по»: открывается вложенное меню
-                        var menu = MenuWindow.Windows[0];
-                        var panel = (System.Windows.Controls.StackPanel)menu.Content;
-                        var row = (FrameworkElement)panel.Children[8];
-                        var at = row.PointToScreen(new Point(40, row.ActualHeight / 2));
-                        MenuProbe.SetCursorPos((int)at.X, (int)at.Y); MenuProbe.mouse_event(1, 1, 0, 0, IntPtr.Zero);
+                        var d_menu = MenuWindow.Windows[0];
+                        var d_panel = (System.Windows.Controls.StackPanel)d_menu.Content;
+                        var d_row = (FrameworkElement)d_panel.Children[8];
+                        var d_at = d_row.PointToScreen(new Point(40, d_row.ActualHeight / 2));
+                        MenuProbe.SetCursorPos((int)d_at.X, (int)d_at.Y); MenuProbe.mouse_event(1, 1, 0, 0, IntPtr.Zero);
                         await Task.Delay(700);
                         Check("submenu opens on hover", MenuWindow.Windows.Count == 2);
                         Shoot("desktop-submenu");
@@ -402,22 +402,56 @@ namespace MacExplorer
                     MenuProbe.keybd_event(0x1B, 0, 0, IntPtr.Zero); MenuProbe.keybd_event(0x1B, 0, 2, IntPtr.Zero);
                     await Task.Delay(700);
                     Check("escape closes the menu", !MenuWindow.IsOpen);
-                    var spot = MenuProbe.IconPoint("проверка");
-                    Check("desktop icon is found " + spot, spot != null);
-                    if (spot != null)
+                    var d_spot = MenuProbe.IconPoint("проверка");
+                    Check("desktop icon is found " + d_spot, d_spot != null);
+                    if (d_spot != null)
                     {
-                        await Right(spot.Value.X, spot.Value.Y);
-                        var texts = MenuWindow.Windows.Count == 1 ? MenuProbe.Texts(MenuWindow.Windows[0]) : "";
-                        Check("right click on an icon opens the file menu: " + texts, texts.Contains("Переместить в Корзину") && texts.Contains("Дублировать"));
+                        await Right(d_spot.Value.X, d_spot.Value.Y);
+                        var d_texts = MenuWindow.Windows.Count == 1 ? MenuProbe.Texts(MenuWindow.Windows[0]) : "";
+                        Check("right click on an icon opens the file d_menu: " + d_texts, d_texts.Contains("Переместить в Корзину") && d_texts.Contains("Дублировать"));
                         Shoot("desktop-file-menu");
                         // щелчок мимо закрывает
-                        MenuProbe.SetCursorPos(area.Width - 40, area.Height / 2); await Task.Delay(100);
+                        MenuProbe.SetCursorPos(d_area.Width - 40, d_area.Height / 2); await Task.Delay(100);
                         MenuProbe.mouse_event(2, 0, 0, 0, IntPtr.Zero); MenuProbe.mouse_event(4, 0, 0, 0, IntPtr.Zero);
                         await Task.Delay(700);
                         Check("click outside closes the menu", !MenuWindow.IsOpen);
                     }
+                    // центр уведомлений: своя база того же вида, что у Windows
+                    {
+                        var d_dbPath = Path.Combine(root, "wpn.db");
+                        Notifications.sqlite3_open_v2(Notifications.Utf(d_dbPath), out var d_db, 6, IntPtr.Zero);
+                        void Sql(string sql) { Notifications.sqlite3_prepare_v2(d_db, Notifications.Utf(sql), -1, out var q, IntPtr.Zero); Notifications.sqlite3_step(q); Notifications.sqlite3_finalize(q); }
+                        Sql("create table NotificationHandler(RecordId integer primary key, PrimaryId text)");
+                        Sql("create table Notification(Id integer primary key, HandlerId integer, Type text, Payload blob, ArrivalTime integer)");
+                        Sql("insert into NotificationHandler values(1,'Microsoft.ScreenSketch_8wekyb3d8bbwe!App'),(2,'Claude')");
+                        var d_now = DateTime.Now.ToFileTime();
+                        Sql("insert into Notification values(1,1,'toast','<toast><visual><binding><text>Снимок экрана скопирован в буфер обмена</text><text>Автоматически сохраняется в папке снимков</text></binding></visual></toast>'," + d_now + ")");
+                        Sql("insert into Notification values(2,2,'toast','<toast><visual><binding><text>Claude</text><text>Ответ готов</text></binding></visual></toast>'," + (d_now - 36000000000L) + ")");
+                        Notifications.sqlite3_close(d_db);
+                        Notifications.Database = d_dbPath;
+                        Notifications.HiddenFile = Path.Combine(root, "hidden.txt");
+                        var d_notes = Notifications.Read();
+                        Check("notifications are read " + d_notes.Count, d_notes.Count == 2 && d_notes[0].Title.StartsWith("Снимок"));
+                        NotificationPanel.Toggle(30);
+                        await Task.Delay(1500);
+                        Check("notification d_panel opens", NotificationPanel.IsOpen);
+                        Shoot("notifications");
+                        Notifications.Hide(d_notes.Take(1));
+                        Check("removed notification stays removed", Notifications.Read().Count == 1);
+                        var d_tabs = (System.Windows.Controls.Grid)((System.Windows.Controls.DockPanel)((System.Windows.Controls.Border)NotificationPanel.Current.Content).Child).Children[0];
+                        var d_today = (FrameworkElement)d_tabs.Children[0];
+                        var d_at = d_today.PointToScreen(new Point(d_today.ActualWidth / 2, d_today.ActualHeight / 2));
+                        MenuProbe.SetCursorPos((int)d_at.X, (int)d_at.Y); await Task.Delay(200);
+                        MenuProbe.mouse_event(2, 0, 0, 0, IntPtr.Zero); MenuProbe.mouse_event(4, 0, 0, 0, IntPtr.Zero);
+                        await Task.Delay(800);
+                        Shoot("notifications-today");
+                        Check("click inside keeps the panel", NotificationPanel.IsOpen);
+                        MenuProbe.keybd_event(0x1B, 0, 0, IntPtr.Zero); MenuProbe.keybd_event(0x1B, 0, 2, IntPtr.Zero);
+                        await Task.Delay(900);
+                        Check("escape closes the panel", !NotificationPanel.IsOpen);
+                    }
                     DesktopAgent.End();
-                    File.Delete(testFile);
+                    File.Delete(d_testFile);
                 }
             }
             catch (Exception ex) { failed++; File.AppendAllText(log, "CRASH " + ex + "\n"); }
