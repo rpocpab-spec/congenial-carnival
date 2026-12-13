@@ -19,9 +19,10 @@ ok   preferences window opens
 ok   extension from Edge is listed with its translated name 
 ok   extension turns on 
 ok   extension turns off 
-ok   site icons fetched (info) www.youtube.com=да www.google.com=да www.icloud.com=да ru.wikipedia.org=да github.com=да vk.com=да www.apple.com=да ya.ru=да
+ok   site icons fetched (info) www.youtube.com=144 с полями www.google.com=128 с полями www.icloud.com=48 с полями ru.wikipedia.org=160 github.com=120 vk.com=256 с полями www.apple.com=152 ya.ru=180
 ok   toolbar menu opens on right click 
 ok   sidebar opens and the page stays visible 
+ok   no white line across the tabs 
 ok   iCloud extension loads подключено chrome-extension://piiiamjeimhbnemmkmhjacnapegofehg/popup.html
 ok   iCloud extension loads a second time подключено
 ok   private window loads Частная
