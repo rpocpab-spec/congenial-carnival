@@ -37,7 +37,7 @@ namespace MacSafari
         readonly Grid tabBar = new Grid();
         readonly Border tabBarBorder, favBarBorder, sidebar;
         readonly StackPanel favBar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 8, 0) };
-        readonly Grid content = new Grid { Background = Brushes.White };
+        internal readonly Grid content = new Grid { Background = Brushes.White };
         readonly Grid pages = new Grid();
         internal readonly ScrollViewer startPage = Ui.Scroll();
         internal readonly ScrollViewer overview = Ui.Scroll();

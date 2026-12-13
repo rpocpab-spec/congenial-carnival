@@ -411,7 +411,7 @@ namespace MacSafari
             try
             {
                 var data = new System.IO.MemoryStream();
-                var capture = t.Core.CapturePreviewAsync(Microsoft.Web.WebView2.Core.jpeg ? Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Jpeg : Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, data);
+                var capture = t.Core.CapturePreviewAsync(jpeg ? Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Jpeg : Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, data);
                 if (await System.Threading.Tasks.Task.WhenAny(capture, System.Threading.Tasks.Task.Delay(patience)) != capture) return null;
                 await capture;
                 data.Position = 0;
