@@ -74,8 +74,8 @@ namespace MacExplorer
                 {
                     w.SetSidebarSize(size);
                     await Task.Delay(300);
-                    var row = w.Sidebar.Items.Cast<System.Windows.Controls.ListBoxItem>().First(li => li.Tag is string);
-                    Check("sidebar size " + size, row.ActualHeight == MainWindow.SidebarSizes[size].Row, row.ActualHeight.ToString());
+                    var item = w.Sidebar.Items.Cast<System.Windows.Controls.ListBoxItem>().First(li => li.Tag is string);
+                    Check("sidebar size " + size + " " + item.ActualHeight, item.ActualHeight == MainWindow.SidebarSizes[size].Row);
                     Shot(w, Path.Combine(outDir, "sidebar" + size + ".png"));
                 }
                 w.SetSidebarSize(keep);
