@@ -275,6 +275,8 @@ namespace MacSafari
                     Shot("21-own-tile");
                     var editor = new TileEditor(tile, () => { }) { Owner = w };
                     editor.Show();
+                    await Task.Delay(600);
+                    Check("other windows get the shadow too", Shadow.Of(editor) != null && Shadow.Of(editor).Handle != IntPtr.Zero);
                     await Wait(() => false, 1);
                     Shot("22-tile-editor", editor); editor.Close();
                     Tiles.Set(tile, tile.Title, "");
