@@ -29,6 +29,13 @@ namespace MacSafari
         {
             var box = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius) };
             var icon = Icons.Get(l.Url);
+            // только маленький favicon: кладём его по центру белой плитки, а не растягиваем
+            if (icon is System.Windows.Media.Imaging.BitmapSource small && small.PixelWidth < 48)
+            {
+                box.Background = Brushes.White;
+                box.Child = new Image { Source = icon, Width = size * 0.5, Height = size * 0.5, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                return box;
+            }
             if (icon != null)
             {
                 box.Background = new ImageBrush(icon) { Stretch = Stretch.UniformToFill };
@@ -57,7 +64,7 @@ namespace MacSafari
                 picture = new Border { Width = 82, Height = 82, CornerRadius = new CornerRadius(8), Background = Ui.Rgb(0xFFDAD9DC), Child = mini };
             }
             else picture = Picture(l, 82, 8);
-            var shadow = new Border { Width = 82, Height = 82, CornerRadius = new CornerRadius(8), Background = Brushes.White, Effect = new DropShadowEffect { Opacity = 0.2, ShadowDepth = 3, BlurRadius = 6, Direction = 270 } };
+            var shadow = new Border { Width = 82, Height = 82, CornerRadius = new CornerRadius(8), Background = Brushes.White, Effect = new DropShadowEffect { Opacity = 0.2, ShadowDepth = 3, BlurRadius = 6, Direction = 270 }, CacheMode = new BitmapCache(2) };
             var stack = new Grid { Width = 82, Height = 82 };
             stack.Children.Add(shadow); stack.Children.Add(picture);
             cell.Children.Add(stack);

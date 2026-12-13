@@ -39,14 +39,15 @@ namespace MacSafari
             {
                 var tab = tabs[i];
                 var r = CardRect(i, tabs.Count, width, out var w, out var h);
-                var picture = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(5), Background = tab.StartPage ? Ui.Rgb(0xFFD4D3D6) : Brushes.White, Effect = new DropShadowEffect { Opacity = 0.21, BlurRadius = 18, ShadowDepth = 7, Direction = 270 } };
+                var picture = new Border { Width = w, Height = h, CornerRadius = new CornerRadius(5), Background = tab.StartPage ? Ui.Rgb(0xFFD4D3D6) : Brushes.White };
+                var shade = new Border { CornerRadius = new CornerRadius(5), Background = Brushes.White, CacheMode = new BitmapCache(), Effect = new DropShadowEffect { Opacity = 0.21, BlurRadius = 18, ShadowDepth = 7, Direction = 270 } };
                 if (tab.Preview != null) picture.Background = new ImageBrush(tab.Preview) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Top };
                 var close = Ui.Button(Ui.Icon("TabCloseButton", 0.7), 19, null, null, true);
                 close.Height = 19; close.Background = Ui.Rgb(0xE6FFFFFF); close.HorizontalAlignment = HorizontalAlignment.Left; close.VerticalAlignment = VerticalAlignment.Top;
                 close.Margin = new Thickness(5); close.Opacity = 0;
                 close.Click += (s, e) => { e.Handled = true; CloseTab(tab); overview.Visibility = Visibility.Collapsed; if (tabs.Count > 0) ToggleOverview(); };
                 var face = new Grid { Width = w, Height = h };
-                face.Children.Add(picture); face.Children.Add(close);
+                face.Children.Add(shade); face.Children.Add(picture); face.Children.Add(close);
                 face.MouseEnter += (s, e) => Anim.To(close, OpacityProperty, 1, 0.16);
                 face.MouseLeave += (s, e) => Anim.To(close, OpacityProperty, 0, 0.16);
                 face.MouseLeftButtonUp += (s, e) => { if (!(e.OriginalSource is DependencyObject d && IsInside(d, close))) LeaveOverview(tab); };

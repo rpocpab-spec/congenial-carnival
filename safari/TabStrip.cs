@@ -38,7 +38,7 @@ namespace MacSafari
             ClipToBounds = true;
             Background = Brushes.Transparent;
             WindowChrome.SetIsHitTestVisibleInChrome(this, true);
-            SizeChanged += (s, e) => Arrange_(false);
+            SizeChanged += (s, e) => Arrange_(window.tabsAnimate && cells.Values.Any(c => c.Fresh));
             MouseLeave += (s, e) => { if (frozen > 0 && !dragging) { frozen = 0; Arrange_(true); } };
             MouseWheel += (s, e) => { scroll -= e.Delta / 2.0; Arrange_(true, false); };
         }
@@ -151,6 +151,9 @@ namespace MacSafari
             Arrange_(true);
         }
 
+        /// <summary>Строка скрыта: при следующем появлении разложить вкладки заново.</summary>
+        public void Reset() { foreach (var c in cells.Values) c.Fresh = true; }
+
         public void Update(bool animate)
         {
             foreach (var gone in cells.Keys.Where(t => !window.tabs.Contains(t)).ToList()) { Children.Remove(cells[gone]); cells.Remove(gone); }
@@ -191,6 +194,8 @@ namespace MacSafari
             if (frozen > 0 && normal > 0 && frozen * normal <= room) width = Math.Max(width > frozen ? frozen : width, MinWidth_);
             bool stacked = normal * width > room + 0.5;
             var currentIndex = tabs.IndexOf(window.current);
+            // строка только что появилась: прежняя вкладка сжимается, а не прилетает справа вместе с новой
+            bool appearing = tabs.All(t => cells[t].Fresh);
             if (stacked && follow && currentIndex >= pinned)
             {
                 var x = (currentIndex - pinned) * width;
@@ -224,8 +229,9 @@ namespace MacSafari
                     c.Fresh = false;
                     if (animate && tabs.Count > 1)
                     {
-                        Anim.Set(c, LeftProperty, total);
-                        c.Width = 0;
+                        bool was = appearing && t != window.current && !t.Pinned;
+                        Anim.Set(c, LeftProperty, was ? pinned * PinnedWidth : total);
+                        c.Width = was ? room : 0;
                     }
                     else { Anim.Set(c, LeftProperty, left); c.Width = w; continue; }
                 }

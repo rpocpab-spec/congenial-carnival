@@ -41,7 +41,7 @@ namespace MacSafari
         internal void ShowFind()
         {
             if (current.StartPage) return;
-            if (findBar.Visibility != Visibility.Visible) { findBar.Visibility = Visibility.Visible; Anim.To(findBar, HeightProperty, 31, 0.15, null, null, 0); }
+            if (findBar.Visibility != Visibility.Visible) findBar.Visibility = Visibility.Visible;
             Activate();
             findText.Focus(); Keyboard.Focus(findText);
             findText.SelectAll();
@@ -50,7 +50,7 @@ namespace MacSafari
         internal void HideFind()
         {
             if (findBar.Visibility != Visibility.Visible) return;
-            Anim.To(findBar, HeightProperty, 0, 0.15, null, () => findBar.Visibility = Visibility.Collapsed);
+            findBar.Visibility = Visibility.Collapsed;
             current?.Core?.ExecuteScriptAsync("getSelection().removeAllRanges()");
             current?.View.Focus();
         }

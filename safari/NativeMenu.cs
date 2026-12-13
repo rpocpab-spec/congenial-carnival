@@ -110,6 +110,7 @@ namespace MacSafari
 
             // WM_NCPAINT не перехватывать: без него Windows отключает свою рамку и поверх окна рисуется старый заголовок
             if (msg == 0x0117) RefreshMenu();                                   // WM_INITMENUPOPUP
+            else if (msg == 0x00A5 && wParam.ToInt64() == 2) { handled = true; Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(ShowToolbarMenu)); }
             else if (msg == 0x0112 && (wParam.ToInt64() & 0xFFF0) == 0xF100) handled = true; // Alt не уводит ввод в скрытое меню
             else if (msg == 0x0111 && lParam == IntPtr.Zero)                     // WM_COMMAND
             {

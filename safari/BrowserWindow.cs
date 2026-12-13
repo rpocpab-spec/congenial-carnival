@@ -104,6 +104,7 @@ namespace MacSafari
             content.Children.Add(overview);
             DockPanel.SetDock(BuildFindBar(), Dock.Top);
             root.Children.Add(findBar);
+            content.ClipToBounds = true;
             root.Children.Add(content);
             Content = root;
 
@@ -205,6 +206,7 @@ namespace MacSafari
                             var b = new BitmapImage();
                             b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.StreamSource = ms; b.EndInit(); b.Freeze();
                             t.Favicon = b;
+                            if (!isPrivate) Icons.OfferSmall(c.Source, ms.ToArray());
                         }
                     }
                     UpdateTabs();
@@ -329,8 +331,11 @@ namespace MacSafari
         {
             try
             {
-                var href = await t.Core.ExecuteScriptAsync("(function(){var l=document.querySelector('link[rel^=\\'apple-touch-icon\\']');return l?l.href:''})()");
-                if (href.Length > 2) Icons.Offer(t.Url, href.Trim('"'));
+                var json = await t.Core.ExecuteScriptAsync("(function(){return Array.from(document.querySelectorAll('link[rel~=icon],link[rel^=apple-touch-icon]'))" +
+                    ".map(function(l){return{h:l.href,r:(l.rel.indexOf('apple')==0?10000:0)+(parseInt(l.getAttribute('sizes'))||0)}}).filter(function(x){return !/\\.svg($|\\?)/.test(x.h)})" +
+                    ".sort(function(a,b){return b.r-a.r}).map(function(x){return x.h})})()");
+                var links = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<string[]>(json);
+                if (links != null && links.Length > 0) Icons.Offer(t.Url, links);
             }
             catch (Exception) { }
         }

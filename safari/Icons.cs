@@ -1,66 +1,152 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Net;
 using System.Net.Http;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace MacSafari
 {
-    /// <summary>Крупные значки сайтов для плиток начальной страницы (apple-touch-icon), с кэшем на диске.</summary>
+    /// <summary>
+    /// Значки сайтов для плиток начальной страницы, с кэшем на диске. Как и Safari, берёт крупный значок
+    /// сайта (apple-touch-icon); если его нет по обычному адресу, ищет ссылки в самой странице, а в крайнем
+    /// случае показывает маленький favicon на белой плитке.
+    /// </summary>
     static class Icons
     {
+        const int Large = 48;
         static readonly Dictionary<string, ImageSource> cache = new Dictionary<string, ImageSource>();
         static readonly HashSet<string> asked = new HashSet<string>();
         static HttpClient http;
         public static event Action Changed;
 
         static string Folder => Path.Combine(Store.Root, "icons");
-        static string FileFor(string host) => Path.Combine(Folder, string.Join("_", host.Split(Path.GetInvalidFileNameChars())) + ".img");
+        static string FileFor(string host, bool small = false) => Path.Combine(Folder, string.Join("_", host.Split(Path.GetInvalidFileNameChars())) + (small ? ".small" : ".img"));
 
-        static BitmapImage Decode(byte[] bytes)
+        /// <summary>Самый крупный кадр картинки (в .ico их несколько).</summary>
+        static BitmapSource Decode(byte[] bytes)
         {
             try
             {
-                var b = new BitmapImage();
-                b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.StreamSource = new MemoryStream(bytes); b.EndInit(); b.Freeze();
-                return b;
+                var d = BitmapDecoder.Create(new MemoryStream(bytes), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                var f = d.Frames.OrderByDescending(x => x.PixelWidth).ThenByDescending(x => x.Format.BitsPerPixel).First();
+                if (f.CanFreeze) f.Freeze();
+                return f;
             }
             catch (Exception) { return null; }
+        }
+
+        static BitmapSource Read(string file)
+        {
+            try { return File.Exists(file) ? Decode(File.ReadAllBytes(file)) : null; }
+            catch (IOException) { return null; }
         }
 
         public static ImageSource Get(string url)
         {
             if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || (u.Scheme != "https" && u.Scheme != "http")) return null;
             if (cache.TryGetValue(u.Host, out var i)) return i;
-            try { if (File.Exists(FileFor(u.Host))) return cache[u.Host] = Decode(File.ReadAllBytes(FileFor(u.Host))); }
-            catch (IOException) { }
-            if (!BrowserWindow.Silent) Fetch(u.Host, "https://" + u.Host + "/apple-touch-icon.png");
-            return null;
+            var large = Read(FileFor(u.Host));
+            if (large != null) return cache[u.Host] = large;
+            if (!BrowserWindow.Silent && asked.Add(u.Host)) { var ignored = Find(u.Host); }
+            return Read(FileFor(u.Host, true));
         }
 
-        /// <summary>Значок, о котором сообщила сама открытая страница.</summary>
-        public static void Offer(string pageUrl, string iconUrl)
+        /// <summary>Значки, о которых сообщила сама открытая страница.</summary>
+        public static async void Offer(string pageUrl, IEnumerable<string> iconUrls)
         {
-            if (Uri.TryCreate(pageUrl, UriKind.Absolute, out var u) && u.Scheme.StartsWith("http") && iconUrl.StartsWith("https://") && !File.Exists(FileFor(u.Host)))
-                Fetch(u.Host, iconUrl);
+            if (!Uri.TryCreate(pageUrl, UriKind.Absolute, out var u) || !u.Scheme.StartsWith("http") || File.Exists(FileFor(u.Host))) return;
+            foreach (var x in iconUrls.Take(4))
+                if (x.StartsWith("https://") && asked.Add(u.Host + " " + x) && await Try(u.Host, x)) return;
         }
 
-        static async void Fetch(string host, string url)
+        /// <summary>Значок вкладки, который браузер уже скачал: запасной вариант, когда крупного нет.</summary>
+        public static void OfferSmall(string pageUrl, byte[] png)
         {
-            if (!asked.Add(host + url)) return;
+            if (Uri.TryCreate(pageUrl, UriKind.Absolute, out var u) && u.Scheme.StartsWith("http")) Keep(u.Host, png, Decode(png));
+        }
+
+        static HttpClient Client()
+        {
+            if (http != null) return http;
+            http = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate })
+            { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 6_000_000 };
+            // как настоящий Safari: тогда сайты отдают ссылки на apple-touch-icon
+            http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0 Safari/605.1.15");
+            http.DefaultRequestHeaders.TryAddWithoutValidation("Accept-Language", "ru");
+            return http;
+        }
+
+        internal static async Task<bool> Find(string host)
+        {
+            var site = "https://" + host;
+            if (await Try(host, site + "/apple-touch-icon.png") || await Try(host, site + "/apple-touch-icon-precomposed.png")) return true;
             try
             {
-                if (http == null) http = new HttpClient { Timeout = TimeSpan.FromSeconds(10), MaxResponseContentBufferSize = 2_000_000 };
-                var bytes = await http.GetByteArrayAsync(url);
-                var picture = Decode(bytes);
-                if (picture == null || picture.PixelWidth < 48) return;
-                Directory.CreateDirectory(Folder);
-                File.WriteAllBytes(FileFor(host), bytes);
-                cache[host] = picture;
-                Changed?.Invoke();
+                var html = await Client().GetStringAsync(site + "/");
+                foreach (var x in Links(html, new Uri(site + "/")).Take(5))
+                    if (await Try(host, x)) return true;
             }
             catch (Exception) { }
+            return await Try(host, site + "/favicon.ico");
+        }
+
+        static string Attribute(string tag, string name)
+        {
+            var m = Regex.Match(tag, "\\s" + name + "\\s*=\\s*(\"([^\"]*)\"|'([^']*)'|([^\\s>]+))", RegexOptions.IgnoreCase);
+            return m.Success ? WebUtility.HtmlDecode(m.Groups[2].Value + m.Groups[3].Value + m.Groups[4].Value) : "";
+        }
+
+        /// <summary>Ссылки на значки в разметке: сначала apple-touch-icon, потом по убыванию размера.</summary>
+        internal static IEnumerable<string> Links(string html, Uri page)
+        {
+            var found = new List<(int Rank, string Url)>();
+            foreach (Match m in Regex.Matches(html, "<(link|meta)\\b[^>]*>", RegexOptions.IgnoreCase))
+            {
+                var tag = m.Value;
+                var rel = Attribute(tag, "rel").ToLowerInvariant();
+                string href = null;
+                int rank = 0;
+                if (rel.Contains("apple-touch-icon")) { href = Attribute(tag, "href"); rank = 10000; }
+                else if (rel.Split(' ').Contains("icon")) { href = Attribute(tag, "href"); }
+                else if (Attribute(tag, "itemprop") == "image") { href = Attribute(tag, "content"); rank = 100; }
+                if (string.IsNullOrEmpty(href) || href.StartsWith("data:") || href.Split('?')[0].EndsWith(".svg")) continue;
+                int.TryParse(Attribute(tag, "sizes").Split('x', 'X')[0], out var size);
+                if (Uri.TryCreate(page, href, out var full) && full.Scheme == "https") found.Add((rank + size, full.AbsoluteUri));
+            }
+            return found.OrderByDescending(x => x.Rank).Select(x => x.Url).Distinct();
+        }
+
+        /// <summary>Скачивает значок; true, если он крупный и больше искать нечего.</summary>
+        static async Task<bool> Try(string host, string url)
+        {
+            try
+            {
+                var bytes = await Client().GetByteArrayAsync(url);
+                return Keep(host, bytes, Decode(bytes));
+            }
+            catch (Exception) { return false; }
+        }
+
+        static bool Keep(string host, byte[] bytes, BitmapSource picture)
+        {
+            if (picture == null || picture.PixelWidth < 16 || Math.Abs(picture.PixelWidth - picture.PixelHeight) > picture.PixelWidth / 4) return false;
+            var large = picture.PixelWidth >= Large;
+            try
+            {
+                var file = FileFor(host, !large);
+                if (!large && Read(file)?.PixelWidth >= picture.PixelWidth) return false;
+                Directory.CreateDirectory(Folder);
+                File.WriteAllBytes(file, bytes);
+            }
+            catch (IOException) { return false; }
+            if (large) cache[host] = picture;
+            Changed?.Invoke();
+            return large;
         }
     }
 }

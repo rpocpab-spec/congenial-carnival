@@ -40,6 +40,8 @@ namespace MacSafari
         /// <summary>Плавно ведёт свойство к значению; в конце значение становится обычным, без «залипшей» анимации.</summary>
         public static void To(UIElement e, DependencyProperty p, double to, double seconds, IEasingFunction ease = null, Action done = null, double? from = null)
         {
+            // уже едет туда же — не перезапускаем, иначе движение дёргается при каждом обновлении
+            if (from == null && done == null && to.Equals(e.GetAnimationBaseValue(p))) return;
             var start = from ?? (double)e.GetValue(p);
             if (double.IsNaN(start)) start = to;
             var a = new DoubleAnimation(start, to, TimeSpan.FromSeconds(seconds)) { EasingFunction = ease ?? InOut };

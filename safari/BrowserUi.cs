@@ -267,9 +267,9 @@ namespace MacSafari
             if (audio) sound.SetContent(Ui.Tint(t.Core.IsMuted ? "SoundOff" : "SoundOn", t.Core.IsMuted ? Ui.Secondary : Ui.Rgb(0xFF007AFF), 16, 12));
             back.IsEnabled = !t.StartPage && t.Core != null && t.Core.CanGoBack;
             forward.IsEnabled = !t.StartPage && t.Core != null && t.Core.CanGoForward;
-            t.View.Visibility = !t.StartPage && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Hidden;
+            t.View.Visibility = !t.StartPage && !sliding && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Hidden;
             var wantStart = t.StartPage && overview.Visibility != Visibility.Visible;
-            if (wantStart && startPage.Visibility != Visibility.Visible) { openFolder = null; FillStartPage(); Anim.FadeIn(startPage, 0.2); }
+            if (wantStart && startPage.Visibility != Visibility.Visible) { openFolder = null; FillStartPage(); }
             startPage.Visibility = wantStart ? Visibility.Visible : Visibility.Collapsed;
             // под начальной страницей окно полупрозрачно, под сайтом — белое
             content.Background = translucent && (t.StartPage || overview.Visibility == Visibility.Visible) ? Brushes.Transparent : t.StartPage ? Ui.Rgb(0xFFC6C5C9) : Brushes.White;
@@ -311,7 +311,7 @@ namespace MacSafari
 
         // ---------------------------------------------------------------- tab bar
 
-        bool tabsAnimate;
+        internal bool tabsAnimate;
 
         void UpdateTabs()
         {
@@ -321,9 +321,8 @@ namespace MacSafari
             if (visible && !was)
             {
                 tabBarBorder.Visibility = Visibility.Visible;
-                if (IsLoaded) Anim.To(tabBarBorder, HeightProperty, 25, 0.15, null, () => tabBarBorder.Height = 25, 0);
             }
-            else if (!visible && was) tabBarBorder.Visibility = Visibility.Collapsed;
+            else if (!visible && was) { tabBarBorder.Visibility = Visibility.Collapsed; tabStrip.Reset(); }
             // с одной вкладкой «+» стоит в правом углу тулбара
             newTabButton.Visibility = visible ? Visibility.Collapsed : Visibility.Visible;
             rightButtons.Margin = new Thickness(0, 0, visible ? 8 : 33, 0);
@@ -365,15 +364,75 @@ namespace MacSafari
         void ToggleFavoritesBar()
         {
             Store.Data.FavoritesBar = !Store.Data.FavoritesBar; Store.Save();
-            favBarBorder.Visibility = Visibility.Visible;
-            if (Store.Data.FavoritesBar) Anim.To(favBarBorder, HeightProperty, 22, 0.15, null, null, 0);
-            else Anim.To(favBarBorder, HeightProperty, 0, 0.15, null, () => { favBarBorder.Height = 22; UpdateTabs(); }, 22);
+            UpdateTabs();
         }
 
         internal void ToggleSidebar()
         {
-            if (sidebar.Visibility == Visibility.Visible) Anim.To(sidebar, WidthProperty, 0, 0.2, null, () => sidebar.Visibility = Visibility.Collapsed);
+            if (sidebar.Visibility == Visibility.Visible) Slide(0, () => sidebar.Visibility = Visibility.Collapsed);
             else ShowSidebar(false);
+        }
+
+        bool sliding;
+
+        /// <summary>
+        /// Боковое меню выезжает плавно. Живую страницу каждый кадр не пересчитываем (это и даёт рывки):
+        /// на время движения вместо неё показывается её снимок.
+        /// </summary>
+        async void Slide(double width, Action done)
+        {
+            if (sliding) return;
+            sliding = true;
+            var from = sidebar.ActualWidth;
+            if (width > 0) from = 0;
+            var t = current;
+            Image still = null;
+            var picture = !t.StartPage && t.Core != null && overview.Visibility != Visibility.Visible ? await CaptureAsync(t) : null;
+            if (picture != null && t == current)
+            {
+                still = new Image { Source = picture, Width = content.ActualWidth, Height = content.ActualHeight, Stretch = Stretch.Fill, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+                content.Children.Insert(1, still);
+                t.View.Visibility = Visibility.Hidden;
+            }
+            Anim.To(sidebar, WidthProperty, width, 0.25, null, () =>
+            {
+                sliding = false;
+                done?.Invoke();
+                if (still != null) content.Children.Remove(still);
+                Refresh(current);
+            }, from);
+        }
+
+        async System.Threading.Tasks.Task<ImageSource> CaptureAsync(Tab t)
+        {
+            try
+            {
+                var data = new System.IO.MemoryStream();
+                var capture = t.Core.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, data);
+                if (await System.Threading.Tasks.Task.WhenAny(capture, System.Threading.Tasks.Task.Delay(400)) != capture) return null;
+                await capture;
+                data.Position = 0;
+                var b = new System.Windows.Media.Imaging.BitmapImage();
+                b.BeginInit(); b.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad; b.StreamSource = data; b.EndInit(); b.Freeze();
+                return b;
+            }
+            catch (Exception) { return null; }
+        }
+
+        /// <summary>Меню по правой кнопке на пустом месте панели инструментов.</summary>
+        internal ContextMenu toolbarMenu;
+        void ShowToolbarMenu()
+        {
+            toolbarMenu = Ui.Menu(
+                ("Настройки…  Ctrl+,", () => Prefs.Show(this)),
+                ("Расширения…", () => Prefs.Show(this, 5)),
+                null,
+                (Store.Data.FavoritesBar ? "Скрыть строку избранного" : "Показать строку избранного", ToggleFavoritesBar),
+                (sidebar.Visibility == Visibility.Visible ? "Скрыть боковое меню" : "Показать боковое меню", ToggleSidebar),
+                ("Показать все вкладки", ToggleOverview),
+                ("Показать историю", () => ShowSidebar(true)));
+            toolbarMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+            toolbarMenu.IsOpen = true;
         }
 
         internal void ShowSidebar(bool history)
@@ -381,7 +440,7 @@ namespace MacSafari
             sideHistory = history;
             var opening = sidebar.Visibility != Visibility.Visible;
             sidebar.Visibility = Visibility.Visible;
-            if (opening) Anim.To(sidebar, WidthProperty, 300, 0.2, null, null, 0);
+            if (opening) { sidebar.Width = 0; Slide(300, null); }
             sideList.Children.Clear();
             var head = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 10) };
             var a = Ui.Button(Ui.Text("Закладки", 11), 100, () => ShowSidebar(false));

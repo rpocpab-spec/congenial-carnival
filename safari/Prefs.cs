@@ -25,10 +25,11 @@ namespace MacSafari
             "<Path x:Name='m' Data='M3,7 L6,10 L11,3.5' Stroke='White' StrokeThickness='1.8' Visibility='Hidden'/></Grid><ContentPresenter VerticalAlignment='Center'/></StackPanel>" +
             "<ControlTemplate.Triggers><Trigger Property='IsChecked' Value='True'><Setter TargetName='b' Property='Background' Value='#007AFF'/><Setter TargetName='m' Property='Visibility' Value='Visible'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
 
-        public static void Show(BrowserWindow browser)
+        public static void Show(BrowserWindow browser, int page = -1)
         {
             if (open == null) { open = new Prefs(browser); open.Closed += (s, e) => open = null; open.Show(); }
             open.Activate();
+            if (page >= 0) ((Button)open.tabs.Children[page]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
         }
 
         Prefs(BrowserWindow browser)

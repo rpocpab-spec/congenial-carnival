@@ -10,6 +10,8 @@ namespace MacSafari
 {
     static class SelfTest
     {
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
+
         public static int Run(Application app, string outDir)
         {
             Directory.CreateDirectory(outDir);
@@ -174,6 +176,32 @@ namespace MacSafari
                         await w.SetExtension(found, false);
                         Check("extension turns off", !Extensions.Popups.ContainsKey(found.Id));
                     }
+
+                    // значки настоящих сайтов (нужен интернет, поэтому только сообщаем)
+                    var got = new System.Collections.Generic.List<string>();
+                    foreach (var host in new[] { "www.youtube.com", "www.google.com", "www.icloud.com", "ru.wikipedia.org", "github.com", "vk.com", "www.apple.com", "ya.ru" })
+                        got.Add(host + "=" + (await Icons.Find(host) ? "да" : "нет"));
+                    Check("site icons fetched (info)", true, string.Join(" ", got));
+                    w.Home();
+                    await Wait(() => false, 2);
+                    Shot("16-site-icons");
+
+                    // правая кнопка на пустом месте панели открывает меню с настройками
+                    w.Activate();
+                    SendMessage(new System.Windows.Interop.WindowInteropHelper(w).Handle, 0x00A5, (IntPtr)2, IntPtr.Zero);
+                    await Wait(() => false, 1);
+                    Check("toolbar menu opens on right click", w.toolbarMenu != null && w.toolbarMenu.IsOpen);
+                    if (w.toolbarMenu != null) w.toolbarMenu.IsOpen = false;
+
+                    // боковое меню выезжает и страница возвращается на место
+                    w.Select(first);
+                    await Wait(() => false, 1);
+                    w.ToggleSidebar();
+                    await Wait(() => false, 2);
+                    Check("sidebar opens and the page stays visible", first.View.Visibility == Visibility.Visible);
+                    Shot("17-sidebar");
+                    w.ToggleSidebar();
+                    await Wait(() => false, 2);
 
                     Check("iCloud extension loads", ICloud.Status == "подключено", ICloud.Status + " " + ICloud.PopupUrl);
 
