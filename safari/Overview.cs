@@ -56,6 +56,26 @@ namespace MacSafari
             var shooting = current;
             var shot = Capture(shooting);
             await Task.WhenAny(shot, Task.Delay(70));
+            FillOverview(true, shooting, shot);
+            overview.Visibility = Visibility.Visible;
+            startPage.Visibility = Visibility.Collapsed;
+            // the web view is a separate window and would cover the overview
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
+            foreach (var t in tabs)
+            {
+                // снимаемая страница уходит за край, а не прячется: скрытую снять нельзя
+                if (t == shooting && !shot.IsCompleted) { Park(t, true); HideAfter(t, shot); }
+                else t.View.Visibility = Visibility.Hidden;
+            }
+            overviewBusy = false;
+        }
+
+        /// <summary>
+        /// Раскладывает плитки. При входе они появляются с анимацией; после крестика оставшиеся просто встают на новые
+        /// места — Safari убирает плитку и перекладывает сетку без анимации.
+        /// </summary>
+        void FillOverview(bool entering, Tab shooting = null, Task shot = null)
+        {
             var canvas = new Canvas { VerticalAlignment = VerticalAlignment.Top };
             double width = content.ActualWidth, ratio = Math.Min(1, content.ActualHeight / Math.Max(1, content.ActualWidth));
             int count = tabs.Count + 1;
@@ -79,7 +99,7 @@ namespace MacSafari
                 var close = Ui.Button(Ui.Icon("TabCloseButton", 0.6), CloseSize, null, null, true);
                 close.Height = CloseSize; close.HorizontalAlignment = HorizontalAlignment.Left; close.VerticalAlignment = VerticalAlignment.Center;
                 close.Margin = new Thickness(1, 0, 0, 0); close.Opacity = 0;
-                close.Click += (s, e) => { e.Handled = true; CloseTab(tab); overview.Visibility = Visibility.Collapsed; if (tabs.Count > 0) ToggleOverview(); };
+                close.Click += (s, e) => { e.Handled = true; CloseTab(tab); };
                 var header = new Grid { Height = HeaderHeight, Background = Ui.Window_ };
                 header.Children.Add(label); header.Children.Add(close);
 
@@ -94,6 +114,7 @@ namespace MacSafari
                 canvas.Children.Add(face);
                 face.Tag = tab;
                 if (tab == shooting && !shot.IsCompleted) Fill(picture, tab, shot);
+                if (!entering) continue;
                 if (tab == current)
                 {
                     Panel.SetZIndex(face, 10);
@@ -116,21 +137,10 @@ namespace MacSafari
             plusTile.Children.Add(sign);
             plusTile.MouseLeftButtonUp += (s, e) => { overview.Visibility = Visibility.Collapsed; NewTab(null, true); };
             Canvas.SetLeft(plusTile, last.X); Canvas.SetTop(plusTile, last.Y);
-            Anim.FadeIn(plusTile, ZoomTime);
+            if (entering) Anim.FadeIn(plusTile, ZoomTime);
             canvas.Children.Add(plusTile);
             canvas.Height = last.Bottom + RowGap;
             overview.Content = canvas;
-            overview.Visibility = Visibility.Visible;
-            startPage.Visibility = Visibility.Collapsed;
-            // the web view is a separate window and would cover the overview
-            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
-            foreach (var t in tabs)
-            {
-                // снимаемая страница уходит за край, а не прячется: скрытую снять нельзя
-                if (t == shooting && !shot.IsCompleted) { Park(t, true); HideAfter(t, shot); }
-                else t.View.Visibility = Visibility.Hidden;
-            }
-            overviewBusy = false;
         }
 
         async void Fill(Border picture, Tab tab, Task shot)

@@ -28,6 +28,18 @@ namespace MacSafari
             if (h != IntPtr.Zero) SendMessage(h, 0x0086, (IntPtr)1, (IntPtr)(-1));
         }
 
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hwnd, int command);
+
+        /// <summary>Спрятать окно сразу, без системной анимации закрытия.</summary>
+        public static void VanishNow(Window w)
+        {
+            var h = new WindowInteropHelper(w).Handle;
+            if (h == IntPtr.Zero) return;
+            int off = 1; // DWMWA_TRANSITIONS_FORCEDISABLED
+            DwmSetWindowAttribute(h, 3, ref off, 4);
+            ShowWindow(h, 0);
+        }
+
         public static bool Supported => Environment.OSVersion.Version.Build >= 22621;
 
         /// <summary>Убирает системные кнопки окна: вместо них свои три кружка.</summary>

@@ -124,6 +124,19 @@ namespace MacSafari
                     var solo = BrowserWindow.TileRect(0, 1, 1000, 0.5);
                     var five = BrowserWindow.TileRect(4, 5, 1000, 0.5);
                     Check("overview tile sizes follow Safari", solo.X == 230 && solo.Width == 540 && solo.Height == 295 && five.X == 50 && five.Width == 210 && five.Y == 25 + 130 + 45, solo + " / " + five);
+                    // крестик в обзоре: плитка исчезает, обзор не строится заново с «влётом»
+                    var extra = w.NewTab(null, false);
+                    await Task.Delay(300);
+                    if (w.overview.Visibility == Visibility.Visible) { w.ToggleOverview(); await Task.Delay(700); }
+                    w.ToggleOverview();
+                    await Task.Delay(900);
+                    var stayed = w.current;
+                    w.CloseTab(extra);
+                    await Task.Delay(50);
+                    var rest = (System.Windows.Controls.Canvas)w.overview.Content;
+                    var still = true;
+                    foreach (var child in rest.Children) still &= ((FrameworkElement)child).RenderTransform.Value.IsIdentity && ((FrameworkElement)child).Opacity == 1;
+                    Check("closing a tile keeps the overview still", still && w.overview.Visibility == Visibility.Visible && rest.Children.Count == w.tabs.Count + 1 && w.current == stayed, rest.Children.Count + " for " + w.tabs.Count);
                     w.ToggleOverview();
                     w.ShowSidebar(true);
                     await Wait(() => false, 1);

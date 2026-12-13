@@ -148,6 +148,8 @@ namespace MacSafari
             Closing += (s, e) =>
             {
                 if (!isPrivate) Store.Data.Session = tabs.Where(x => !x.StartPage && !x.Pinned).Select(x => x.Url).ToList();
+                // окно в macOS пропадает сразу; без этого его «сплющивает» анимация закрытия
+                Backdrop.VanishNow(this);
             };
             Closed += (s, e) => { Icons.Changed -= IconsChanged; Store.Save(); foreach (var t in tabs) t.View.Dispose(); };
 
@@ -297,7 +299,14 @@ namespace MacSafari
             t.View.Dispose();
             foreach (var x in tabs) if (x.Parent == t) x.Parent = null;
             if (t.Pinned) SavePinned();
-            if (wasCurrent) { current = null; Select(next); }
+            if (overview.Visibility == Visibility.Visible)
+            {
+                // обзор остаётся на месте: без переключения на страницу и повторного «влёта»
+                if (wasCurrent) current = next;
+                FillOverview(false);
+                Refresh(current);
+            }
+            else if (wasCurrent) { current = null; Select(next); }
             else UpdateTabs();
         }
 
