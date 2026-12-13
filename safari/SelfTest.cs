@@ -374,6 +374,8 @@ namespace MacSafari
                     var shadowOk = under != IntPtr.Zero && ShadowCheck.IsWindowVisible(under) && ShadowCheck.GetWindow(mine, 2) == under
                         && ShadowCheck.GetWindowRect(under, out var sr) && ShadowCheck.GetWindowRect(mine, out var or) && sr.Left < or.Left && sr.Bottom > or.Bottom;
                     Check("soft shadow lies right under the window", shadowOk, under.ToString());
+                    System.Windows.Input.Keyboard.ClearFocus();
+                    await Task.Delay(300);
                     w.FocusAddress();
                     await Task.Delay(600);
                     Check("long address is shown from its start", w.address.HorizontalOffset == 0 && w.address.SelectionLength == w.address.Text.Length, w.address.HorizontalOffset.ToString());
