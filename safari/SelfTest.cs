@@ -295,6 +295,23 @@ namespace MacSafari
                     Tiles.Set(tile, tile.Title, "");
                     Check("own tile can be reset", Tiles.Title(tile) == "iCloud" && Tiles.Icon(tile) == null);
 
+                    // часто посещаемые: удалить плитку, скрыть раздел, буква вместо значка
+                    for (int i = 0; i < 3; i++) { Store.Visit("https://example.com/", "Example"); Store.Visit("https://example.org/", "Organisation"); }
+                    var often = Store.Frequent(24).First(x => x.Url == "https://example.org/");
+                    Tiles.SetLetter(tile, true);
+                    w.Home();
+                    await Wait(() => false, 2);
+                    Check("letter instead of the icon is kept", Tiles.Letter(tile));
+                    Shot("22b-letter-and-frequent");
+                    w.RemoveFrequent(often);
+                    Check("frequent site can be removed", Store.Frequent(24).All(x => x.Url != often.Url) && Store.Frequent(24).Any(x => x.Url == "https://example.com/"));
+                    w.ShowFrequent(false);
+                    await Wait(() => false, 1);
+                    Shot("22c-frequent-hidden");
+                    w.ShowFrequent(true);
+                    Tiles.SetLetter(tile, false);
+                    Check("site icon comes back", !Tiles.Letter(tile));
+
                     // развёрнутое окно не должно накрывать панель задач (док) и вылезать за экран
                     w.Activate();
                     w.WindowState = WindowState.Maximized;

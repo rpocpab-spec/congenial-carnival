@@ -498,7 +498,7 @@ namespace MacSafari
         {
             var answer = MessageBox.Show(owner ?? this, "Очистить историю, файлы cookie и другие данные сайтов?\nЭто действие нельзя отменить.", "Очистить историю", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel);
             if (answer != MessageBoxResult.OK) return;
-            Store.Data.History.Clear();
+            Store.Data.History.Clear(); Store.Data.HiddenFrequent.Clear();
             Store.Save();
             tabs.FirstOrDefault(t => t.Core != null)?.Core.Profile.ClearBrowsingDataAsync();
             if (sidebar.Visibility == Visibility.Visible) ShowSidebar(sideHistory);

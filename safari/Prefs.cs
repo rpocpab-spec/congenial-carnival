@@ -168,6 +168,11 @@ namespace MacSafari
         UIElement Tabs()
         {
             var p = Column(); p.Margin = new Thickness(150, 0, 60, 0);
+            p.Children.Add(Check("Показывать «Часто посещаемые» на начальной странице", !Store.Data.HideFrequent, v =>
+            {
+                Store.Data.HideFrequent = !v;
+                foreach (var w in Application.Current.Windows.OfType<BrowserWindow>()) w.ShowFrequent(v);
+            }));
             p.Children.Add(Check("Всегда показывать строку вкладок", Store.Data.AlwaysTabBar, v => { Store.Data.AlwaysTabBar = v; browser.TabsChanged(); }));
             p.Children.Add(Check("Ctrl+1 … Ctrl+9 переключают вкладки", !Store.Data.NoNumberKeys, v => Store.Data.NoNumberKeys = !v));
             return p;

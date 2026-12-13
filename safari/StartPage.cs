@@ -30,6 +30,7 @@ namespace MacSafari
             var box = new Border { Width = size, Height = size, CornerRadius = new CornerRadius(radius) };
             var custom = Tiles.Icon(l);
             var icon = custom ?? Icons.Get(l.Url);
+            if (Tiles.Letter(l)) return LetterTile(box, l, size);
             // у icloud.com свой значок мелкий и в рамке, поэтому берём облако из самой macOS
             if (custom == null && Uri.TryCreate(l.Url, UriKind.Absolute, out var address) && address.Host.EndsWith("icloud.com"))
             {
@@ -51,6 +52,11 @@ namespace MacSafari
                 box.Background = new ImageBrush(icon) { Stretch = Stretch.UniformToFill };
                 return box;
             }
+            return LetterTile(box, l, size);
+        }
+
+        static FrameworkElement LetterTile(Border box, Link l, double size)
+        {
             var title = Tiles.Title(l);
             var letter = Ui.Text(string.IsNullOrEmpty(title) ? "•" : title.Substring(0, 1).ToUpper(), size * 0.55, Brushes.White);
             letter.HorizontalAlignment = HorizontalAlignment.Center;
@@ -59,7 +65,7 @@ namespace MacSafari
             return box;
         }
 
-        FrameworkElement Tile(Link l)
+        FrameworkElement Tile(Link l, bool frequent = false)
         {
             var cell = new StackPanel { Width = 82, Height = 151, Margin = new Thickness(0, 0, 36, 0), Background = Brushes.Transparent };
             FrameworkElement picture;
@@ -107,10 +113,34 @@ namespace MacSafari
                 items.Add(null);
             }
             items.Add(("Изменить название и значок…", () => new TileEditor(l, () => { UpdateFavorites(); FillStartPage(); }) { Owner = this }.ShowDialog()));
-            if (Store.Data.Favorites.Contains(l))
+            if (l.Children == null)
+            {
+                var letter = Tiles.Letter(l);
+                items.Add((letter ? "Вернуть значок сайта" : "Буква вместо значка", () => { Tiles.SetLetter(l, !letter); FillStartPage(); }));
+            }
+            if (frequent)
+            {
+                items.Add(("Удалить", () => RemoveFrequent(l)));
+                items.Add(("Скрыть раздел «Часто посещаемые»", () => ShowFrequent(false)));
+            }
+            else if (Store.Data.Favorites.Contains(l))
                 items.Add(("Удалить", () => { Store.Data.Favorites.Remove(l); Store.Save(); UpdateFavorites(); FillStartPage(); }));
             cell.ContextMenu = Ui.Menu(items.ToArray());
             return cell;
+        }
+
+        internal void RemoveFrequent(Link l)
+        {
+            if (Uri.TryCreate(l.Url, UriKind.Absolute, out var u)) Store.Data.HiddenFrequent.Add(u.Host);
+            Store.Save();
+            FillStartPage();
+        }
+
+        internal void ShowFrequent(bool show)
+        {
+            Store.Data.HideFrequent = !show;
+            Store.Save();
+            FillStartPage();
         }
 
         string startKey;
@@ -120,14 +150,14 @@ namespace MacSafari
         void FillStartPage()
         {
             string Key(IEnumerable<Link> links) => string.Join("\n", links.Select(x => x.Title + "|" + x.Url + (x.Children == null ? "" : "[" + Key(x.Children) + "]")));
-            var key = openFolder?.Title + "#" + Tiles.Version + "#" + iconVersion + Store.Data.MoreFavorites + Store.Data.MoreFrequent + "#" +
+            var key = openFolder?.Title + "#" + Tiles.Version + "#" + iconVersion + Store.Data.MoreFavorites + Store.Data.MoreFrequent + Store.Data.HideFrequent + "#" +
                 Key(Store.Data.Favorites.Concat(Store.EdgeBookmarks())) + "#" + Key(Store.Frequent(24));
             // пересборка всех плиток при каждом переключении вкладок даёт рывок
             if (key == startKey && startPage.Content != null) return;
             startKey = key;
             startPicture = null;
             var page = new StackPanel { Width = 672, Margin = new Thickness(20, 0, 20, 20), HorizontalAlignment = HorizontalAlignment.Center };
-            void Section(string title, List<Link> links, bool? more, Action toggle, Action back = null)
+            void Section(string title, List<Link> links, bool? more, Action toggle, Action back = null, bool frequent = false)
             {
                 if (links.Count == 0) return;
                 if (page.Children.Count > 0) page.Children.Add(new Border { Height = 1, Background = Ui.Rgb(0x19000000), Margin = new Thickness(0, 0, 0, 11) });
@@ -152,7 +182,7 @@ namespace MacSafari
                 }
                 page.Children.Add(head);
                 var wrap = new WrapPanel { Width = 708, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, -36, 0) };
-                foreach (var l in more == true || back != null ? links : links.Take(12).ToList()) wrap.Children.Add(Tile(l));
+                foreach (var l in more == true || back != null ? links : links.Take(12).ToList()) wrap.Children.Add(Tile(l, frequent));
                 page.Children.Add(wrap);
             }
             if (isPrivate)
@@ -170,8 +200,9 @@ namespace MacSafari
             {
                 Section("Избранное", Store.Data.Favorites.Concat(Store.EdgeBookmarks()).ToList(), Store.Data.MoreFavorites,
                     () => { Store.Data.MoreFavorites = !Store.Data.MoreFavorites; Store.Save(); FillStartPage(); });
-                Section("Часто посещаемые", Store.Frequent(Store.Data.MoreFrequent ? 24 : 12), Store.Data.MoreFrequent,
-                    () => { Store.Data.MoreFrequent = !Store.Data.MoreFrequent; Store.Save(); FillStartPage(); });
+                if (!Store.Data.HideFrequent)
+                    Section("Часто посещаемые", Store.Frequent(Store.Data.MoreFrequent ? 24 : 12), Store.Data.MoreFrequent,
+                        () => { Store.Data.MoreFrequent = !Store.Data.MoreFrequent; Store.Save(); FillStartPage(); }, frequent: true);
             }
             startPage.Content = page;
         }

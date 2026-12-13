@@ -36,6 +36,9 @@ namespace MacSafari
         public List<string> Extensions { get; set; } = new List<string>();
         public bool MoreFavorites { get; set; }
         public bool MoreFrequent { get; set; }
+        public bool HideFrequent { get; set; }
+        /// <summary>Сайты, которые убрали из «Часто посещаемых».</summary>
+        public List<string> HiddenFrequent { get; set; } = new List<string>();
         public List<string> Session { get; set; } = new List<string>();
     }
 
@@ -85,7 +88,7 @@ namespace MacSafari
         /// <summary>«Часто посещаемые»: по одной плитке на сайт, куда заходили не раз; поисковые запросы не в счёт.</summary>
         public static List<Link> Frequent(int count) =>
             Data.History.Select(h => new { Link = h, Address = Uri.TryCreate(h.Url, UriKind.Absolute, out var u) ? u : null })
-                .Where(x => x.Address != null && !IsSearch(x.Address))
+                .Where(x => x.Address != null && !IsSearch(x.Address) && !Data.HiddenFrequent.Contains(x.Address.Host))
                 .GroupBy(x => x.Address.Host)
                 .Select(g => new { Visits = g.Sum(x => x.Link.Visits), Best = g.OrderByDescending(x => x.Link.Visits).First().Link })
                 .Where(x => x.Visits >= 2).OrderByDescending(x => x.Visits).Take(count).Select(x => x.Best).ToList();

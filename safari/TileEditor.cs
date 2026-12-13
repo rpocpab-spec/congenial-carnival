@@ -13,6 +13,8 @@ namespace MacSafari
         public string Title { get; set; }
         /// <summary>Имя файла картинки в папке custom.</summary>
         public string Icon { get; set; }
+        /// <summary>Вместо значка — первая буква названия.</summary>
+        public bool Letter { get; set; }
     }
 
     static class Tiles
@@ -33,6 +35,24 @@ namespace MacSafari
             catch (IOException) { return null; }
         }
 
+        public static bool Letter(Link l) => Look(l)?.Letter == true;
+
+        public static void SetLetter(Link l, bool letter)
+        {
+            var look = Look(l) ?? new TileLook();
+            look.Letter = letter;
+            if (letter) look.Icon = null;
+            Keep(l, look);
+        }
+
+        static void Keep(Link l, TileLook look)
+        {
+            if (look.Title == null && look.Icon == null && !look.Letter) Store.Data.Tiles.Remove(Key(l));
+            else Store.Data.Tiles[Key(l)] = look;
+            Version++;
+            Store.Save();
+        }
+
         /// <summary>picture: путь к новой картинке, "" — вернуть значок сайта, null — оставить как есть.</summary>
         public static void Set(Link l, string title, string picture)
         {
@@ -41,6 +61,7 @@ namespace MacSafari
             if (picture != null)
             {
                 look.Icon = null;
+                look.Letter = false;
                 if (picture.Length > 0)
                 {
                     Directory.CreateDirectory(Folder);
@@ -48,10 +69,7 @@ namespace MacSafari
                     File.Copy(picture, Path.Combine(Folder, look.Icon));
                 }
             }
-            if (look.Title == null && look.Icon == null) Store.Data.Tiles.Remove(Key(l));
-            else Store.Data.Tiles[Key(l)] = look;
-            Version++;
-            Store.Save();
+            Keep(l, look);
         }
     }
 
