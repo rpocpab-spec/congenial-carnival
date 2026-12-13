@@ -36,7 +36,7 @@ namespace MacExplorer
             var one = paths.Count == 1;
             var path = paths[0];
             var dir = one && Directory.Exists(path);
-            var name = one ? Path.GetFileName(path.TrimEnd('\\')) : "Объектов: " + paths.Count;
+            var name = one ? Volumes.Name(path) ?? Path.GetFileName(path.TrimEnd('\\')) : "Объектов: " + paths.Count;
             if (name.Length == 0) name = path;
             Title = one ? "Свойства: " + name : "Свойства нескольких объектов";
 

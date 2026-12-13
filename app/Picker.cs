@@ -575,13 +575,13 @@ namespace MacExplorer
             Add(F(Environment.SpecialFolder.MyPictures), "Изображения");
             Add(home);
             foreach (var f in settings.Favorites) Add(f);
-            foreach (var d in DriveInfo.GetDrives()) if (d.IsReady) Add(d.Name, d.Name.TrimEnd('\\'));
+            foreach (var d in DriveInfo.GetDrives()) if (d.IsReady) Add(d.Name, Volumes.Name(d.Name));
             return m;
         }
 
         static string Leaf(string path)
         {
-            var n = Path.GetFileName(path.TrimEnd('\\'));
+            var n = Volumes.Name(path) ?? Path.GetFileName(path.TrimEnd('\\'));
             return n.Length > 0 ? n : path.TrimEnd('\\');
         }
 

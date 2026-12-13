@@ -430,7 +430,7 @@ namespace MacExplorer
         {
             RefreshMenu();
             if (pick != null) PickerChrome();
-            var name = System.IO.Path.GetFileName(Folder.TrimEnd('\\'));
+            var name = Volumes.Name(Folder) ?? System.IO.Path.GetFileName(Folder.TrimEnd('\\'));
             if (name.Length == 0) name = Folder;
             Title = TitleText.Text = name;
             TitleIcon.Source = Item.IconFor(Folder, true, 16);
@@ -449,7 +449,7 @@ namespace MacExplorer
                 if (PathBar.Children.Count > 0) PathBar.Children.Add(new TextBlock { Text = "  ▸  ", FontSize = 8, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center });
                 var p = new StackPanel { Orientation = Orientation.Horizontal, Background = Brushes.Transparent };
                 p.Children.Add(new Image { Source = Item.IconFor(d.FullName, true, 14), Width = 14, Height = 14, Margin = new Thickness(0, 0, 3, 0) });
-                p.Children.Add(new TextBlock { Text = d.Name, FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
+                p.Children.Add(new TextBlock { Text = Volumes.Name(d.FullName) ?? d.Name, FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
                 var full = d.FullName;
                 p.MouseLeftButtonUp += (s, e) => Open(full);
                 PathBar.Children.Add(p);
@@ -1109,9 +1109,7 @@ namespace MacExplorer
                 if (!d.IsReady) continue;
                 var icon = d.DriveType == DriveType.Removable ? "SidebarRemovableDisk" : d.DriveType == DriveType.CDRom ? "SidebarOpticalDisk"
                     : d.DriveType == DriveType.Network ? "SidebarServerDrive" : "SidebarInternalDisk";
-                var label = "";
-                try { label = d.VolumeLabel; } catch { }
-                Add((label.Length > 0 ? label : "Диск") + " (" + d.Name.TrimEnd('\\') + ")", d.Name, icon, Glyphs.Disk);
+                Add(Volumes.Name(d.Name), d.Name, icon, Glyphs.Disk);
             }
             syncing = false;
             if (Folder != null) SyncSidebar();
