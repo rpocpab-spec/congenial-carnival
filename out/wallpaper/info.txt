@@ -1,0 +1,67 @@
+frames 8
+image 0 apple_desktop:solar {
+    ap =     {
+        d = 1;
+        l = 0;
+    };
+    si =     (
+                {
+            a = 0;
+            i = 0;
+            z = 270;
+        },
+                {
+            a = "-25";
+            i = 1;
+            z = 70;
+        },
+                {
+            a = "-9";
+            i = 2;
+            z = 80;
+        },
+                {
+            a = 0;
+            i = 3;
+            z = 90;
+        },
+                {
+            a = 10;
+            i = 4;
+            z = 100;
+        },
+                {
+            a = 25;
+            i = 5;
+            z = 110;
+        },
+                {
+            a = 25;
+            i = 5;
+            z = 250;
+        },
+                {
+            a = 10;
+            i = 6;
+            z = 260;
+        },
+                {
+            a = "-9";
+            i = 7;
+            z = 280;
+        },
+                {
+            a = "-25";
+            i = 1;
+            z = 290;
+        }
+    );
+}
+image 0 source 6016 x 6016
+image 1 source 6016 x 6016
+image 2 source 6016 x 6016
+image 3 source 6016 x 6016
+image 4 source 6016 x 6016
+image 5 source 6016 x 6016
+image 6 source 6016 x 6016
+image 7 source 6016 x 6016
