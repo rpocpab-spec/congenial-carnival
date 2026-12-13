@@ -66,7 +66,7 @@ namespace MacSafari
                 var row = new DockPanel { Height = 51, Background = Brushes.Transparent };
                 var icon = new Image { Width = 32, Height = 32, Margin = new Thickness(12, 0, 10, 0), Source = FileIcon(path) };
                 row.Children.Add(icon);
-                var find = Ui.Button(Ui.Icon("SearchMagGlassTemplate", 0.6), 20, () => Process.Start("explorer.exe", "/select,\"" + path + "\""), "Показать в папке", true);
+                var find = Ui.Button(Ui.Icon("SearchMagGlassTemplate", 0.6), 20, () => Reveal(path), "Показать в Finder", true);
                 DockPanel.SetDock(find, Dock.Right); find.Margin = new Thickness(6, 0, 10, 0);
                 row.Children.Add(find);
                 var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -93,6 +93,37 @@ namespace MacSafari
             scroll.MaxHeight = 269;
             list.Children.Add(scroll);
             frame.Child = list;
+        }
+
+        /// <summary>Где лежит наш Finder (MacExplorer): из реестра, из запущенных программ или рядом с Safari.</summary>
+        internal static string FinderPath()
+        {
+            foreach (var key in new[] { @"Software\Classes\Directory\shell\MacExplorer\command", @"Software\Classes\CompressedFolder\shell\open\command" })
+                using (var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(key))
+                {
+                    var command = k?.GetValue("") as string;
+                    if (command == null || !command.StartsWith("\"")) continue;
+                    var exe = command.Substring(1, Math.Max(0, command.IndexOf('"', 1) - 1));
+                    if (exe.EndsWith("MacExplorer.exe", StringComparison.OrdinalIgnoreCase) && File.Exists(exe)) return exe;
+                }
+            foreach (var p in Process.GetProcessesByName("MacExplorer"))
+                try { return p.MainModule.FileName; } catch (Exception) { }
+            var near = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", "MacExplorer", "MacExplorer.exe"));
+            return File.Exists(near) ? near : null;
+        }
+
+        /// <summary>Открывает папку загрузки в нашем Finder и выделяет файл.</summary>
+        static void Reveal(string path)
+        {
+            try
+            {
+                var finder = FinderPath();
+                var folder = Path.GetDirectoryName(path);
+                // обратная косая черта перед кавычкой съела бы её, поэтому у корня диска убираем кавычки
+                if (finder != null) Process.Start(finder, (folder.EndsWith("\\") ? folder : "\"" + folder + "\"") + " \"" + path + "\"");
+                else Process.Start("explorer.exe", "/select,\"" + path + "\"");
+            }
+            catch (Exception) { }
         }
 
         internal void ClosePopups() { if (downloadsPopup != null) downloadsPopup.IsOpen = false; }
