@@ -16,7 +16,7 @@ ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 131532 131532
+ok   resize grip just outside and inside the edge 66082 66082
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -42,7 +42,7 @@ ok   window frame is still drawn by DWM
 info probe composed before=True after=False
 ok   drive argument
 ok   default on
-FAIL folder opens in this program
+ok   folder opens in this program
 ok   zip opened from outside is unpacked by us
 ok   default off
-failed=1
+failed=0
