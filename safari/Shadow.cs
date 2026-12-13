@@ -55,7 +55,8 @@ namespace MacSafari
 
         // MyDockFinder прячет окно на время своей анимации (сворачивание «джинном», открытие, закрытие)
         // и Windows об этом не сообщает, поэтому состояние окна проверяется само, каждый кадр
-        const int SettleMs = 650, OpenMs = 600;
+        const int SettleMs = 470, OpenMs = 450, FadeMs = 240;
+        bool faded = true;   // тень спрятана: в следующий раз она проявляется, а не выскакивает
         System.Windows.Threading.DispatcherTimer watch;
         string state = "";
         bool wasHidden;
@@ -207,10 +208,20 @@ namespace MacSafari
             if (state != "" || Concealed() != "" || IsZoomed(main) || DwmGetWindowAttribute(main, 9, out var r, Marshal.SizeOf(typeof(RECT))) != 0)
             {
                 SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, 0x0080 | 0x0010 | 0x0004 | 0x0002 | 0x0001);   // спрятать
+                faded = true;
+                picture.BeginAnimation(UIElement.OpacityProperty, null);
+                picture.Opacity = 0;
                 PlaceGrips(false, default(RECT));
                 return;
             }
             PlaceGrips(true, r);
+            if (faded)
+            {
+                faded = false;
+                picture.Opacity = 1;
+                picture.BeginAnimation(UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(FadeMs))
+                    { FillBehavior = System.Windows.Media.Animation.FillBehavior.Stop });
+            }
             var m = (int)Math.Round(Margin * GetDpiForWindow(main) / 96.0);
             // сразу под своим окном; без активации
             SetWindowPos(handle, main, r.Left - m, r.Top - m, r.Right - r.Left + 2 * m, r.Bottom - r.Top + 2 * m, 0x0010 | 0x0040);

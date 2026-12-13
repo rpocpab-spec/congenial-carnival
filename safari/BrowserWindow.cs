@@ -192,6 +192,9 @@ namespace MacSafari
         {
             // WebView2 can only be created once the message loop runs
             await started.Task;
+            // движок страницы создаётся долго и подвешивает окно: для пустой вкладки ждём, пока она доедет
+            if (t.StartPage && tabsAnimate) await Task.Delay(420);
+            if (!tabs.Contains(t)) return;
             try
             {
                 if (isPrivate) await t.View.EnsureCoreWebView2Async();

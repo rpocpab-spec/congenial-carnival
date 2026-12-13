@@ -85,7 +85,7 @@ namespace MacSafari
                 var tab = tabs[i];
                 var r = TileRect(i, count, width, ratio);
                 double w = r.Width, h = r.Height;
-                var picture = new Border { Background = tab.StartPage ? Ui.Rgb(0xFFD4D3D6) : Brushes.White };
+                var picture = new Border { Background = !tab.StartPage ? Brushes.White : translucent ? startPage.Background : Ui.Rgb(0xFFD4D3D6) };
                 if (tab.Preview != null) picture.Background = new ImageBrush(tab.Preview) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Top };
 
                 // полоска названия: значок 18 и текст 11 посередине, крестик 19×19 слева
@@ -118,6 +118,8 @@ namespace MacSafari
                 if (tab == current)
                 {
                     Panel.SetZIndex(face, 10);
+                    // сквозь начальную страницу видно размытие: непрозрачная подложка появляется постепенно, пока карточка уменьшается
+                    if (tab.StartPage && translucent) Anim.To(face.Children[0], OpacityProperty, 1, ZoomTime, null, null, 0);
                     // из полного размера страницы — в карточку
                     var scale = new ScaleTransform(1, 1);
                     var move = new TranslateTransform();
@@ -175,6 +177,10 @@ namespace MacSafari
             Anim.To(scale, ScaleTransform.ScaleYProperty, scale.ScaleY, ZoomTime, spring, 1);
             Anim.To(move, TranslateTransform.XProperty, move.X, ZoomTime, spring, 0);
             Anim.To(move, TranslateTransform.YProperty, move.Y, ZoomTime, spring, 0);
+            // и обратно: подложка и соседние карточки тают, чтобы прозрачность не менялась скачком в конце
+            if (tab.StartPage && translucent) Anim.To(face.Children[0], OpacityProperty, 0, ZoomTime, null, null, 1);
+            foreach (UIElement other in canvas.Children)
+                if (other != face) Anim.To(other, OpacityProperty, 0, ZoomTime * 0.7, null, null, 1);
             await Task.Delay((int)(ZoomTime * 1000));
             overviewBusy = false;
             Select(tab);
