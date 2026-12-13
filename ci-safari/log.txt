@@ -23,8 +23,10 @@ ok   site icons fetched (info) www.youtube.com=144 с полями www.google.co
 ok   toolbar menu opens on right click 
 ok   sidebar opens and the page stays visible 
 ok   no white line across the tabs 
+FAIL no Windows frame while in background line 50; blue 2 152,180,208; blue 6 155,183,211; blue 10 159,186,214; blue 14 164,190,217; blue 18 169,195,221; blue 22 176,200,226; blue 26 180,205,230; blue 30 185,209,234
+ok   no Windows frame after returning 
 ok   iCloud extension loads подключено chrome-extension://piiiamjeimhbnemmkmhjacnapegofehg/popup.html
 ok   iCloud extension loads a second time подключено
 ok   private window loads Частная
 ok   private page stays out of history 
-failed=0
+failed=1
