@@ -1,3 +1,5 @@
     0 Warning(s)
-    1 Error(s)
-D:\a\congenial-carnival\congenial-carnival\safari\SelfTest.cs(330,35): error CS0136: A local or parameter named 'still' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter [D:\a\congenial-carnival\congenial-carnival\safari\MacSafari.csproj]
+    3 Error(s)
+D:\a\congenial-carnival\congenial-carnival\safari\SelfTest.cs(322,35): error CS0136: A local or parameter named 'Around' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter [D:\a\congenial-carnival\congenial-carnival\safari\MacSafari.csproj]
+D:\a\congenial-carnival\congenial-carnival\safari\SelfTest.cs(335,60): error CS0136: A local or parameter named 'inner' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter [D:\a\congenial-carnival\congenial-carnival\safari\MacSafari.csproj]
+D:\a\congenial-carnival\congenial-carnival\safari\SelfTest.cs(348,36): error CS0136: A local or parameter named 'back' cannot be declared in this scope because that name is used in an enclosing local scope to define a local or parameter [D:\a\congenial-carnival\congenial-carnival\safari\MacSafari.csproj]
