@@ -1,0 +1,44 @@
+name: appicons
+on:
+  push:
+    paths: ['.github/workflows/appicons.yml']
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect icons
+        run: |
+          mkdir -p out/appicons
+          for v in 0.0.260 0.0.336; do
+            if curl -fsSL -o /tmp/d-$v.dmg "https://dl.discordapp.net/apps/osx/$v/Discord.dmg"; then
+              mkdir -p /tmp/m-$v
+              yes | hdiutil attach -nobrowse -readonly -mountpoint /tmp/m-$v /tmp/d-$v.dmg >/dev/null
+              res=$(ls -d /tmp/m-$v/*.app/Contents/Resources)
+              ls "$res"/*.icns
+              icon=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIconFile' "$res/../Info.plist"); icon=${icon%.icns}
+              cp "$res/$icon.icns" out/appicons/discord-$v.icns
+              hdiutil detach /tmp/m-$v >/dev/null
+              echo "discord $v ok" >> out/appicons/log.txt
+            else
+              echo "discord $v not available" >> out/appicons/log.txt
+            fi
+          done
+          git clone -q --filter=blob:none --no-checkout https://github.com/overtake/TelegramSwift /tmp/tg
+          cd /tmp/tg
+          for when in 2020-06-01 2026-01-01; do
+            c=$(git rev-list -1 --before=$when HEAD)
+            git log -1 --format="telegram $when %h %cs" $c >> $GITHUB_WORKSPACE/out/appicons/log.txt
+            git ls-tree -r --name-only $c | grep -iE 'appicon[^/]*\.appiconset/.*\.png$' > /tmp/list.txt || true
+            cat /tmp/list.txt
+            cat /tmp/list.txt | while read -r f; do
+              set_name=$(basename "$(dirname "$f")" .appiconset)
+              case "$f" in *1024*|*512*) git show "$c:$f" > "$GITHUB_WORKSPACE/out/appicons/tg-${when%%-*}-${set_name}-$(basename "$f")";; esac
+            done
+          done
+      - name: Commit
+        run: |
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add out/appicons && git commit -qm "appicons: result [skip ci]" && git pull -q --rebase && git push -q
