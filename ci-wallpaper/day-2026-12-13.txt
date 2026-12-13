@@ -1,0 +1,8 @@
+00:00 frame 1 sun alt -57.1 az 350.1
+06:38 frame 2 sun alt -17.0 az 106.3
+08:18 frame 3 sun alt -4.4 az 125.9
+09:55 frame 4 sun alt 5.0 az 146.1
+12:24 frame 6 sun alt 11.1 az 180.1
+14:53 frame 0 sun alt 5.0 az 214.0
+16:30 frame 7 sun alt -4.5 az 234.2
+18:10 frame 1 sun alt -17.1 az 253.8

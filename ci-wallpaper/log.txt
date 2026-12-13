@@ -1,0 +1,8 @@
+once exit=0
+wallpaper=C:\Users\runneradmin\AppData\Local\CatalinaWallpaper\catalina_1_1024x768.png
+file catalina_1_1024x768.png 1153774
+running=True autostart=True
+dark still: C:\Users\runneradmin\AppData\Local\CatalinaWallpaper\catalina_1_1024x768.png
+after off: running=False autostart=False
+2026-12-13 20:42:12 frame 1 at 1024x768 ok=True
+2026-12-13 20:42:12 frame 1 at 1024x768 ok=True
