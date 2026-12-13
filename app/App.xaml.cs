@@ -49,12 +49,20 @@ namespace MacExplorer
             Corners.ForOwnWindows();
             Shadow.Watch();
             Assets.Init();
+            if (args.Length == 1 && args[0] == "--desktop-agent") { DesktopAgent.Agent(this); return; }
+            if (args.Length == 2 && args[0] == "--desktop")
+            {
+                if (args[1] == "on") DesktopAgent.Enable(); else DesktopAgent.Disable();
+                Shutdown();
+                return;
+            }
             if (picking) { Picker.Run(args[1], args[2]); return; }
             if (test) { SelfTest.Run(args[1]); return; }
             DefaultManager.Repair();
             FileDialogs.Repair();
             Corners.Repair();
             WindowShadows.Repair();
+            DesktopAgent.Repair();
             if (args.Length == 1 && args[0] == "--trash") { new MainWindow(Bin.Path).Show(); return; }
             var path = args.Length > 0 ? DefaultManager.FromArgument(args[0]) : null;
             var start = path != null && Directory.Exists(path) ? path : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);

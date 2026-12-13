@@ -81,7 +81,8 @@ namespace MacExplorer
                 Item_("Сделать основным проводником", ToggleDefault, () => DefaultManager.Enabled),
                 Item_("Заменить окна «Открыть» и «Сохранить»", ToggleDialogs, () => FileDialogs.Enabled),
                 Item_("Углы окон как в Catalina", ToggleCorners, () => Corners.Enabled),
-                Item_("Тени окон как в Catalina", ToggleShadows, () => WindowShadows.Enabled));
+                Item_("Тени окон как в Catalina", ToggleShadows, () => WindowShadows.Enabled),
+                Item_("Рабочий стол как в Finder", () => { if (DesktopAgent.Enabled) DesktopAgent.Disable(); else DesktopAgent.Enable(); }, () => DesktopAgent.Enabled));
             Menu("Сортировать",
                 Item_("Имя", () => SortBy("Name"), () => sortKey == "Name"),
                 Item_("Дата изменения", () => SortBy("Date"), () => sortKey == "Date"),

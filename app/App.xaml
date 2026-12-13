@@ -170,7 +170,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ContextMenu">
-            <Border Background="#F4F4F4" BorderBrush="#40000000" BorderThickness="0.5" CornerRadius="6" Padding="0,4" Margin="0,0,6,6">
+            <Border Background="#F6F6F6" BorderBrush="#40000000" BorderThickness="0.5" CornerRadius="6" Padding="0,4" Margin="0,0,6,6">
               <Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.3"/></Border.Effect>
               <ItemsPresenter/>
             </Border>
@@ -179,13 +179,13 @@
       </Setter>
     </Style>
     <Style TargetType="MenuItem">
-      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="FontSize" Value="14"/>
       <Setter Property="Foreground" Value="#1C1C1C"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="MenuItem">
             <Grid>
-            <Border x:Name="b" Background="Transparent" Height="20">
+            <Border x:Name="b" Background="Transparent" Height="19">
               <DockPanel>
                 <TextBlock x:Name="c" DockPanel.Dock="Left" Width="20" Text="✓" TextAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"/>
                 <TextBlock x:Name="k" DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Margin="24,0,12,0" Opacity="0.5" VerticalAlignment="Center"/>
@@ -195,7 +195,7 @@
             </Border>
             <!-- вложенный список: открывается вбок -->
             <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Right" VerticalOffset="-4" AllowsTransparency="True" Focusable="False">
-              <Border Background="#F4F4F4" BorderBrush="#40000000" BorderThickness="0.5" CornerRadius="6" Padding="0,4" Margin="0,0,6,6" MinWidth="120">
+              <Border Background="#F6F6F6" BorderBrush="#40000000" BorderThickness="0.5" CornerRadius="6" Padding="0,4" Margin="0,0,6,6" MinWidth="120">
                 <Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.3"/></Border.Effect>
                 <ItemsPresenter/>
               </Border>

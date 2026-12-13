@@ -359,6 +359,66 @@ namespace MacExplorer
                 foreach (var p in System.Diagnostics.Process.GetProcessesByName(me.ProcessName).Where(p => p.Id != me.Id)) p.Kill();
                 DefaultManager.Disable();
                 Check("default off", !DefaultManager.Enabled);
+                // меню рабочего стола: настоящая правая кнопка по пустому месту и по значку
+                {
+                    var shellApp = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application"));
+                    shellApp.GetType().InvokeMember("MinimizeAll", System.Reflection.BindingFlags.InvokeMethod, null, shellApp, null);
+                    await Task.Delay(1500);
+                    var testFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "проверка.txt");
+                    File.WriteAllText(testFile, "x");
+                    DesktopAgent.Start(Application.Current.Dispatcher);
+                    await Task.Delay(1500);
+                    var anchorWindow = MenuProbe.FindWindow(null, DesktopAgent.MenuTitle);
+                    var barTitles = MenuProbe.Titles(anchorWindow);
+                    Check("desktop menu bar " + barTitles, barTitles == "Файл,Правка,Вид,Переход,Окно,Справка");
+                    var area = System.Windows.Forms.Screen.PrimaryScreen.WorkingArea;
+                    void Shoot(string name)
+                    {
+                        using var bitmap = new System.Drawing.Bitmap(area.Width, area.Height);
+                        using (var g = System.Drawing.Graphics.FromImage(bitmap)) g.CopyFromScreen(0, 0, 0, 0, bitmap.Size);
+                        bitmap.Save(Path.Combine(outDir, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    async Task Right(int x, int y)
+                    {
+                        MenuProbe.SetCursorPos(x, y); await Task.Delay(200);
+                        MenuProbe.mouse_event(8, 0, 0, 0, IntPtr.Zero); await Task.Delay(100);
+                        MenuProbe.mouse_event(16, 0, 0, 0, IntPtr.Zero); await Task.Delay(900);
+                    }
+                    await Right(area.Width / 2, area.Height / 3);
+                    Check("right click on the desktop opens our menu", MenuWindow.Windows.Count == 1);
+                    Shoot("desktop-menu");
+                    if (MenuWindow.Windows.Count > 0)
+                    {
+                        // навести на «Сортировать по»: открывается вложенное меню
+                        var menu = MenuWindow.Windows[0];
+                        var panel = (System.Windows.Controls.StackPanel)menu.Content;
+                        var row = (FrameworkElement)panel.Children[8];
+                        var at = row.PointToScreen(new Point(40, row.ActualHeight / 2));
+                        MenuProbe.SetCursorPos((int)at.X, (int)at.Y); MenuProbe.mouse_event(1, 1, 0, 0, IntPtr.Zero);
+                        await Task.Delay(700);
+                        Check("submenu opens on hover", MenuWindow.Windows.Count == 2);
+                        Shoot("desktop-submenu");
+                    }
+                    MenuProbe.keybd_event(0x1B, 0, 0, IntPtr.Zero); MenuProbe.keybd_event(0x1B, 0, 2, IntPtr.Zero);
+                    await Task.Delay(700);
+                    Check("escape closes the menu", !MenuWindow.IsOpen);
+                    var spot = MenuProbe.IconPoint("проверка");
+                    Check("desktop icon is found " + spot, spot != null);
+                    if (spot != null)
+                    {
+                        await Right(spot.Value.X, spot.Value.Y);
+                        var texts = MenuWindow.Windows.Count == 1 ? MenuProbe.Texts(MenuWindow.Windows[0]) : "";
+                        Check("right click on an icon opens the file menu: " + texts, texts.Contains("Переместить в Корзину") && texts.Contains("Дублировать"));
+                        Shoot("desktop-file-menu");
+                        // щелчок мимо закрывает
+                        MenuProbe.SetCursorPos(area.Width - 40, area.Height / 2); await Task.Delay(100);
+                        MenuProbe.mouse_event(2, 0, 0, 0, IntPtr.Zero); MenuProbe.mouse_event(4, 0, 0, 0, IntPtr.Zero);
+                        await Task.Delay(700);
+                        Check("click outside closes the menu", !MenuWindow.IsOpen);
+                    }
+                    DesktopAgent.End();
+                    File.Delete(testFile);
+                }
             }
             catch (Exception ex) { failed++; File.AppendAllText(log, "CRASH " + ex + "\n"); }
             File.AppendAllText(log, "failed=" + failed + "\n");
@@ -392,6 +452,39 @@ namespace MacExplorer
             enc.Frames.Add(BitmapFrame.Create(bmp));
             using var s = File.Create(path);
             enc.Save(s);
+        }
+    }
+    static class MenuProbe
+    {
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] public static extern IntPtr FindWindow(string cls, string title);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetMenu(IntPtr h);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetMenuItemCount(IntPtr m);
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetMenuString(IntPtr m, int item, System.Text.StringBuilder s, int max, int flags);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern void mouse_event(uint flags, int dx, int dy, uint data, IntPtr extra);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, IntPtr extra);
+        public static string Titles(IntPtr window)
+        {
+            var bar = GetMenu(window);
+            var list = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < GetMenuItemCount(bar); i++) { var s = new System.Text.StringBuilder(64); GetMenuString(bar, i, s, 64, 0x400); list.Add(s.ToString()); }
+            return string.Join(",", list);
+        }
+        public static string Texts(System.Windows.Window menu) => string.Join("|", ((System.Windows.Controls.StackPanel)menu.Content).Children.OfType<System.Windows.Controls.Border>()
+            .Select(b => b.Child).OfType<System.Windows.Controls.Grid>().Select(g => ((System.Windows.Controls.TextBlock)g.Children[1]).Text));
+        /// <summary>Середина значка рабочего стола по имени — через средства доступности.</summary>
+        public static System.Drawing.Point? IconPoint(string name)
+        {
+            var root = System.Windows.Automation.AutomationElement.RootElement;
+            var desktop = root.FindFirst(System.Windows.Automation.TreeScope.Children, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.ClassNameProperty, "Progman"));
+            if (desktop == null) return null;
+            foreach (System.Windows.Automation.AutomationElement item in desktop.FindAll(System.Windows.Automation.TreeScope.Descendants, new System.Windows.Automation.PropertyCondition(System.Windows.Automation.AutomationElement.ControlTypeProperty, System.Windows.Automation.ControlType.ListItem)))
+                if (item.Current.Name.StartsWith(name))
+                {
+                    var r = item.Current.BoundingRectangle;
+                    return new System.Drawing.Point((int)(r.X + r.Width / 2), (int)(r.Y + r.Height / 3));
+                }
+            return null;
         }
     }
     static class ShadowProbe
