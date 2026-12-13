@@ -992,7 +992,7 @@ namespace MacExplorer
             return m;
         }
 
-        ContextMenu ActionMenu()
+        internal ContextMenu ActionMenu()
         {
             var m = ContextFor();
             m.Items.Add(new Separator());

@@ -78,6 +78,21 @@ namespace MacExplorer
                     Check("sidebar size " + size + " " + item.ActualHeight, item.ActualHeight == MainWindow.SidebarSizes[size].Row);
                     Shot(w, Path.Combine(outDir, "sidebar" + size + ".png"));
                 }
+                // переключение так, как это делает человек: шестерёнка -> пункт -> вложенный список
+                w.SetSidebarSize(2);
+                var menu = w.ActionMenu();
+                menu.PlacementTarget = w.Toolbar;
+                menu.IsOpen = true;
+                await Task.Delay(400);
+                var sizes = menu.Items.OfType<System.Windows.Controls.MenuItem>().First(x => (x.Header as string) == "Размер значков бокового меню");
+                sizes.IsSubmenuOpen = true;
+                await Task.Delay(400);
+                var middle = (System.Windows.Controls.MenuItem)sizes.Items[1];
+                Check("sidebar size submenu opens", middle.IsVisible && middle.ActualHeight > 0);
+                middle.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.MenuItem.ClickEvent));
+                menu.IsOpen = false;
+                await Task.Delay(300);
+                Check("choosing a size in the menu applies it", w.SidebarSizeNow == 1);
                 w.SetSidebarSize(keep);
                 w.WindowState = WindowState.Maximized;
                 await Task.Delay(900);

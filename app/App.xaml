@@ -184,14 +184,25 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="MenuItem">
+            <Grid>
             <Border x:Name="b" Background="Transparent" Height="20">
               <DockPanel>
                 <TextBlock x:Name="c" DockPanel.Dock="Left" Width="20" Text="✓" TextAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"/>
                 <TextBlock x:Name="k" DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Margin="24,0,12,0" Opacity="0.5" VerticalAlignment="Center"/>
+                <TextBlock x:Name="arrow" DockPanel.Dock="Right" Text="▸" FontSize="10" Margin="0,0,8,0" VerticalAlignment="Center" Visibility="Collapsed"/>
                 <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
               </DockPanel>
             </Border>
+            <!-- вложенный список: открывается вбок -->
+            <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Right" VerticalOffset="-4" AllowsTransparency="True" Focusable="False">
+              <Border Background="#F4F4F4" BorderBrush="#40000000" BorderThickness="0.5" CornerRadius="6" Padding="0,4" Margin="0,0,6,6" MinWidth="120">
+                <Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.3"/></Border.Effect>
+                <ItemsPresenter/>
+              </Border>
+            </Popup>
+            </Grid>
             <ControlTemplate.Triggers>
+              <Trigger Property="HasItems" Value="True"><Setter TargetName="arrow" Property="Visibility" Value="Visible"/></Trigger>
               <Trigger Property="IsChecked" Value="True"><Setter TargetName="c" Property="Visibility" Value="Visible"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="#A0A0A0"/></Trigger>
               <Trigger Property="IsHighlighted" Value="True">
