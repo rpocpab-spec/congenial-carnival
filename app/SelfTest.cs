@@ -69,6 +69,16 @@ namespace MacExplorer
                 w.Open(root);
                 await Task.Delay(700);
                 Check("row height 19", w.ListMode.ItemContainerGenerator.ContainerFromIndex(0) is System.Windows.Controls.ListViewItem row && row.ActualHeight + row.Margin.Top + row.Margin.Bottom == 19);
+                var keep = w.SidebarSizeNow;
+                for (int size = 0; size < 3; size++)
+                {
+                    w.SetSidebarSize(size);
+                    await Task.Delay(300);
+                    var row = w.Sidebar.Items.Cast<System.Windows.Controls.ListBoxItem>().First(li => li.Tag is string);
+                    Check("sidebar size " + size, row.ActualHeight == MainWindow.SidebarSizes[size].Row, row.ActualHeight.ToString());
+                    Shot(w, Path.Combine(outDir, "sidebar" + size + ".png"));
+                }
+                w.SetSidebarSize(keep);
                 w.WindowState = WindowState.Maximized;
                 await Task.Delay(900);
                 Check("full screen hides title row", w.Lights.Visibility == Visibility.Collapsed && w.Toolbar.ActualHeight == 34);

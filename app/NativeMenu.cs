@@ -74,6 +74,10 @@ namespace MacExplorer
                 Item_("Показывать скрытые файлы\tCtrl+Shift+.", () => { hidden = !hidden; Reload(); }, () => hidden),
                 Item_("Строка пути\tCtrl+Alt+P", TogglePathBar, () => settings.PathBar),
                 null,
+                Item_("Значки бокового меню: мелкие", () => SetSidebarSize(0), () => settings.SidebarSize == 0),
+                Item_("Значки бокового меню: средние", () => SetSidebarSize(1), () => settings.SidebarSize == 1),
+                Item_("Значки бокового меню: крупные", () => SetSidebarSize(2), () => settings.SidebarSize == 2),
+                null,
                 Item_("Сделать основным проводником", ToggleDefault, () => DefaultManager.Enabled),
                 Item_("Заменить окна «Открыть» и «Сохранить»", ToggleDialogs, () => FileDialogs.Enabled),
                 Item_("Углы окон как в Catalina", ToggleCorners, () => Corners.Enabled));

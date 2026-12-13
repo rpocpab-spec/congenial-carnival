@@ -998,6 +998,7 @@ namespace MacExplorer
             m.Items.Add(new Separator());
             m.Items.Add(Entry("Показывать скрытые файлы", () => { hidden = !hidden; Reload(); }, "Ctrl+Shift+.", hidden));
             m.Items.Add(Entry("Строка пути", TogglePathBar, "Ctrl+Alt+P", settings.PathBar));
+            m.Items.Add(SidebarSizeMenu());
             m.Items.Add(Entry("Новое окно", () => new MainWindow(Folder).Show(), "Ctrl+N"));
             m.Items.Add(new Separator());
             m.Items.Add(Entry("Сделать основным проводником", ToggleDefault, null, DefaultManager.Enabled));
@@ -1075,12 +1076,13 @@ namespace MacExplorer
             void Add(string name, string path, string icon, string shape, bool custom = false)
             {
                 if (string.IsNullOrEmpty(path) || !Directory.Exists(path)) return;
+                var look = SidebarSizes[settings.SidebarSize];
                 var p = new DockPanel { Margin = new Thickness(18, 0, 6, 0) };
-                var glyph = SidebarGlyph(icon, shape);
-                glyph.Margin = new Thickness(0, 0, 9, 0);
+                var glyph = SidebarGlyph(icon, shape, look.Icon);
+                glyph.Margin = new Thickness(0, 0, look.Gap, 0);
                 p.Children.Add(glyph);
-                p.Children.Add(new TextBlock { Text = name, FontSize = 14, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-                var li = new ListBoxItem { Content = p, Tag = path, Height = 32, Margin = new Thickness(0, 1, 0, 1), Style = SidebarStyle(), AllowDrop = true };
+                p.Children.Add(new TextBlock { Text = name, FontSize = look.Font, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+                var li = new ListBoxItem { Content = p, Tag = path, Height = look.Row, Margin = new Thickness(0, 1, 0, 1), Style = SidebarStyle(), AllowDrop = true };
                 li.DragOver += (s, e) => { e.Effects = Effect(e, path); e.Handled = true; };
                 li.Drop += (s, e) => { if (pick == null) Drop_(e, path); };
                 if (custom)
@@ -1116,19 +1118,19 @@ namespace MacExplorer
         }
 
         // значок боковой панели в Catalina: чёрный с прозрачностью по форме картинки; у выбранного плотнее
-        static FrameworkElement SidebarGlyph(string icon, string shape)
+        static FrameworkElement SidebarGlyph(string icon, string shape, double size)
         {
-            var img = Assets.Find(icon, 24);
+            var img = Assets.Find(icon, (int)size);
             System.Windows.Shapes.Shape s;
             DependencyProperty paint;
             if (img != null)
             {
-                s = new System.Windows.Shapes.Rectangle { Width = 24, Height = 24, OpacityMask = new ImageBrush(img) { Stretch = Stretch.Uniform } };
+                s = new System.Windows.Shapes.Rectangle { Width = size, Height = size, OpacityMask = new ImageBrush(img) { Stretch = Stretch.Uniform } };
                 paint = System.Windows.Shapes.Shape.FillProperty;
             }
             else
             {
-                s = new System.Windows.Shapes.Path { Data = Geometry.Parse(shape), Width = 24, Height = 24, Stretch = Stretch.Uniform, StrokeThickness = 1.4 };
+                s = new System.Windows.Shapes.Path { Data = Geometry.Parse(shape), Width = size, Height = size, Stretch = Stretch.Uniform, StrokeThickness = 1.4 };
                 paint = System.Windows.Shapes.Shape.StrokeProperty;
             }
             var style = new Style(typeof(System.Windows.Shapes.Shape));
