@@ -299,7 +299,7 @@ namespace MacSafari
                     for (int i = 0; i < 3; i++) { Store.Visit("https://example.com/", "Example"); Store.Visit("https://example.org/", "Organisation"); }
                     var often = Store.Frequent(24).First(x => x.Url == "https://example.org/");
                     Tiles.SetLetter(tile, true);
-                    w.Home();
+                    w.Home(); w.ShowFrequent(true);
                     await Wait(() => false, 2);
                     Check("letter instead of the icon is kept", Tiles.Letter(tile));
                     Shot("22b-letter-and-frequent");
