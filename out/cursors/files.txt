@@ -1,0 +1,367 @@
+System/Applications/Books.app/Contents/PlugIns/iBAReaderKit.bundle/Contents/Resources/ib_cursor_closehand.png
+System/Applications/Books.app/Contents/PlugIns/iBAReaderKit.bundle/Contents/Resources/ib_cursor_closehand@2x.png
+System/Applications/Books.app/Contents/PlugIns/iBAReaderKit.bundle/Contents/Resources/ib_cursor_openhand.png
+System/Applications/Books.app/Contents/PlugIns/iBAReaderKit.bundle/Contents/Resources/ib_cursor_openhand@2x.png
+System/Applications/Books.app/Contents/PlugIns/iBAReaderKit.bundle/Contents/Resources/ib_cursor_pointinghand.png
+System/Applications/Books.app/Contents/PlugIns/iBAReaderKit.bundle/Contents/Resources/ib_cursor_pointinghand@2x.png
+System/Applications/Photos.app/Contents/Resources/DGCurvesMovePointCursor_HUD.tiff
+System/Applications/Photos.app/Contents/Resources/DGCurvesMovePointCursor_HUD@2x.tiff
+System/Applications/Photos.app/Contents/Resources/DGCurvesMovePointCursor.tiff
+System/Applications/Photos.app/Contents/Resources/DGCurvesMovePointCursor@2x.tiff
+System/Applications/Photos.app/Contents/Resources/DGCurvesSelectPointCursor_HUD.tiff
+System/Applications/Photos.app/Contents/Resources/DGCurvesSelectPointCursor_HUD@2x.tiff
+System/Applications/Photos.app/Contents/Resources/DGCurvesSelectPointCursor.tiff
+System/Applications/Photos.app/Contents/Resources/DGCurvesSelectPointCursor@2x.tiff
+System/Applications/Photos.app/Contents/Resources/EditCursor_Eyedropper.tiff
+System/Applications/Utilities/Grapher.app/Contents/Resources/ColorListCursor.tif
+System/Applications/Utilities/Grapher.app/Contents/Resources/ColorListSelectedCursor.png
+System/Applications/Utilities/Grapher.app/Contents/Resources/ColorListSelectedCursor@2x.png
+System/Applications/Utilities/Grapher.app/Contents/Resources/WhiteArrowCursor.png
+System/Applications/Utilities/Grapher.app/Contents/Resources/WhiteArrowCursor@2x.png
+System/Applications/Utilities/Terminal.app/Contents/Resources/IBeamCursor_18x36.tiff
+System/Applications/Utilities/Terminal.app/Contents/Resources/IBeamCursor_45x90.tiff
+System/Applications/Utilities/Terminal.app/Contents/Resources/IBeamCursor_90x180.tiff
+System/Applications/Utilities/Terminal.app/Contents/Resources/IBeamCursor_9x18.tiff
+System/Applications/Utilities/Terminal.app/Contents/Resources/IBeamMRCursor_18x36.tiff
+System/Applications/Utilities/Terminal.app/Contents/Resources/IBeamMRCursor_45x90.tiff
+System/Applications/Utilities/Terminal.app/Contents/Resources/IBeamMRCursor_90x180.tiff
+System/Applications/Utilities/Terminal.app/Contents/Resources/IBeamMRCursor_9x18.tiff
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/ar.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/Base.lproj/Visuals-CursorTab.nib
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/ca.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/cs.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/da.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/de.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/el.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/en_AU.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/en_GB.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/es_419.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/es.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/fi.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/fr_CA.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/fr.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/he.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/hi.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/hr.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/hu.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/id.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/it.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/ja.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/ko.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/ms.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/nl.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/no.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/pl.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/pt_PT.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/pt.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/ro.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/ru.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/sk.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/sv.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/th.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/tr.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/uk.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/vi.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/zh_CN.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/zh_HK.lproj/Visuals-CursorTab.strings
+System/Applications/Utilities/VoiceOver Utility.app/Contents/Resources/zh_TW.lproj/Visuals-CursorTab.strings
+System/iOSSupport/System/Library/PrivateFrameworks/WebCore.framework/Versions/A/Resources/copyCursor.png
+System/iOSSupport/System/Library/PrivateFrameworks/WebCore.framework/Versions/A/Resources/moveCursor.png
+System/iOSSupport/System/Library/PrivateFrameworks/WebCore.framework/Versions/A/Resources/northEastSouthWestResizeCursor.png
+System/iOSSupport/System/Library/PrivateFrameworks/WebCore.framework/Versions/A/Resources/northSouthResizeCursor.png
+System/iOSSupport/System/Library/PrivateFrameworks/WebCore.framework/Versions/A/Resources/northWestSouthEastResizeCursor.png
+System/Library/CoreServices/Applications/Screen Sharing.app/Contents/Resources/tb-hideCursor-Template.pdf
+System/Library/CoreServices/Applications/Screen Sharing.app/Contents/Resources/tb-showcursor-Template.pdf
+System/Library/CoreServices/Dock.app/Contents/Resources/resizecursor.png
+System/Library/CoreServices/Dock.app/Contents/Resources/resizecursor@2x.png
+System/Library/CoreServices/Dock.app/Contents/Resources/resizecursorv.png
+System/Library/CoreServices/Dock.app/Contents/Resources/resizecursorv@2x.png
+System/Library/CoreServices/Photo Library Migration Utility.app/Contents/Frameworks/iLifePageLayout.framework/Versions/A/Resources/AT_AddCursor.tiff
+System/Library/CoreServices/Photo Library Migration Utility.app/Contents/Frameworks/iLifePageLayout.framework/Versions/A/Resources/AT_AddCursor@2x.tiff
+System/Library/CoreServices/Photo Library Migration Utility.app/Contents/Frameworks/iLifePageLayout.framework/Versions/A/Resources/AT_ExchangeCursor.tiff
+System/Library/CoreServices/Photo Library Migration Utility.app/Contents/Frameworks/iLifePageLayout.framework/Versions/A/Resources/AT_ExchangeCursor@2x.tiff
+System/Library/CoreServices/Photo Library Migration Utility.app/Contents/Frameworks/iLifePageLayout.framework/Versions/A/Resources/cursor_notpossible.tiff
+System/Library/CoreServices/Photo Library Migration Utility.app/Contents/Frameworks/iLifePageLayout.framework/Versions/A/Resources/cursor_notpossible@2x.tiff
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/_CodeSignature/CodeResources
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Info.plist
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/MacOS/SSAssistanceCursor
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/PkgInfo
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/ar.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/Assets.car
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/ca.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/cs.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/da.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/de.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/el.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/en_AU.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/en_GB.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/en.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/es_419.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/es.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/fi.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/fr_CA.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/fr.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/he.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/hi.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/hr.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/hu.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/id.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/it.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/ja.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/ko.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/ms.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/nl.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/no.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/pl.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/pt_PT.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/pt.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/ro.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/ru.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/sk.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/sv.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/th.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/tr.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/uk.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/vi.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/zh_CN.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/zh_HK.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/Resources/zh_TW.lproj/InfoPlist.strings
+System/Library/CoreServices/RemoteManagement/ScreensharingAgent.bundle/Contents/Support/SSAssistanceCursor.app/Contents/version.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/busybutclickable/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/busybutclickable/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/cell/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/cell/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/closedhand/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/closedhand/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/contextualmenu/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/contextualmenu/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/contextualmenu/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/copy/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/copy/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/countingdownhand/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/countingdownhand/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/countingupandownhand/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/countingupandownhand/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/countinguphand/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/countinguphand/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/cross/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/cross/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/cross/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/help/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/help/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/help/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/ibeamvertical/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/ibeamvertical/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/ibeamvertical/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/makealias/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/makealias/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/makealias/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/move/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/move/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/move/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/notallowed/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/notallowed/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/openhand/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/openhand/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/pointinghand/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/pointinghand/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/poof/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/poof/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizedown/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizedown/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizedown/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeeast/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeeast/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeeast/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeeastwest/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeeastwest/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeeastwest/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeleft/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeleft/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeleft/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeleftright/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeleftright/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeleftright/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorth/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorth/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorth/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenortheast/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenortheast/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenortheast/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenortheastsouthwest/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenortheastsouthwest/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenortheastsouthwest/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorthsouth/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorthsouth/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorthsouth/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorthwest/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorthwest/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorthwest/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorthwestsoutheast/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorthwestsoutheast/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizenorthwestsoutheast/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeright/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeright/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeright/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizesouth/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizesouth/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizesouth/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizesoutheast/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizesoutheast/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizesoutheast/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizesouthwest/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizesouthwest/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizesouthwest/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeup/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeup/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeup/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeupdown/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeupdown/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizeupdown/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizewest/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizewest/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/resizewest/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/screenshotselection/cursor_1only_.png
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/screenshotselection/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/screenshotselection/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/screenshotwindow/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/screenshotwindow/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/zoomin/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/zoomin/info.plist
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/zoomout/cursor.pdf
+System/Library/Frameworks/ApplicationServices.framework/Versions/A/Frameworks/HIServices.framework/Versions/A/Resources/cursors/zoomout/info.plist
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/blankCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/bottomCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/bottomleftCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/bottomrightCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/crossCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/cycleCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/destroyCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/fingerCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/helpCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/leftCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/leftRightCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/rightArrowCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/rightCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/sprayCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/topCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/topleftCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/toprightCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/upDownCursor.tiff
+System/Library/Frameworks/GLUT.framework/Versions/A/Resources/waitCursor.tiff
+System/Library/Frameworks/Python.framework/Versions/2.7/lib/python2.7/bsddb/test/test_cursor_pget_bug.py
+System/Library/Frameworks/Python.framework/Versions/2.7/lib/python2.7/bsddb/test/test_cursor_pget_bug.pyc
+System/Library/Frameworks/Python.framework/Versions/2.7/lib/python2.7/bsddb/test/test_cursor_pget_bug.pyo
+System/Library/Frameworks/Quartz.framework/Versions/A/Frameworks/ImageKit.framework/Versions/A/Resources/ik_cursor_move.tiff
+System/Library/Frameworks/Quartz.framework/Versions/A/Frameworks/ImageKit.framework/Versions/A/Resources/ik_cursor_zoomin.tiff
+System/Library/Frameworks/Quartz.framework/Versions/A/Frameworks/ImageKit.framework/Versions/A/Resources/ik_cursor_zoomout.tiff
+System/Library/Frameworks/Quartz.framework/Versions/A/Frameworks/QuartzComposer.framework/Versions/A/Resources/QCRecursor.xml
+System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/share/ri/2.6.0/system/IO/cursor-i.ri
+System/Library/Frameworks/Ruby.framework/Versions/2.6/usr/share/ri/2.6.0/system/IO/cursor%3d-i.ri
+System/Library/Frameworks/Tk.framework/Versions/8.5/Resources/Documentation/Reference/Tk/TkCmd/cursors.htm
+System/Library/Frameworks/Tk.framework/Versions/8.5/Resources/Documentation/Reference/Tk/TkLib/GetCursor.htm
+System/Library/Frameworks/Tk.framework/Versions/8.5/Resources/Scripts/ttk/cursors.tcl
+System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/copyCursor.png
+System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/moveCursor.png
+System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/northEastSouthWestResizeCursor.png
+System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/northSouthResizeCursor.png
+System/Library/Frameworks/WebKit.framework/Versions/A/Frameworks/WebCore.framework/Versions/A/Resources/northWestSouthEastResizeCursor.png
+System/Library/Perl/Extras/5.18/DBIx/Class/Cursor.pm
+System/Library/Perl/Extras/5.18/DBIx/Class/Storage/DBI/ADO/CursorUtils.pm
+System/Library/Perl/Extras/5.18/DBIx/Class/Storage/DBI/ADO/Microsoft_SQL_Server/Cursor.pm
+System/Library/Perl/Extras/5.18/DBIx/Class/Storage/DBI/ADO/MS_Jet/Cursor.pm
+System/Library/Perl/Extras/5.18/DBIx/Class/Storage/DBI/Cursor.pm
+System/Library/Perl/Extras/5.18/DBIx/Class/Storage/DBI/SQLAnywhere/Cursor.pm
+System/Library/PrivateFrameworks/EFILogin.framework/Versions/A/Resources/EFIResourceBuilder.bundle/Contents/Resources/loginui_cursor@2x.png
+System/Library/PrivateFrameworks/GraphKit.framework/Versions/A/Resources/zoomInCursor.tif
+System/Library/PrivateFrameworks/GraphKit.framework/Versions/A/Resources/zoomOutCursor.tif
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/ar.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/ca.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/cs.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/da.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/de.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/el.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/en_AU.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/en_GB.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/en.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/es_419.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/es.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/fi.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/fr_CA.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/fr.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/he.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/hi.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/hr.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/hu.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/id.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/it.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/ja.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/ko.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/ms.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/nl.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/no.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/pl.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/pt_PT.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/pt.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/ro.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/ru.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/sk.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/sv.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/th.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/tr.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/uk.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/vi.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/zh_CN.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/zh_HK.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenReader.framework/Versions/A/Resources/zh_TW.lproj/SCRVoiceOverCursor.strings
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 01.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 02.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 03.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 04.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 05.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 06.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 07.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 08.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 09.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 10.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 11.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 12.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 13.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 14.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursor 15.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 01.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 02.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 03.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 04.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 05.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 06.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 07.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 08.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 09.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 10.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 11.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 12.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 13.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 14.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/BusyCursorHiDPI 15.png
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/hilightcursor.tiff
+System/Library/PrivateFrameworks/ScreenSharing.framework/Versions/A/Resources/observecursor.tiff
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/_CodeSignature/CodeResources
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/AquaAppearanceHelper.app/Contents/_CodeSignature/CodeResources
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/AquaAppearanceHelper.app/Contents/Info.plist
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/AquaAppearanceHelper.app/Contents/MacOS/AquaAppearanceHelper
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/AquaAppearanceHelper.app/Contents/PkgInfo
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/AquaAppearanceHelper.app/Contents/version.plist
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/Configuration.plist
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/CursorAsset
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/CursorAsset_base
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/Info.plist
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/SkyLightShaders.air64.metallib
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/version.plist
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WindowServer
+System/Library/PrivateFrameworks/SkyLight.framework/Versions/A/Resources/WSInfo
+System/Library/Tcl/tklib0.5/cursor/cursor.tcl
+System/Library/Tcl/tklib0.5/cursor/pkgIndex.tcl
+usr/share/man/mann/cursor.n
+usr/share/man/mann/cursors.ntcl
+usr/share/zsh/5.7.1/functions/_x_cursor
