@@ -62,7 +62,7 @@ namespace MacSafari
             side = Ui.Button(sideIcon, 39, ToggleSidebar, "Боковое меню");
             share = Ui.Button(Ui.Icon("Share"), 38, ShowShare, "Поделиться");
             grid = Ui.Button(Ui.Icon("ToolbarButtonTabOverviewTemplate"), 39, ToggleOverview, "Все вкладки");
-            downloadsButton = Ui.Button(Ui.Icon("ToolbarDownloadsArrowTemplate"), 38, ShowDownloads, "Загрузки");
+            downloadsButton = Ui.Button(Ui.Icon("DownloadsCircle"), 38, ShowDownloads, "Загрузки");
             downloadsButton.Visibility = Visibility.Collapsed;
             keyButton = Ui.Button(new System.Windows.Shapes.Path { Data = Geometry.Parse("M4.5,3.5 a3,3 0 1,0 0.01,0 Z M7.5,6.5 H15 V9.5 M12,6.5 V8.5"), Stroke = Ui.Rgb(0xA6000000), StrokeThickness = 1.3, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, 30, ShowPasswords, "Пароли iCloud");
             keyButton.Visibility = Visibility.Collapsed;
