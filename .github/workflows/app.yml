@@ -98,7 +98,7 @@ jobs:
             (New-Object -ComObject Shell.Application).MinimizeAll()
             Start-Sleep 2
             try { & $ways[$name] } catch { "$name error $_" | Add-Content ci/shadows/trash.txt }
-            Start-Sleep 7
+            Start-Sleep 12
             $mine = @(Get-CimInstance Win32_Process -Filter "Name='MacExplorer.exe'" | Where-Object { $_.CommandLine -like '*--trash*' })
             $titles = (Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { $_.ProcessName + ':' + $_.MainWindowTitle }) -join '; '
             "$name ours=$($mine.Count) windows=$titles" | Add-Content ci/shadows/trash.txt

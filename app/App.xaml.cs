@@ -32,6 +32,7 @@ namespace MacExplorer
                 Shutdown();
                 return;
             }
+            if (args.Length == 1 && args[0] == "--trash-agent") { TrashRedirect.Agent(this); return; }
             if (args.Length == 1 && args[0] == "--shadows-agent") { WindowShadows.Agent(this); return; }
             if (args.Length == 2 && args[0] == "--shadows")
             {

@@ -48,10 +48,12 @@ namespace MacExplorer
             using var e = Registry.CurrentUser.CreateSubKey(WinE + @"\shell\opennewwindow\command");
             e.SetValue("", "\"" + Exe + "\"");
             e.SetValue("DelegateExecute", "");
+            TrashRedirect.Enable();
         }
 
         public static void Disable()
         {
+            TrashRedirect.Disable();
             foreach (var type in Types)
             {
                 Registry.CurrentUser.DeleteSubKeyTree(type + "\\" + Verb, false);
