@@ -15,7 +15,7 @@ namespace MacSafari
     /// с нарисованной тенью: мышь проходит сквозь него, в Alt+Tab и на панели задач его нет.
     /// У неактивного окна тень меньше и бледнее.
     /// </summary>
-    sealed class Shadow
+    sealed partial class Shadow
     {
         /// <summary>Само окно-тень: ему своя тень не нужна.</summary>
         sealed class Sheet : Window { }
@@ -81,7 +81,7 @@ namespace MacSafari
             });
             owner.Activated += (s, e) => { active = true; Paint(); Place(); };
             owner.Deactivated += (s, e) => { active = false; Paint(); Place(); };
-            owner.Closed += (s, e) => { watch?.Stop(); window?.Close(); window = null; handle = IntPtr.Zero; };
+            owner.Closed += (s, e) => { watch?.Stop(); CloseGrips(); window?.Close(); window = null; handle = IntPtr.Zero; };
             owner.ContentRendered += (s, e) => { active = owner.IsActive; Create(); };
             // если окно уже нарисовано к этому моменту, событие не придёт
             owner.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => { if (new WindowInteropHelper(owner).Handle != IntPtr.Zero && owner.IsVisible) { active = owner.IsActive; Create(); } }));
@@ -129,6 +129,8 @@ namespace MacSafari
         {
             if (handle == IntPtr.Zero) return;
             var now = Concealed();
+            if (now == "" && gripsShown && !IsWindowEnabled(main)) Place();
+            if (now == "" && !gripsShown && Resizable && state == "" && IsWindowEnabled(main) && !IsZoomed(main)) Place();
             // после Dock окно ещё «летит» на место
             if (IsIconic(main)) wasIconic = true;
             else if (wasIconic) { wasIconic = false; showAt = DateTime.UtcNow.AddMilliseconds(SettleMs); }
@@ -207,8 +209,10 @@ namespace MacSafari
             if (state != "" || Concealed() != "" || IsZoomed(main) || DwmGetWindowAttribute(main, 9, out var r, Marshal.SizeOf(typeof(RECT))) != 0)
             {
                 SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, 0x0080 | 0x0010 | 0x0004 | 0x0002 | 0x0001);   // спрятать
+                PlaceGrips(false, default(RECT));
                 return;
             }
+            PlaceGrips(true, r);
             var m = (int)Math.Round(Margin * GetDpiForWindow(main) / 96.0);
             // сразу под своим окном; без активации
             SetWindowPos(handle, main, r.Left - m, r.Top - m, r.Right - r.Left + 2 * m, r.Bottom - r.Top + 2 * m, 0x0010 | 0x0040);

@@ -119,6 +119,22 @@ namespace MacExplorer
                 }
                 catch (Exception ex) { File.AppendAllText(log, "no screen capture: " + ex.Message + "\n"); }
                 behind.Close(); w.Topmost = false;
+                w.Left = 60; w.Top = 60; w.Width = 760; w.Height = 460;
+                w.Activate();
+                await Task.Delay(700);
+                {
+                    // край окна: стрелки чуть снаружи и чуть внутри, и окно тянется мышью
+                    var g_h = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+                    GripProbe.GetWindowRect(g_h, out var g_a);
+                    int g_y = (g_a.Top + g_a.Bottom) / 2;
+                    var g_outside = GripProbe.At(g_a.Right + 4, g_y);
+                    var g_inside = GripProbe.At(g_a.Right - 2, g_y);
+                    Check("resize grip just outside and inside the edge " + g_outside + " " + g_inside, g_outside != g_h && g_inside == g_outside && GripProbe.GetWindow(g_outside, 4) == g_h);
+                    await Task.Run(() => GripProbe.Drag(g_a.Right + 4, g_y, 60, 0));
+                    await Task.Delay(500);
+                    GripProbe.GetWindowRect(g_h, out var g_b);
+                    Check("dragging the grip resizes the window " + g_a.Left + ".." + g_a.Right + " -> " + g_b.Left + ".." + g_b.Right, g_b.Right - g_a.Right > 40 && b.Left == a.Left);
+                }
                 var info = new InfoWindow(new System.Collections.Generic.List<string> { Path.Combine(root, "заметки.txt") }, null);
                 info.Show();
                 await Task.Delay(1000);
@@ -131,7 +147,7 @@ namespace MacExplorer
                     await Task.Delay(600);
                     var h = new System.Windows.Interop.WindowInteropHelper(info).Handle;
                     var sh = Shadow.Of(info).Handle;
-                    var before = ShadowProbe.IsWindowVisible(sh);
+                    var shBefore = ShadowProbe.IsWindowVisible(sh);
                     var ex = ShadowProbe.GetWindowLong(h, -20);
                     ShadowProbe.SetWindowLong(h, -20, ex | 0x80000);
                     ShadowProbe.SetLayeredWindowAttributes(h, 0, 0, 2);
@@ -149,7 +165,7 @@ namespace MacExplorer
                     var waits = !ShadowProbe.IsWindowVisible(sh);
                     await Task.Delay(700);
                     var again = ShadowProbe.IsWindowVisible(sh);
-                    Check("shadow leaves and returns with its window " + before + hidden + back + away + waits + again, before && hidden && back && away && waits && again);
+                    Check("shadow leaves and returns with its window " + shBefore + hidden + back + away + waits + again, shBefore && hidden && back && away && waits && again);
                 }
                 info.Activate();
                 await Task.Delay(300);
@@ -312,5 +328,23 @@ namespace MacExplorer
         [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int index);
         [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int index, int value);
         [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool SetLayeredWindowAttributes(IntPtr h, uint key, byte alpha, uint flags);
+    }
+    static class GripProbe
+    {
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
+        [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)] public struct POINT { public int X, Y; }
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint cmd);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT p);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, uint data, IntPtr extra);
+        public static IntPtr At(int x, int y) => WindowFromPoint(new POINT { X = x, Y = y });
+        public static void Drag(int x, int y, int dx, int dy)
+        {
+            SetCursorPos(x, y); System.Threading.Thread.Sleep(150);
+            mouse_event(2, 0, 0, 0, IntPtr.Zero); System.Threading.Thread.Sleep(200);
+            for (int i = 1; i <= 6; i++) { SetCursorPos(x + dx * i / 6, y + dy * i / 6); mouse_event(1, 0, 0, 0, IntPtr.Zero); System.Threading.Thread.Sleep(50); }
+            mouse_event(4, 0, 0, 0, IntPtr.Zero);
+        }
     }
 }
