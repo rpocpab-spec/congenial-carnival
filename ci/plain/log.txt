@@ -16,7 +16,7 @@ ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 197084 197084
+ok   resize grip just outside and inside the edge 66082 66082
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window

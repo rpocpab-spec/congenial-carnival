@@ -1,0 +1,4 @@
+shellexecute-clsid ours=1 windows=MacExplorer:Корзина; WindowsTerminal:C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+shellexecute-shell ours=1 windows=MacExplorer:Корзина; WindowsTerminal:C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+explorer-shell ours=0 windows=explorer:Recycle Bin - File Explorer; WindowsTerminal:C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+explorer-clsid ours=0 windows=explorer:Recycle Bin - File Explorer; WindowsTerminal:C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
