@@ -1,2 +1,4 @@
-    0 Error(s)
     0 Warning(s)
+    2 Error(s)
+D:\a\congenial-carnival\congenial-carnival\safari\BrowserUi.cs(414,58): error CS0234: The type or namespace name 'jpeg' does not exist in the namespace 'Microsoft.Web.WebView2.Core' (are you missing an assembly reference?) [D:\a\congenial-carnival\congenial-carnival\safari\MacSafari.csproj]
+D:\a\congenial-carnival\congenial-carnival\safari\SelfTest.cs(298,92): error CS0122: 'BrowserWindow.content' is inaccessible due to its protection level [D:\a\congenial-carnival\congenial-carnival\safari\MacSafari.csproj]
