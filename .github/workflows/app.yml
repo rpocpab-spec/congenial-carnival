@@ -79,7 +79,7 @@ jobs:
           Start-Sleep 2
           (Start-Process $exe -ArgumentList '--shadows', 'on' -PassThru).WaitForExit(30000) | Out-Null
           Start-Sleep 4
-          $form = Start-Process powershell -ArgumentList '-NoProfile', '-STA', '-Command', "Add-Type -AssemblyName System.Windows.Forms; `$f = New-Object System.Windows.Forms.Form; `$f.Text = 'Foreign'; `$f.BackColor = 'White'; `$f.StartPosition = 'Manual'; `$f.SetBounds(150, 100, 600, 400); `$f.TopMost = `$true; [System.Windows.Forms.Application]::Run(`$f)" -PassThru -WindowStyle Hidden
+          $form = Start-Process notepad -PassThru
           Start-Sleep 6
           Shot on.png
           (Start-Process $exe -ArgumentList '--shadows', 'off' -PassThru).WaitForExit(30000) | Out-Null
@@ -88,6 +88,27 @@ jobs:
           $form | Stop-Process -ErrorAction SilentlyContinue
           $agents = @(Get-CimInstance Win32_Process -Filter "Name='MacExplorer.exe'" | Where-Object { $_.CommandLine -like '*--shadows-agent*' }).Count
           "after off: agents=$agents" | Add-Content ci/shadows/log.txt
+          # корзина: кто открывается разными способами
+          Set-Content "$env:TEMP\удалить меня.txt" 'x'
+          Add-Type -AssemblyName Microsoft.VisualBasic
+          [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile("$env:TEMP\удалить меня.txt", 'OnlyErrorDialogs', 'SendToRecycleBin')
+          (Start-Process $exe -ArgumentList '--default', 'on' -PassThru).WaitForExit(30000) | Out-Null
+          $ways = [ordered]@{ 'shellexecute-clsid' = { Start-Process '::{645FF040-5081-101B-9F08-00AA002F954E}' }; 'shellexecute-shell' = { Start-Process 'shell:RecycleBinFolder' }; 'explorer-shell' = { Start-Process explorer.exe 'shell:RecycleBinFolder' }; 'explorer-clsid' = { Start-Process explorer.exe '::{645FF040-5081-101B-9F08-00AA002F954E}' } }
+          foreach ($name in $ways.Keys) {
+            (New-Object -ComObject Shell.Application).MinimizeAll()
+            Start-Sleep 2
+            try { & $ways[$name] } catch { "$name error $_" | Add-Content ci/shadows/trash.txt }
+            Start-Sleep 7
+            $mine = @(Get-CimInstance Win32_Process -Filter "Name='MacExplorer.exe'" | Where-Object { $_.CommandLine -like '*--trash*' })
+            $titles = (Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { $_.ProcessName + ':' + $_.MainWindowTitle }) -join '; '
+            "$name ours=$($mine.Count) windows=$titles" | Add-Content ci/shadows/trash.txt
+            Shot "$name.png"
+            $mine | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+            (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() }
+            Start-Sleep 2
+          }
+          (Start-Process $exe -ArgumentList '--default', 'off' -PassThru).WaitForExit(30000) | Out-Null
+          $global:LASTEXITCODE = 0
           $global:LASTEXITCODE = 0
       - name: Commit result
         if: always()

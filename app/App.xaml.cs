@@ -39,6 +39,12 @@ namespace MacExplorer
                 Shutdown();
                 return;
             }
+            if (args.Length == 2 && args[0] == "--default")
+            {
+                if (args[1] == "on") DefaultManager.Enable(); else DefaultManager.Disable();
+                Shutdown();
+                return;
+            }
             Corners.ForOwnWindows();
             Shadow.Watch();
             Assets.Init();
@@ -48,6 +54,7 @@ namespace MacExplorer
             FileDialogs.Repair();
             Corners.Repair();
             WindowShadows.Repair();
+            if (args.Length == 1 && args[0] == "--trash") { new MainWindow(Bin.Path).Show(); return; }
             var path = args.Length > 0 ? DefaultManager.FromArgument(args[0]) : null;
             var start = path != null && Directory.Exists(path) ? path : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             // открыли архив (из браузера, Claude и т. п.): показываем его папку и распаковываем рядом

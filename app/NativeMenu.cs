@@ -97,6 +97,7 @@ namespace MacExplorer
                 Item_("Документы", () => GoTo(Environment.SpecialFolder.MyDocuments)),
                 Item_("Загрузки", () => Open(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"))),
                 null,
+                Item_("Корзина", () => Open(Bin.Path)),
                 Item_("Переход к папке…\tCtrl+Shift+G", () => Try(GoToFolder)));
             Menu("Окна",
                 Item_("Свернуть", () => WindowState = WindowState.Minimized),

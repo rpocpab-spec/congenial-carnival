@@ -232,8 +232,11 @@ namespace MacExplorer
 
         public void Open(string path, bool remember = true)
         {
-            if (!Directory.Exists(path)) return;
-            path = System.IO.Path.GetFullPath(path);
+            if (path != Bin.Path)
+            {
+                if (!Directory.Exists(path)) return;
+                path = System.IO.Path.GetFullPath(path);
+            }
             if (remember)
             {
                 history.RemoveRange(historyAt + 1, history.Count - historyAt - 1);
@@ -259,6 +262,7 @@ namespace MacExplorer
 
         void Up()
         {
+            if (InTrash) return;
             var p = Directory.GetParent(Folder);
             if (p != null) Open(p.FullName);
         }
@@ -267,6 +271,7 @@ namespace MacExplorer
         {
             watcher?.Dispose();
             watcher = null;
+            if (path == Bin.Path) return;
             try
             {
                 watcher = new FileSystemWatcher(path) { NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size };
@@ -293,7 +298,7 @@ namespace MacExplorer
             try
             {
                 if (query.Length > 0) Status.Text = "Поиск…";
-                result = await Task.Run(() => query.Length > 0 ? Item.Search(dir, query, hidden, cts.Token) : Item.List(dir, hidden));
+                result = await Task.Run(() => dir == Bin.Path ? Bin.List(query) : query.Length > 0 ? Item.Search(dir, query, hidden, cts.Token) : Item.List(dir, hidden));
             }
             catch (Exception ex)
             {
@@ -356,7 +361,7 @@ namespace MacExplorer
 
         internal void ToggleFolder(Item item)
         {
-            if (!item.IsDir || view != 1 || SearchBox.Text.Length > 0) return;
+            if (!item.IsDir || view != 1 || InTrash || SearchBox.Text.Length > 0) return;
             if (!expanded.Remove(item.Path)) expanded.Add(item.Path);
             var keep = Selected().Select(i => i.Path).ToList();
             var scroll = FindChild<ScrollViewer>(ListMode);
@@ -430,10 +435,11 @@ namespace MacExplorer
         {
             RefreshMenu();
             if (pick != null) PickerChrome();
-            var name = Volumes.Name(Folder) ?? System.IO.Path.GetFileName(Folder.TrimEnd('\\'));
+            var name = InTrash ? "Корзина" : Volumes.Name(Folder) ?? System.IO.Path.GetFileName(Folder.TrimEnd('\\'));
             if (name.Length == 0) name = Folder;
             Title = TitleText.Text = name;
-            TitleIcon.Source = Item.IconFor(Folder, true, 16);
+            TitleIcon.Source = InTrash ? Assets.Find("TrashIcon", 16) ?? Assets.Icon("GenericFolderIcon", "folder", 16) : Item.IconFor(Folder, true, 16);
+            TrashChrome();
             LayoutBar();
             SyncSidebar();
             BtnBack.IsEnabled = historyAt > 0;
@@ -443,7 +449,7 @@ namespace MacExplorer
 
             PathBar.Children.Clear();
             var chain = new List<DirectoryInfo>();
-            for (var d = new DirectoryInfo(Folder); d != null; d = d.Parent) chain.Insert(0, d);
+            for (var d = InTrash ? null : new DirectoryInfo(Folder); d != null; d = d.Parent) chain.Insert(0, d);
             foreach (var d in chain)
             {
                 if (PathBar.Children.Count > 0) PathBar.Children.Add(new TextBlock { Text = "  ▸  ", FontSize = 8, Foreground = Brushes.Gray, VerticalAlignment = VerticalAlignment.Center });
@@ -461,6 +467,8 @@ namespace MacExplorer
             int sel = Selected().Count;
             int total = view == 2 && active != null ? active.Items.Count : Items.Count;
             var free = "";
+            if (emptyButton != null) emptyButton.IsEnabled = Items.Count > 0;
+            if (!InTrash)
             try
             {
                 var root = System.IO.Path.GetPathRoot(Folder);
@@ -670,7 +678,7 @@ namespace MacExplorer
                 if (Math.Abs(d.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(d.Y) < SystemParameters.MinimumVerticalDragDistance) return;
                 var paths = box.SelectedItems.Cast<Item>().Select(i => i.Path).ToArray();
                 dragItem = null; collapseOnUp = false;
-                if (paths.Length > 0 && pick == null) DragDrop.DoDragDrop(box, new DataObject(DataFormats.FileDrop, paths), DragDropEffects.Copy | DragDropEffects.Move);
+                if (paths.Length > 0 && pick == null && !InTrash) DragDrop.DoDragDrop(box, new DataObject(DataFormats.FileDrop, paths), DragDropEffects.Copy | DragDropEffects.Move);
             };
             box.DragOver += (s, e) => { e.Effects = pick != null ? PickerDragEffect(e) : Effect(e, DropDir(box, e)); e.Handled = true; };
             box.Drop += (s, e) => { if (pick != null) PickerDropped(e); else Drop_(e, DropDir(box, e)); };
@@ -695,6 +703,7 @@ namespace MacExplorer
 
         static DragDropEffects Effect(DragEventArgs e, string dir)
         {
+            if (dir == Bin.Path) return DragDropEffects.Move;
             if (!(e.Data.GetData(DataFormats.FileDrop) is string[] f) || f.Length == 0) return DragDropEffects.None;
             if ((e.KeyStates & DragDropKeyStates.ControlKey) != 0) return DragDropEffects.Copy;
             if ((e.KeyStates & DragDropKeyStates.ShiftKey) != 0) return DragDropEffects.Move;
@@ -706,7 +715,14 @@ namespace MacExplorer
             e.Handled = true;
             var fx = Effect(e, dir);
             if (fx == DragDropEffects.None) return;
-            var files = (string[])e.Data.GetData(DataFormats.FileDrop);
+            if (!(e.Data.GetData(DataFormats.FileDrop) is string[] files)) return;
+            if (dir == Bin.Path)
+            {
+                // перетащили в окно корзины — значит, в корзину
+                if (!InTrash || files.Any(x => x.IndexOf("$Recycle.Bin", StringComparison.OrdinalIgnoreCase) >= 0)) return;
+                Try(() => { FileOps.Trash(files); Reload(); });
+                return;
+            }
             if (files.Any(f => Eq(f, dir))) return;
             Try(() => FileOps.Transfer(files, dir, fx == DragDropEffects.Move));
             e.Effects = DragDropEffects.None; // файлы уже перемещены нами
@@ -720,6 +736,7 @@ namespace MacExplorer
             if (pick != null) { Accept(); return; }
             var sel = Selected();
             if (sel.Count == 0) return;
+            if (InTrash) { Alert.Show(this, "Объект нельзя открыть, пока он в Корзине. Сначала выберите «Положить на место».", "Корзина"); return; }
             if (sel.Count == 1 && sel[0].IsDir) { Open(sel[0].Path); return; }
             foreach (var i in sel.Where(i => !i.IsDir && i.Ext == "zip")) Unzip(i.Path);
             foreach (var i in sel.Where(i => !i.IsDir && i.Ext != "zip"))
@@ -756,7 +773,7 @@ namespace MacExplorer
         internal void BeginRename()
         {
             var sel = Selected();
-            if (sel.Count != 1 || view == 3) return;
+            if (sel.Count != 1 || view == 3 || InTrash) return;
             active.ScrollIntoView(sel[0]);
             sel[0].EditName = sel[0].Name;
             sel[0].IsEditing = true;
@@ -815,6 +832,7 @@ namespace MacExplorer
 
         void NewFolder()
         {
+            if (InTrash) return;
             var path = FileOps.NewFolder(TargetDir);
             Reload();
             Loaded_.ContinueWith(_ => { Select(new List<string> { path }); BeginRename(); }, TaskScheduler.FromCurrentSynchronizationContext());
@@ -822,6 +840,7 @@ namespace MacExplorer
 
         void Copy(bool cut)
         {
+            if (InTrash) return;
             var sel = Selected();
             FileOps.ToClipboard(sel.Select(i => i.Path), cut);
             cutPaths.Clear();
@@ -947,17 +966,18 @@ namespace MacExplorer
         ContextMenu ShareMenu()
         {
             var m = new ContextMenu();
-            var sel = Selected();
+            var sel = InTrash ? new List<Item>() : Selected();
             m.Items.Add(Entry("Скопировать файлы", () => Copy(false), null, false, sel.Count > 0));
             m.Items.Add(Entry("Скопировать путь", () => Clipboard.SetText(sel.Count > 0 ? string.Join("\r\n", sel.Select(i => i.Path)) : Folder)));
             m.Items.Add(Entry("Сжать в ZIP", () => { FileOps.Zip(sel.Select(i => i.Path).ToList(), TargetDir); Reload(); }, null, false, sel.Count > 0));
             m.Items.Add(Entry("Показать в проводнике Windows", () => Process.Start("explorer.exe", sel.Count > 0 ? "/select,\"" + sel[0].Path + "\"" : "\"" + Folder + "\"")));
             return m;
         }
-        void Paste(bool move) { FileOps.Paste(TargetDir, move); Reload(); }
-        void Trash() { FileOps.Trash(Selected().Select(i => i.Path)); Reload(); }
+        void Paste(bool move) { if (InTrash) return; FileOps.Paste(TargetDir, move); Reload(); }
+        void Trash() { if (InTrash) { DeleteForever(); return; } FileOps.Trash(Selected().Select(i => i.Path)); Reload(); }
         void Duplicate()
         {
+            if (InTrash) return;
             foreach (var i in Selected()) FileOps.Transfer(new[] { i.Path }, System.IO.Path.GetDirectoryName(i.Path), false);
             Reload();
         }
@@ -976,6 +996,7 @@ namespace MacExplorer
 
         ContextMenu ContextFor()
         {
+            if (InTrash) return TrashContext();
             var m = new ContextMenu();
             var sel = Selected();
             if (sel.Count > 0)

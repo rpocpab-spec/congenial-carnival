@@ -15,6 +15,7 @@ namespace MacExplorer
         const string WinE = @"Software\Classes\CLSID\{52205fd8-5dfb-447d-801a-d0b52f2e83e1}";
         static readonly string[] Types = { @"Software\Classes\Directory\shell", @"Software\Classes\Drive\shell" };
         const string ZipCommand = @"Software\Classes\CompressedFolder\shell\open\command";
+        const string Trash = @"Software\Classes\CLSID\{645FF040-5081-101B-9F08-00AA002F954E}";
         static string Exe => Process.GetCurrentProcess().MainModule.FileName;
 
         public static bool Enabled
@@ -38,6 +39,12 @@ namespace MacExplorer
                 z.SetValue("", "\"" + Exe + "\" \"%1\"");
                 z.SetValue("DelegateExecute", "");
             }
+            // корзина с рабочего стола и из Dock
+            using (var t = Registry.CurrentUser.CreateSubKey(Trash + @"\shell\open\command"))
+            {
+                t.SetValue("", "\"" + Exe + "\" --trash");
+                t.SetValue("DelegateExecute", "");
+            }
             using var e = Registry.CurrentUser.CreateSubKey(WinE + @"\shell\opennewwindow\command");
             e.SetValue("", "\"" + Exe + "\"");
             e.SetValue("DelegateExecute", "");
@@ -52,6 +59,7 @@ namespace MacExplorer
                 if (s?.GetValue("") as string == Verb) s.DeleteValue("", false);
             }
             Registry.CurrentUser.DeleteSubKeyTree(WinE, false);
+            Registry.CurrentUser.DeleteSubKeyTree(Trash + @"\shell\open", false);
             Registry.CurrentUser.DeleteSubKeyTree(@"Software\Classes\CompressedFolder\shell\open", false);
         }
 

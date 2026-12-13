@@ -77,6 +77,10 @@ namespace MacExplorer
             : Ext == "" ? "Документ" : "Документ " + Ext.ToUpperInvariant();
         public string Ext => System.IO.Path.GetExtension(Path).TrimStart('.').ToLowerInvariant();
 
+        /// <summary>Объект корзины: лежит под служебным именем, показывается под прежним.</summary>
+        public static Item Deleted(string path, string name, bool dir, long size, DateTime when) =>
+            new Item { Path = path, Name = name, IsDir = dir, Size = dir ? 0 : size, Modified = when };
+
         public static Item From(FileSystemInfo f)
         {
             var dir = (f.Attributes & FileAttributes.Directory) != 0;
