@@ -79,6 +79,33 @@ jobs:
           }
           OBJC
           clang -fobjc-arc -framework Foundation -framework ImageIO -framework CoreGraphics car.m -o car
+          cat > vec.m <<'OBJC'
+          #import <AppKit/AppKit.h>
+          int main(int argc, char **argv) {
+            @autoreleasepool {
+              [NSApplication sharedApplication];
+              NSBundle *b = [NSBundle bundleWithPath:@(argv[1])];
+              NSArray *list = [NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:@(argv[2])] options:0 error:NULL];
+              NSMutableSet *names = [NSMutableSet set];
+              for (NSDictionary *d in list) if (d[@"Name"]) [names addObject:d[@"Name"]];
+              for (NSString *n in names) {
+                NSImage *im = [b imageForResource:n];
+                if (!im) continue;
+                NSSize s = im.size;
+                NSBitmapImageRep *r = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:s.width*8 pixelsHigh:s.height*8 bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+                if (!r) continue;
+                [NSGraphicsContext saveGraphicsState];
+                [NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithBitmapImageRep:r]];
+                [im drawInRect:NSMakeRect(0, 0, s.width*8, s.height*8)];
+                [NSGraphicsContext restoreGraphicsState];
+                NSString *fn = [NSString stringWithFormat:@"%s/%@_%.0fx%.0f.png", argv[3], [n stringByReplacingOccurrencesOfString:@"/" withString:@"_"], s.width, s.height];
+                [[r representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:fn atomically:YES];
+              }
+            }
+            return 0;
+          }
+          OBJC
+          clang -fobjc-arc -framework AppKit vec.m -o vec
           cd w/root
           find . -type f | sed 's|^\./||' | sort > $O/files.txt
           find . -type f \( -name '*.pdf' -o -name '*.tiff' -o -name '*.png' \) ! -path '*.lproj/*' | grep -iE 'menu|airport|wifi|wi-fi|wlan|signal|mic|dictat|battery|bluetooth|volume|input' | head -600 > /tmp/list
@@ -89,6 +116,9 @@ jobs:
           find . -name '*.car' | grep -iE 'airport|wifi|wlan|Menu Extras|TextInput|Dictation' | while read -r c; do
             n=$(echo "$c" | grep -oE '[^/]+\.(menu|app|framework|prefPane|bundle|appex)' | tail -1)
             mkdir -p "$O/images/$n"; "$GITHUB_WORKSPACE/car" "$c" "$O/images/$n" || true
+            assetutil --info "$c" > info.json 2>/dev/null || true
+            cp info.json "$O/images/$n/info.json" || true
+            "$GITHUB_WORKSPACE/vec" "${c%/Contents/Resources/*}" info.json "$O/images/$n" || true
           done
           du -sh $O/*; ls -R $O/images | head -200
       - name: Commit
