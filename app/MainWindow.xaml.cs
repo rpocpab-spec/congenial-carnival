@@ -401,7 +401,7 @@ namespace MacExplorer
         }
 
         /// <summary>Выделяет файл, когда папка прочитается.</summary>
-        internal void Reveal(string path) =>
+        internal void ShowFile(string path) =>
             Loaded_.ContinueWith(_ => Select(new List<string> { path }), TaskScheduler.FromCurrentSynchronizationContext());
 
         void Select(List<string> paths)

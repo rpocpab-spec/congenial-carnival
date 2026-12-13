@@ -69,7 +69,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          rm -rf dist; mkdir -p dist ci
+          mkdir -p dist ci; rm -f dist/MacExplorer.exe
           cp build/MacExplorer.exe dist/ 2>/dev/null || true
           git config user.name github-actions
           git config user.email actions@users.noreply.github.com

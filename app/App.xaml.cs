@@ -48,7 +48,7 @@ namespace MacExplorer
             window.Show();
             if (archive) window.Unzip(path);
             // вторым аргументом приходит файл, который надо выделить (так делает Safari в «Загрузках»)
-            else if (args.Length == 2 && File.Exists(args[1])) window.Reveal(args[1]);
+            else if (args.Length == 2 && File.Exists(args[1])) window.ShowFile(args[1]);
         }
     }
 }

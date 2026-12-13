@@ -363,11 +363,12 @@ namespace MacSafari
             // начальная страница — это наши элементы, её снимаем сами
             if (t.StartPage && startPage.Visibility == Visibility.Visible && startPage.ActualWidth > 1 && startPage.ActualHeight > 1)
             {
-                var k = 480 / startPage.ActualWidth;
+                var dpi = VisualTreeHelper.GetDpi(startPage).DpiScaleX;
+                var k = dpi;
                 var visual = new DrawingVisual();
                 using (var dc = visual.RenderOpen())
-                    dc.DrawRectangle(new VisualBrush(startPage), null, new Rect(0, 0, 480, startPage.ActualHeight * k));
-                var picture = new RenderTargetBitmap(480, Math.Max(1, (int)(startPage.ActualHeight * k)), 96, 96, PixelFormats.Pbgra32);
+                    dc.DrawRectangle(new VisualBrush(startPage), null, new Rect(0, 0, startPage.ActualWidth * k, startPage.ActualHeight * k));
+                var picture = new RenderTargetBitmap((int)(startPage.ActualWidth * k), Math.Max(1, (int)(startPage.ActualHeight * k)), 96, 96, PixelFormats.Pbgra32);
                 picture.Render(visual);
                 picture.Freeze();
                 t.Preview = picture;
@@ -377,10 +378,10 @@ namespace MacSafari
             try
             {
                 var ms = new MemoryStream();
-                await t.Core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Jpeg, ms);
+                await t.Core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, ms);
                 ms.Position = 0;
                 var b = new BitmapImage();
-                b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.DecodePixelWidth = 480; b.StreamSource = ms; b.EndInit(); b.Freeze();
+                b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.StreamSource = ms; b.EndInit(); b.Freeze();
                 t.Preview = b;
             }
             catch (Exception) { }
