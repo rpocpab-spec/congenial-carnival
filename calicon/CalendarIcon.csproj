@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
-    <AssemblyName>CalendarIcon</AssemblyName>
+    <AssemblyName>CatalinaCalendarIcon</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Drawing" />
