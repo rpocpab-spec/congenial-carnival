@@ -37,7 +37,10 @@ namespace MacExplorer
         public static void ForOwnWindows() =>
             EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((s, e) =>
             {
-                var h = new System.Windows.Interop.WindowInteropHelper((Window)s).Handle;
+                var w = (Window)s;
+                // прозрачные окна (тень) рисуют свои края сами: со скруглением Windows обвела бы их рамкой
+                if (w.AllowsTransparency) return;
+                var h = new System.Windows.Interop.WindowInteropHelper(w).Handle;
                 if (h != IntPtr.Zero) Set(h, Small);
             }));
 

@@ -41,6 +41,7 @@ namespace MacSafari
         const int Margin = 70, Corner = 5, Core = 2 * (Margin + 40) + 2;
         [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
         [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT value, int size);
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int height, uint flags);
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
         [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
@@ -87,6 +88,10 @@ namespace MacSafari
             var h = new WindowInteropHelper(window).EnsureHandle();
             // сквозной для мыши, не берёт фокус, не виден в Alt+Tab
             SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x00000020 | 0x08000000 | 0x00000080);
+            // Windows 11 не должна ни скруглять это окно, ни обводить его рамкой
+            int square = 1, noBorder = unchecked((int)0xFFFFFFFE);
+            DwmSetWindowAttribute(h, 33, ref square, 4);
+            DwmSetWindowAttribute(h, 34, ref noBorder, 4);
             window.Show();
             handle = h;
             Paint();
