@@ -150,8 +150,29 @@ namespace MacExplorer
         }
 
         /// <summary>Почему окна сейчас не видно на экране; пусто — видно.</summary>
+        /// <summary>Пока окно само несёт на себе нарисованную тень (сворачивание), отдельная тень убрана.</summary>
+        internal void Hold(bool on)
+        {
+            held = on;
+            if (!on) { wasHidden = false; showAt = DateTime.MinValue; faded = false; picture.Opacity = 1; }
+            Check();
+        }
+        bool held;
+
+        /// <summary>Тень активного окна — ею же окно обводит свой снимок.</summary>
+        internal static Grid Painted()
+        {
+            if (strong == null) { strong = Render(46, 18, 0.50, 10, 3, 0.30); weak = Render(22, 8, 0.30, 6, 1, 0.20); }
+            var grid = new Grid();
+            Slice(grid, strong);
+            return grid;
+        }
+
+        internal const int Room = Margin;
+
         string Concealed()
         {
+            if (held) return "held";
             if (IsIconic(main)) return "iconic";
             if (!IsWindowVisible(main)) return "invisible";
             if (DwmGetWindowInt(main, 14, out var cloaked, 4) == 0 && cloaked != 0) return "cloaked " + cloaked;
@@ -193,7 +214,11 @@ namespace MacExplorer
         void Paint()
         {
             if (strong == null) { strong = Render(46, 18, 0.50, 10, 3, 0.30); weak = Render(22, 8, 0.30, 6, 1, 0.20); }
-            var source = active ? strong : weak;
+            Slice(picture, active ? strong : weak);
+        }
+
+        static void Slice(Grid picture, BitmapSource source)
+        {
             picture.Children.Clear();
             picture.ColumnDefinitions.Clear();
             picture.RowDefinitions.Clear();

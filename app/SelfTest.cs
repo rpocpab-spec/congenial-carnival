@@ -109,31 +109,42 @@ namespace MacExplorer
                     var win = w;
                     win.Activate();
                     await Task.Delay(1500);
-                    System.Drawing.Bitmap Screen_()
+                    var corner = win.PointToScreen(new Point());
+                    var far = win.PointToScreen(new Point(((FrameworkElement)win.Content).ActualWidth, ((FrameworkElement)win.Content).ActualHeight));
+                    const int Around = 40;
+                    int sw = (int)(far.X - corner.X), sh = (int)(far.Y - corner.Y);
+                    System.Drawing.Bitmap Screen_(string name)
                     {
-                        var a = win.PointToScreen(new Point());
-                        var bitmap = new System.Drawing.Bitmap(400, 300);
-                        using (var g = System.Drawing.Graphics.FromImage(bitmap)) g.CopyFromScreen((int)a.X + 20, (int)a.Y + 60, 0, 0, bitmap.Size);
+                        var bitmap = new System.Drawing.Bitmap(sw + 2 * Around, sh + 2 * Around);
+                        using (var g = System.Drawing.Graphics.FromImage(bitmap)) g.CopyFromScreen((int)corner.X - Around, (int)corner.Y - Around, 0, 0, bitmap.Size);
+                        bitmap.Save(System.IO.Path.Combine(outDir, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
                         return bitmap;
                     }
-                    using var live = Screen_();
+                    using var live = Screen_("frost-live");
                     await Frost.Freeze(win);
                     await Task.Delay(500);
-                    using var still = Screen_();
-                    double diff = 0; int points = 0;
-                    for (int x = 0; x < 400; x += 4) for (int y = 0; y < 300; y += 4, points++)
+                    using var frozen = Screen_("frost-frozen");
+                    double inside = 0, around = 0; int inner = 0, outer = 0;
+                    for (int x = 0; x < live.Width; x += 4) for (int y = 0; y < live.Height; y += 4)
                     {
-                        var p = live.GetPixel(x, y); var q = still.GetPixel(x, y);
-                        diff += (Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B)) / 3.0;
+                        var p = live.GetPixel(x, y); var q = frozen.GetPixel(x, y);
+                        var d = (Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B)) / 3.0;
+                        if (x >= Around + 12 && y >= Around + 12 && x < Around + sw - 12 && y < Around + sh - 12) { inside += d; inner++; }
+                        else if (x < Around - 2 || y < Around - 2 || x > Around + sw + 2 || y > Around + sh + 2) { around += d; outer++; }
                     }
-                    Check("frozen picture looks like the live window", Frost.IsFrozen(win) && diff / points < 4 );
+                    inside /= inner; around /= outer;
+                    Check("frozen picture looks like the live window " + inside.ToString("0.0"), Frost.IsFrozen(win) && inside < 4);
+                    Check("shadow stays around the frozen window " + around.ToString("0.0"), around < 5);
                     await Frost.Thaw(win);
+                    await Task.Delay(700);
+                    using (var back = Screen_("frost-thawed"))
+                        Check("window is back to its size", Math.Abs(win.PointToScreen(new Point()).X - corner.X) < 2 && Math.Abs(win.PointToScreen(new Point()).Y - corner.Y) < 2);
                     Frost.Minimize(win);
                     await Task.Delay(900);
                     Check("minimize takes the picture along", win.WindowState == WindowState.Minimized && Frost.IsFrozen(win));
                     win.WindowState = WindowState.Normal;
                     await Task.Delay(1800);
-                    Check("picture is removed after restore", !Frost.IsFrozen(win));
+                    Check("picture is removed after restore", !Frost.IsFrozen(win) && Math.Abs(win.PointToScreen(new Point()).X - corner.X) < 2);
                 }
                 // настоящий снимок экрана: за окном яркий фон, чтобы увидеть размытие
                 var behind = new Window { WindowStyle = WindowStyle.None, Left = 0, Top = 0, Width = 1024, Height = 560,
