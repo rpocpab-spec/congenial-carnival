@@ -268,9 +268,10 @@ namespace MacSafari
             back.IsEnabled = !t.StartPage && t.Core != null && t.Core.CanGoBack;
             forward.IsEnabled = !t.StartPage && t.Core != null && t.Core.CanGoForward;
             var veiled = t.Veiled && !t.StartPage;
-            t.View.Visibility = !t.StartPage && !veiled && !sliding && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Hidden;
+            Park(t, veiled);
+            t.View.Visibility = !t.StartPage && !sliding && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Hidden;
             var wantStart = (t.StartPage || veiled) && overview.Visibility != Visibility.Visible;
-            veil.Visibility = veiled && overview.Visibility != Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
+            if (dissolve.Tag != null && (dissolve.Tag != t || overview.Visibility == Visibility.Visible)) { dissolve.Visibility = Visibility.Collapsed; dissolve.Tag = null; }
             if (wantStart && startPage.Visibility != Visibility.Visible) { openFolder = null; FillStartPage(); }
             startPage.Visibility = wantStart ? Visibility.Visible : Visibility.Collapsed;
             // под начальной страницей окно полупрозрачно, под сайтом — белое
@@ -405,13 +406,13 @@ namespace MacSafari
             }, from);
         }
 
-        async System.Threading.Tasks.Task<ImageSource> CaptureAsync(Tab t)
+        async System.Threading.Tasks.Task<ImageSource> CaptureAsync(Tab t, int patience = 400, bool jpeg = false)
         {
             try
             {
                 var data = new System.IO.MemoryStream();
-                var capture = t.Core.CapturePreviewAsync(Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, data);
-                if (await System.Threading.Tasks.Task.WhenAny(capture, System.Threading.Tasks.Task.Delay(400)) != capture) return null;
+                var capture = t.Core.CapturePreviewAsync(Microsoft.Web.WebView2.Core.jpeg ? Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Jpeg : Microsoft.Web.WebView2.Core.CoreWebView2CapturePreviewImageFormat.Png, data);
+                if (await System.Threading.Tasks.Task.WhenAny(capture, System.Threading.Tasks.Task.Delay(patience)) != capture) return null;
                 await capture;
                 data.Position = 0;
                 var b = new System.Windows.Media.Imaging.BitmapImage();

@@ -14,7 +14,10 @@ namespace MacSafari
         /// <summary>«Избранное», открытое вместе с окном: остаётся на месте, сайты из него открываются рядом.</summary>
         public bool Home;
         public bool Veiled;
-        public Action Ready;
+        public Action<bool> Ready;
+        /// <summary>Идущий сейчас снимок страницы для обзора вкладок.</summary>
+        public System.Threading.Tasks.Task Capturing;
+        public DateTime CaptureStarted;
         public bool StartPage = true;
         public bool Loading;
         public double Progress;

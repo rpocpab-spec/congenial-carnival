@@ -31,7 +31,10 @@ namespace MacSafari
             if (overviewBusy) return;
             if (overview.Visibility == Visibility.Visible) { LeaveOverview(current); return; }
             overviewBusy = true;
-            await SnapshotAsync(current);
+            // кнопка должна отвечать сразу: долгий снимок не ждём, а подставляем в карточку, когда будет готов
+            var shooting = current;
+            var shot = Capture(shooting);
+            await Task.WhenAny(shot, Task.Delay(70));
             var canvas = new Canvas { VerticalAlignment = VerticalAlignment.Top };
             double width = content.ActualWidth;
             var spring = new Spring(3, 2800, 190, ZoomTime);
@@ -58,6 +61,7 @@ namespace MacSafari
                 canvas.Children.Add(face); canvas.Children.Add(title);
                 canvas.Height = Math.Max(canvas.Height is double ch && !double.IsNaN(ch) ? ch : 0, r.Bottom + 45);
                 face.Tag = tab;
+                if (tab == shooting && !shot.IsCompleted) Fill(picture, tab, shot);
                 if (tab == current)
                 {
                     Panel.SetZIndex(face, 10);
@@ -78,8 +82,26 @@ namespace MacSafari
             startPage.Visibility = Visibility.Collapsed;
             // the web view is a separate window and would cover the overview
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
-            foreach (var t in tabs) t.View.Visibility = Visibility.Hidden;
+            foreach (var t in tabs)
+            {
+                // снимаемая страница уходит за край, а не прячется: скрытую снять нельзя
+                if (t == shooting && !shot.IsCompleted) { Park(t, true); HideAfter(t, shot); }
+                else t.View.Visibility = Visibility.Hidden;
+            }
             overviewBusy = false;
+        }
+
+        async void Fill(Border picture, Tab tab, Task shot)
+        {
+            await Task.WhenAny(shot, Task.Delay(2000));
+            if (tab.Preview != null) picture.Background = new ImageBrush(tab.Preview) { Stretch = Stretch.UniformToFill, AlignmentY = AlignmentY.Top };
+        }
+
+        async void HideAfter(Tab t, Task shot)
+        {
+            await Task.WhenAny(shot, Task.Delay(2000));
+            if (overview.Visibility == Visibility.Visible && tabs.Contains(t)) t.View.Visibility = Visibility.Hidden;
+            Park(t, t.Veiled);
         }
 
         async void LeaveOverview(Tab tab)

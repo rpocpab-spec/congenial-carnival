@@ -293,13 +293,28 @@ namespace MacSafari
                     var home = two.current;
                     var count = two.tabs.Count;
                     Check("a new window starts with the home tab", home.Home && home.StartPage);
-                    two.Go(Page("home", "Из избранного", "#2b6"));
-                    await Task.Delay(150);
-                    var middle = two.current.Veiled && two.current.View.Visibility != Visibility.Visible;
+                    two.lastDissolve = null;
+                    two.Go(Page("home", "Из избранного", "#22bb66"));
+                    var middle = two.current.Veiled && two.current.View.Margin.Left < -two.content.ActualWidth;
+                    double seen = 0;
+                    for (int i = 0; i < 150 && two.current.Veiled; i++) { if (two.dissolve.IsVisible && two.dissolve.Opacity > 0.05 && two.dissolve.Opacity < 0.95) seen++; await Task.Delay(30); }
                     await Wait(() => two.current.Title == "Из избранного" && !two.current.Veiled);
+                    var green = false;
+                    if (two.lastDissolve is System.Windows.Media.Imaging.BitmapSource src)
+                    {
+                        var bgra = new System.Windows.Media.Imaging.FormatConvertedBitmap(src, System.Windows.Media.PixelFormats.Bgra32, null, 0);
+                        var px = new byte[4];
+                        bgra.CopyPixels(new Int32Rect(src.PixelWidth - 40, src.PixelHeight - 40, 1, 1), px, 4, 0);
+                        green = px[1] > 140 && px[2] < 90;
+                    }
                     Check("site from the home tab opens next to it", two.tabs.Count == count + 1 && two.current != home && home.StartPage && home.Url == "" && two.tabs.IndexOf(home) < two.tabs.IndexOf(two.current),
                         two.tabs.Count + " " + home.StartPage);
-                    Check("start page fades out before the site appears", middle && two.current.View.Visibility == Visibility.Visible);
+                    Check("site is drawn off screen, then dissolves over the start page", middle && green && seen > 2 && two.current.View.Visibility == Visibility.Visible && two.current.View.Margin.Left == 0 && !two.dissolve.IsVisible,
+                        middle + " " + green + " " + seen);
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    two.ToggleOverview();
+                    while (two.overview.Visibility != Visibility.Visible && clock.ElapsedMilliseconds < 3000) await Task.Delay(10);
+                    Check("tab overview button answers at once", clock.ElapsedMilliseconds < 400, clock.ElapsedMilliseconds + " ms");
                     two.Close();
 
                     Check("iCloud extension loads", ICloud.Status == "подключено", ICloud.Status + " " + ICloud.PopupUrl);

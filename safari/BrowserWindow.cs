@@ -62,6 +62,8 @@ namespace MacSafari
             side = Ui.Button(sideIcon, 39, ToggleSidebar, "Боковое меню");
             share = Ui.Button(Ui.Icon("Share"), 38, ShowShare, "Поделиться");
             grid = Ui.Button(Ui.Icon("ToolbarButtonTabOverviewTemplate"), 39, ToggleOverview, "Все вкладки");
+            // снимок делаем заранее, ещё при наведении на кнопку
+            grid.MouseEnter += (s, e) => { if (current != null && overview.Visibility != Visibility.Visible) Snapshot(current); };
             downloadsButton = Ui.Button(Ui.Icon("DownloadsCircle"), 38, ShowDownloads, "Загрузки");
             downloadsButton.Visibility = Visibility.Collapsed;
             keyButton = Ui.Button(new System.Windows.Shapes.Path { Data = Geometry.Parse("M4.5,3.5 a3,3 0 1,0 0.01,0 Z M7.5,6.5 H15 V9.5 M12,6.5 V8.5"), Stroke = Ui.Rgb(0xA6000000), StrokeThickness = 1.3, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }, 30, ShowPasswords, "Пароли iCloud");
@@ -101,7 +103,7 @@ namespace MacSafari
             startPage.Visibility = Visibility.Collapsed;
             content.Children.Add(pages);
             content.Children.Add(startPage);
-            content.Children.Add(veil);
+            content.Children.Add(dissolve);
             content.Children.Add(overview);
             DockPanel.SetDock(BuildFindBar(), Dock.Top);
             root.Children.Add(findBar);
@@ -155,13 +157,13 @@ namespace MacSafari
 
         // ---------------------------------------------------------------- tabs
 
-        internal Tab NewTab(string url, bool select, Tab parent = null, bool home = false)
+        internal Tab NewTab(string url, bool select, Tab parent = null, bool home = false, bool veiled = false)
         {
             // что открывать в новой вкладке — из настроек
             bool blank = false;
             if (url == null && !home && current != null && Store.Data.NewTabs == 1) url = Store.Data.Homepage;
             else if (url == null && !home && current != null && Store.Data.NewTabs == 2) blank = true;
-            var t = new Tab { Home = home, Parent = parent, View = new WebView2 { Visibility = Visibility.Hidden } };
+            var t = new Tab { Veiled = veiled, Home = home, Parent = parent, View = new WebView2 { Visibility = Visibility.Hidden } };
             if (blank) { url = "about:blank"; }
             if (isPrivate) t.View.CreationProperties = new CoreWebView2CreationProperties { UserDataFolder = ProfileDir + "-private", IsInPrivateModeEnabled = true };
             if (url != null) { t.StartPage = false; t.Url = url; t.Title = blank ? "Без названия" : url; t.Pending = url; }
@@ -219,11 +221,11 @@ namespace MacSafari
             if (Store.Data.Downloads != null) try { c.Profile.DefaultDownloadFolderPath = Store.Data.Downloads; } catch (Exception) { }
             c.NavigationStarting += (s, e) => { t.ReaderAvailable = t.ReaderOn = false; t.Loading = true; t.Progress = 0.15; t.StartPage = false; if (!e.Uri.StartsWith("data:")) t.Url = e.Uri; Refresh(t); };
             c.ContentLoading += (s, e) => { t.Progress = 0.6; Refresh(t); };
-            c.DOMContentLoaded += (s, e) => { t.Progress = 0.85; t.Ready?.Invoke(); Refresh(t); };
+            c.DOMContentLoaded += (s, e) => { t.Progress = 0.85; t.Ready?.Invoke(false); Refresh(t); };
             c.NavigationCompleted += (s, e) =>
             {
                 t.Loading = false; t.Progress = 0;
-                t.Ready?.Invoke();
+                t.Ready?.Invoke(true);
                 if (e.IsSuccess && !isPrivate) Store.Visit(c.Source, c.DocumentTitle);
                 Refresh(t);
                 if (t == current) Snapshot(t);
@@ -261,7 +263,7 @@ namespace MacSafari
             if (address.IsKeyboardFocused) { suggestions.IsOpen = false; Keyboard.ClearFocus(); }
             overview.Visibility = Visibility.Collapsed;
             address.Opacity = 0;
-            foreach (var x in tabs) x.View.Visibility = x == t && !t.StartPage ? Visibility.Visible : Visibility.Hidden;
+            foreach (var x in tabs) { Park(x, x.Veiled); x.View.Visibility = x == t && !t.StartPage ? Visibility.Visible : Visibility.Hidden; }
             Refresh(t);
             if (t.StartPage) Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusAddress));
         }
@@ -361,7 +363,14 @@ namespace MacSafari
 
         void Step(int d) => Select(tabs[(tabs.IndexOf(current) + d + tabs.Count) % tabs.Count]);
 
-        async void Snapshot(Tab t) => await SnapshotAsync(t);
+        async void Snapshot(Tab t) => await Capture(t);
+
+        Task Capture(Tab t)
+        {
+            if (t.Capturing != null && !t.Capturing.IsCompleted && (DateTime.UtcNow - t.CaptureStarted).TotalSeconds < 2) return t.Capturing;
+            t.CaptureStarted = DateTime.UtcNow;
+            return t.Capturing = SnapshotAsync(t);
+        }
 
         async Task SnapshotAsync(Tab t)
         {
@@ -417,10 +426,11 @@ namespace MacSafari
             if (fromStart && t.Home)
             {
                 // «Избранное» не заменяем: сайт открывается в новой вкладке
-                t = NewTab(url, true);
+                t = NewTab(url, true, null, false, true);
             }
             else
             {
+                if (fromStart) t.Veiled = true;
                 t.StartPage = false;
                 t.Url = url;
                 if (t.Core != null) t.Core.Navigate(url); else t.Pending = url;
