@@ -1,4 +1,6 @@
 once exit=0
 file Календарь_5dc54e36.png 52364
+gpu bytes=50176
+older copy replaced: True
 running=True autostart=True
 after off: running=False autostart=False
