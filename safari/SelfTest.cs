@@ -336,17 +336,16 @@ namespace MacSafari
                     Check("agent can be overridden", named == "\"Custom/1.0\"", named);
                     Store.Data.UserAgent = null;
 
-                    for (int variant = 0; variant < 2; variant++)
+                    foreach (var version in new[] { "15.6.1", "17.6", "18.6", "26.0" })
                     {
-                        Store.Data.UserAgent = variant == 0 ? null : "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0";
-                        var g = w.NewTab("https://www.google.com/search?q=%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82&hl=ru", true);
+                        Store.Data.UserAgent = BrowserWindow.SafariAgent.Replace("15.6.1", version);
+                        var g = w.NewTab("https://www.google.com/?hl=ru", true);
                         await Wait(() => !g.Loading && g.Core != null, 20);
-                        await Task.Delay(4000);
-                        g.View.Focus();
-                        var info = await g.Core.ExecuteScriptAsync("(() => { const f = document.querySelector('textarea[name=q], input[name=q]'); if (!f) return 'no field ' + location.href; f.focus(); const s = getComputedStyle(f); return [f.tagName, f.className, 'outline=' + s.outline, 'border=' + s.border, document.activeElement === f, location.href.slice(0,80)].join(' ; '); })()");
-                        Check("google variant " + variant, true, info);
-                        await Task.Delay(500);
-                        Shot("google" + variant, w);
+                        await Task.Delay(3000);
+                        var info = await g.Core.ExecuteScriptAsync("(() => { const f = document.querySelector('textarea[name=q], input[name=q]'); return (f ? f.tagName + ' ' + f.className : 'no field') + ' ' + document.querySelectorAll('input[type=submit]').length + ' ' + location.href.slice(0,60); })()");
+                        Check("google home " + version, true, info);
+                        await Task.Delay(300);
+                        Shot("google" + version, w);
                     }
                     Store.Data.UserAgent = null;
 
