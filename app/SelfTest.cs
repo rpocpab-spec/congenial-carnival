@@ -153,6 +153,7 @@ namespace MacExplorer
                     ShadowProbe.SetLayeredWindowAttributes(h, 0, 0, 2);
                     await Task.Delay(200);
                     var hidden = !ShadowProbe.IsWindowVisible(sh);
+                    File.AppendAllText(log, "note layered: style " + ShadowProbe.GetWindowLong(h, -20).ToString("X") + " set " + ShadowProbe.SetLayeredWindowAttributes(h, 0, 0, 2) + "\n");
                     ShadowProbe.SetLayeredWindowAttributes(h, 0, 255, 2);
                     ShadowProbe.SetWindowLong(h, -20, ex);
                     await Task.Delay(200);
