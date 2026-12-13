@@ -1,0 +1,112 @@
+name: battery
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/battery.yml]
+permissions:
+  contents: write
+jobs:
+  battery:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Catalina from Apple
+        run: |
+          mkdir w && cd w
+          cat > url.py <<'PY'
+          import gzip,plistlib,re,urllib.request as u
+          def get(x): return u.urlopen(x).read()
+          c=plistlib.loads(gzip.decompress(get('https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog.gz')))
+          best=None
+          for p in c['Products'].values():
+              for k in p.get('Packages',[]):
+                  if k['URL'].endswith('/InstallESDDmg.pkg'):
+                      d=get(p['Distributions']['English']).decode()
+                      m=re.search(r'<key>VERSION</key>\s*<string>(10\.15[\d.]*)',d)
+                      if m and (not best or p['PostDate']>best[0]): best=(p['PostDate'],k['URL'])
+          print(best[1])
+          PY
+          URL=$(python3 url.py); echo "$URL"
+          for i in 1 2 3 4 5 6; do curl -fsSL -C - -o esd.pkg "$URL" && break; echo "retry $i"; sleep 20; done
+          xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
+          hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
+      - name: Extract battery menu and animation tables
+        run: |
+          cd w; mkdir root
+          cat > pbzx.py <<'PY'
+          import sys,struct,lzma
+          i=sys.stdin.buffer;o=sys.stdout.buffer
+          assert i.read(4)==b'pbzx'; i.read(8)
+          while True:
+              h=i.read(16)
+              if len(h)<16: break
+              d=i.read(struct.unpack('>QQ',h)[1])
+              o.write(lzma.decompress(d) if d[:6]==b'\xfd7zXZ\x00' else d)
+          PY
+          for p in $(ls -S mnt/Packages/*.pkg | head -3); do
+            xar -xf "$p" Payload 2>/dev/null || continue
+            python3 pbzx.py < Payload | bsdtar -xf - -C root '*Menu Extras/Battery.menu/*' '*Frameworks/Battery*.framework/*' '*Frameworks/AppKit.framework/*' 2>/dev/null || true
+            rm Payload
+          done
+      - name: Collect
+        run: |
+          O=$PWD/out/battery; mkdir -p $O/images $O/art
+          cat > car.m <<'OBJC'
+          #import <Foundation/Foundation.h>
+          #import <ImageIO/ImageIO.h>
+          #import <objc/message.h>
+          #import <dlfcn.h>
+          int main(int argc, char **argv) {
+            @autoreleasepool {
+              dlopen("/System/Library/PrivateFrameworks/CoreUI.framework/CoreUI", RTLD_NOW);
+              NSError *err = nil;
+              id cat = ((id (*)(id, SEL, id, NSError **))objc_msgSend)([NSClassFromString(@"CUICatalog") alloc], NSSelectorFromString(@"initWithURL:error:"), [NSURL fileURLWithPath:@(argv[1])], &err);
+              if (!cat) return 1;
+              NSArray *names = ((id (*)(id, SEL))objc_msgSend)(cat, NSSelectorFromString(@"allImageNames"));
+              for (NSString *n in names) {
+                id im = ((id (*)(id, SEL, id, double))objc_msgSend)(cat, NSSelectorFromString(@"imageWithName:scaleFactor:"), n, 2.0);
+                if (![im respondsToSelector:NSSelectorFromString(@"image")]) continue;
+                CGImageRef cg = ((CGImageRef (*)(id, SEL))objc_msgSend)(im, NSSelectorFromString(@"image"));
+                if (!cg) continue;
+                NSString *fn = [NSString stringWithFormat:@"%s/%@.png", argv[2], [n stringByReplacingOccurrencesOfString:@"/" withString:@"_"]];
+                CGImageDestinationRef d = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:fn], CFSTR("public.png"), 1, NULL);
+                if (!d) continue;
+                CGImageDestinationAddImage(d, cg, NULL); CGImageDestinationFinalize(d); CFRelease(d);
+              }
+            }
+            return 0;
+          }
+          OBJC
+          clang -fobjc-arc -framework Foundation -framework ImageIO -framework CoreGraphics car.m -o car
+          (cd w/root && find . -type f | grep -i batter | sort > $O/files.txt)
+          find w/root -type f \( -name '*.pdf' -o -name '*.png' -o -name '*.tiff' \) -ipath '*batter*' | while read -r f; do cp "$f" "$O/art/$(basename "$f")"; done
+          find w/root -type f -name '*.car' -ipath '*batter*' | while read -r c; do
+            n=$(echo "$c" | sed 's|.*/\([^/]*\)/Versions.*|\1|;s|.*/\([^/]*\)/Contents.*|\1|'); mkdir -p "$O/images/$n"; ./car "$c" "$O/images/$n" || true
+          done
+          find w/root -type f \( -path '*Battery.menu/Contents/MacOS/*' -o -path '*Battery*.framework/Versions/A/Battery*' \) | while read -r b; do
+            n=$(basename "$b"); otool -tV "$b" | gzip > $O/$n.asm.gz; otool -ov "$b" | gzip > $O/$n.objc.gz; strings -a "$b" > $O/$n.strings.txt; otool -L "$b" > $O/$n.libs.txt
+          done
+          B=$(find w/root -type f -name AppKit -path '*AppKit.framework*' | head -1)
+          lipo -thin x86_64 "$B" -output AppKit64 2>/dev/null || cp "$B" AppKit64
+          cat > tab.py <<'PY'
+          import re,struct,subprocess
+          d=open('AppKit64','rb').read()
+          L=subprocess.run(['otool','-l','AppKit64'],capture_output=True,text=True).stdout
+          S=[(int(a,16),int(s,16),int(o)) for a,s,o in re.findall(r'cmd LC_SEGMENT_64.*?vmaddr (0x\w+)\s+vmsize (0x\w+)\s+fileoff (\d+)',L,re.S)]
+          def at(x,n):
+              for b,s,o in S:
+                  if b<=x<b+s: return d[o+x-b:o+x-b+n]
+          for t in range(3,18): print('type',t,'duration',struct.unpack('<d',at(0x2e5352+0x88d67e-0x18+8*t,8))[0])
+          for t in range(3,17): print('type',t,'case',hex(0x2e5834+struct.unpack('<i',at(0x2e5834+4*(t-3),4))[0]))
+          PY
+          python3 tab.py > $O/anim-tables.txt
+          cat $O/anim-tables.txt; ls -R $O
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add out/battery
+          git commit -m "recon: Catalina battery menu [skip ci]"
+          git pull --rebase
+          git push
