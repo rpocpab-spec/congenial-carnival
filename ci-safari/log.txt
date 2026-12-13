@@ -23,13 +23,11 @@ ok   site icons fetched (info) www.youtube.com=144 с полями www.google.co
 ok   toolbar menu opens on right click 
 ok   sidebar opens and the page stays visible 
 ok   no white line across the tabs 
-mode 0 inactive[line 50] active[]
-mode 1 inactive[line 50; blue 2 152,180,208; blue 6 155,183,211; blue 10 159,186,214; blue 14 164,190,217; blue 18 169,195,221; blue 22 176,200,226; blue 26 180,205,230; blue 30 185,209,234] active[]
-mode 2 inactive[line 50; blue 2 152,180,208; blue 6 155,183,211; blue 10 159,186,214; blue 14 164,190,217; blue 18 169,195,221; blue 22 176,200,226; blue 26 180,205,230; blue 30 185,209,234] active[]
-mode 3 inactive[line 50; blue 2 152,180,208; blue 6 155,183,211; blue 10 159,186,214; blue 14 164,190,217; blue 18 169,195,221; blue 22 176,200,226; blue 26 180,205,230; blue 30 185,209,234] active[]
-mode 4 inactive[blue 2 152,180,208; blue 6 155,183,211; blue 10 159,186,214; blue 14 164,190,217; blue 18 169,195,221; blue 22 176,200,226; blue 26 180,205,230; blue 30 185,209,234] active[]
-mode 5 inactive[] active[]
-FAIL no Windows frame while in background line 50; blue 2 152,180,208; blue 6 155,183,211; blue 10 159,186,214; blue 14 164,190,217; blue 18 169,195,221; blue 22 176,200,226; blue 26 180,205,230; blue 30 185,209,234
+mode 0 seen 4 inactive[line 50] active[]
+mode 1 seen 4 inactive[line 50] active[]
+mode 2 seen 4 inactive[] active[]
+mode 3 seen 4 inactive[] active[]
+FAIL no Windows frame while in background line 50
 ok   no Windows frame after returning 
 ok   own tile title and icon are kept 
 ok   own tile can be reset 
