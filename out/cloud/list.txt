@@ -1,0 +1,21 @@
+/System/Library/CoreServices/Finder.app/Contents/Applications/iCloud Drive.app/Contents/Resources/OpenICloudDriveAppIcon.icns
+/System/Library/CoreServices/Setup Assistant.app/Contents/Resources/iCloudDrive.icns
+/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/SidebariCloud.icns
+/System/Library/CoreServices/iCloud+.app/Contents/Resources/AppIcon.icns
+/System/Library/PrivateFrameworks/AOSAccounts.framework/Versions/A/Resources/iCloudUserNotificationsd.app/Contents/Resources/AppIcon.icns
+/System/Library/PrivateFrameworks/iCloudQuota.framework/PlugIns/ICQFollowup.appex/Contents/Resources/AppIcon.icns
+/System/Library/PrivateFrameworks/CoreFollowUp.framework/Versions/A/Resources/FollowUpUI.app/Contents/Resources/iCloud.icns
+/System/Library/PrivateFrameworks/CoreBluetoothUI.framework/Versions/A/Resources/B465-1-CloudPink.icns
+/System/Library/PrivateFrameworks/CloudSharingUI.framework/Versions/A/PlugIns/CloudSharingUISKExtension.appex/Contents/Resources/icon.icns
+/System/Library/PrivateFrameworks/CloudSharingUI.framework/Versions/A/PlugIns/CopyLinkShareKitExtension.appex/Contents/Resources/icon.icns
+/System/Library/PrivateFrameworks/IDS.framework/identityservicesd.app/Contents/Resources/iCloud.icns
+/System/Library/PrivateFrameworks/CloudDocs.framework/PlugIns/com.apple.CloudDocs.iCloudDriveFileProviderManaged.appex/Contents/Resources/AppIcon.icns
+/System/Library/PrivateFrameworks/CloudDocs.framework/PlugIns/com.apple.CloudDocs.iCloudDriveFileProvider.appex/Contents/Resources/AppIcon.icns
+/System/Library/PrivateFrameworks/AOSUI.framework/Versions/A/Resources/iCloud.icns
+/System/Library/PrivateFrameworks/AOSUI.framework/Versions/A/XPCServices/AccountProfileRemoteViewService.xpc/Contents/Resources/iCloud.icns
+/System/Library/PrivateFrameworks/iCloudDriveCore.framework/PlugIns/CloudDocsStorageManagement.appex/Contents/Resources/AppIcon.icns
+/System/Library/PrivateFrameworks/iCloudDriveCore.framework/PlugIns/CloudDocsDiagnostic.appex/Contents/Resources/AppIcon.icns
+/System/Library/PrivateFrameworks/iCloudDriveCore.framework/Versions/A/Resources/iCloudDrive.icns
+/System/Library/PrivateFrameworks/iCloudDriveCore.framework/Versions/A/Resources/iCloud Drive.app/Contents/Resources/iCloudDrive.icns
+/System/Library/Frameworks/SecurityInterface.framework/Versions/A/Resources/iCloud.icns
+/System/Applications/Photos.app/Contents/PlugIns/PhotosStorageExtension.appex/Contents/Resources/iCloud.icns
