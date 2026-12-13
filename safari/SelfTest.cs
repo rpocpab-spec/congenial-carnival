@@ -326,13 +326,13 @@ namespace MacSafari
                         var tab = w.NewTab(new Uri(file).AbsoluteUri, true);
                         await Wait(() => tab.Title == "Полосы" + csp.Length);
                         await Task.Delay(300);
-                        var got = await tab.Core.ExecuteScriptAsync(measure);
-                        Check("new tab has Safari agent and 8px scrollbars " + csp.Length, got == "\"" + BrowserWindow.SafariAgent + "|8|8\"", got);
+                        var seenBars = await tab.Core.ExecuteScriptAsync(measure);
+                        Check("new tab has Safari agent and 8px scrollbars " + csp.Length, seenBars == "\"" + BrowserWindow.SafariAgent + "|8|8\"", seenBars);
                     }
                     Store.Data.UserAgent = "Custom/1.0";
-                    var other = w.NewTab(Page("agent", "Свой агент", "#fff"), true);
-                    await Wait(() => other.Title == "Свой агент");
-                    var named = await other.Core.ExecuteScriptAsync("navigator.userAgent");
+                    var custom = w.NewTab(Page("agent", "Свой агент", "#fff"), true);
+                    await Wait(() => custom.Title == "Свой агент");
+                    var named = await custom.Core.ExecuteScriptAsync("navigator.userAgent");
                     Check("agent can be overridden", named == "\"Custom/1.0\"", named);
                     Store.Data.UserAgent = null;
 
