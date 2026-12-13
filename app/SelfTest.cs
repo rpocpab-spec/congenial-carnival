@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -123,6 +123,9 @@ namespace MacExplorer
                 info.Show();
                 await Task.Delay(1000);
                 Shot(info, Path.Combine(outDir, "info.png"));
+                // тень: у каждого окна программы, в том числе у «Свойств»
+                Check("soft shadow under the main window", Shadow.Of(w) is Shadow ms && ms.Handle != IntPtr.Zero);
+                Check("soft shadow under the info window", Shadow.Of(info) is Shadow fs && fs.Handle != IntPtr.Zero);
                 info.Activate();
                 await Task.Delay(300);
                 Shot(info, Path.Combine(outDir, "info.png"));
