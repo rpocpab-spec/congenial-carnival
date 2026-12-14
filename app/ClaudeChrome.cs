@@ -28,6 +28,8 @@ namespace MacExplorer
         delegate bool EnumProc(IntPtr h, IntPtr p);
         [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr p);
         [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr CreateWindowEx(int ex, string cls, string name, int style, int x, int y, int w, int height, IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
+        [DllImport("user32.dll")] static extern bool DestroyWindow(IntPtr h);
         [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int how);
         [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr h);
         [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref POINT p);
@@ -65,6 +67,7 @@ namespace MacExplorer
         internal static HwndSource Left, Right;
         static IntPtr menu, target;
         static int placed = -1;
+        static IntPtr leftHolder, rightHolder;
         static DispatcherTimer timer;
         static int tick;
         static Canvas left;
@@ -101,8 +104,8 @@ namespace MacExplorer
             if (!Bounds(target, out var r) || Left == null) return "nothing";
             var origin = default(POINT);
             ClientToScreen(target, ref origin);
-            GetWindowRect(Left.Handle, out var a);
-            return "frame " + r.Left + "," + r.Top + " client " + origin.X + "," + origin.Y + " lights " + a.Left + "," + a.Top + "-" + a.Right + "," + a.Bottom + " visible " + IsWindowVisible(Left.Handle) + " style " + GetWindowLong(Left.Handle, -16).ToString("X8") + " ex " + GetWindowLong(Left.Handle, -20).ToString("X8");
+            GetWindowRect(leftHolder, out var a);
+            return "frame " + r.Left + "," + r.Top + " client " + origin.X + "," + origin.Y + " lights " + a.Left + "," + a.Top + "-" + a.Right + "," + a.Bottom + " visible " + IsWindowVisible(leftHolder) + " style " + GetWindowLong(leftHolder, -16).ToString("X8") + " ex " + GetWindowLong(leftHolder, -20).ToString("X8");
         }
 
         /// <summary>Цвет на экране в середине первого кружка (RRGGBB).</summary>
@@ -130,10 +133,8 @@ namespace MacExplorer
         public static void Stop()
         {
             timer?.Stop();
-            Left?.Dispose();
-            Right?.Dispose();
+            Drop();
             Menu?.Close();
-            Left = Right = null;
             Menu = null;
             menu = target = IntPtr.Zero;
         }
@@ -152,7 +153,7 @@ namespace MacExplorer
                 return;
             }
             // окно Claude сменилось или закрылось вместе с нашими кнопками — строим заново
-            if (Left == null || Left.IsDisposed || !IsWindow(Left.Handle) || GetParent(Left.Handle) != target) Build();
+            if (Left == null || Left.IsDisposed || !IsWindow(leftHolder) || GetParent(leftHolder) != target) Build();
             Lights(front == target || MenuWindow.IsOpen);
             // кнопки — часть самого окна, поэтому едут вместе с ним; двигать надо только при смене ширины
             var origin = default(POINT);
@@ -162,8 +163,8 @@ namespace MacExplorer
             if (key != placed || tick % 30 == 0)
             {
                 placed = key;
-                SetWindowPos(Left.Handle, IntPtr.Zero, x + 1, y + 1, LeftWidth, BarHeight - 2, 0x0050);
-                SetWindowPos(Right.Handle, IntPtr.Zero, x + width - RightWidth - 1, y + 1, RightWidth, BarHeight - 2, 0x0050);
+                SetWindowPos(leftHolder, IntPtr.Zero, x + 1, y + 1, LeftWidth, BarHeight - 2, 0x0050);
+                SetWindowPos(rightHolder, IntPtr.Zero, x + width - RightWidth - 1, y + 1, RightWidth, BarHeight - 2, 0x0050);
             }
             if (front == target && tick % 20 == 1) Colour(r);
 
@@ -238,20 +239,33 @@ namespace MacExplorer
         }
 
         /// <summary>Кусочек внутри окна Claude: дочернее окно со своей поверхностью поверх его картинки.</summary>
-        static HwndSource Child(FrameworkElement content, int width)
+        static HwndSource Child(FrameworkElement content, int width, out IntPtr holder)
         {
-            var source = new HwndSource(new HwndSourceParameters("MacExplorerChrome")
+            // Своё простое окно со своей поверхностью: без неё картинка Chrome закрывает нас.
+            // WPF внутри него, потому что у своих окон он этот признак снимает.
+            holder = CreateWindowEx(0x00080000 | 0x00000004, "Static", "MacExplorerChrome", 0x40000000 | 0x10000000 | 0x04000000 | 0x02000000,
+                -width, 0, width, BarHeight - 2, target, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+            if (holder == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
+            SetLayeredWindowAttributes(holder, 0, 255, 2);
+            var source = new HwndSource(new HwndSourceParameters("MacExplorerChromeContent")
             {
-                ParentWindow = target, Width = width, Height = BarHeight - 2, PositionX = -width, PositionY = 0,
-                WindowStyle = 0x40000000 | 0x10000000 | 0x04000000,   // дочернее, видимое, не рисует по соседям
-                ExtendedWindowStyle = 0x00080000 | 0x00000004,         // своя поверхность, не тревожит родителя
+                ParentWindow = holder, Width = width, Height = BarHeight - 2, PositionX = 0, PositionY = 0,
+                WindowStyle = 0x40000000 | 0x10000000,
             });
-            // WPF сам убирает этот признак при создании — возвращаем: без него картинка Chrome закрывает нас
-            SetWindowLong(source.Handle, -20, GetWindowLong(source.Handle, -20) | 0x00080000);
-            SetLayeredWindowAttributes(source.Handle, 0, 255, 2);
             source.CompositionTarget.RenderMode = RenderMode.SoftwareOnly;
             source.RootVisual = content;
             return source;
+        }
+
+        /// <summary>Убирает оба кусочка из окна Claude.</summary>
+        static void Drop()
+        {
+            Left?.Dispose();
+            Right?.Dispose();
+            Left = Right = null;
+            if (leftHolder != IntPtr.Zero) DestroyWindow(leftHolder);
+            if (rightHolder != IntPtr.Zero) DestroyWindow(rightHolder);
+            leftHolder = rightHolder = IntPtr.Zero;
         }
 
         static Path Icon(string data)
@@ -263,8 +277,7 @@ namespace MacExplorer
 
         static void Build()
         {
-            Left?.Dispose();
-            Right?.Dispose();
+            Drop();
             Menu?.Close();
             lights.Clear();
             marks.Clear();
@@ -308,9 +321,9 @@ namespace MacExplorer
             Button("M2,0.5 L14,0.5 Q15.5,0.5 15.5,2 L15.5,11 Q15.5,12.5 14,12.5 L2,12.5 Q0.5,12.5 0.5,11 L0.5,2 Q0.5,0.5 2,0.5 Z M5.5,0.5 L5.5,12.5", 84, SideButton);
             Button("M13,6 L1,6 M6,1 L1,6 L6,11", 114, BackButton);
             Button("M0,6 L12,6 M7,1 L12,6 L7,11", 142, ForwardButton);
-            Left = Child(left, LeftWidth);
+            Left = Child(left, LeftWidth, out leftHolder);
             right = new Border { Width = RightWidth, Height = BarHeight - 2, Background = Brushes.White };
-            Right = Child(right, RightWidth);
+            Right = Child(right, RightWidth, out rightHolder);
 
             titles = new StackPanel { Orientation = Orientation.Horizontal };
             foreach (var (title, items) in Menus())
@@ -350,14 +363,14 @@ namespace MacExplorer
             GetCursorPos(out var was);
             SetForegroundWindow(target);
             timer.Stop();
-            ShowWindow(Left.Handle, 0);
+            ShowWindow(leftHolder, 0);
             await Task.Delay(40);
             SetCursorPos(r.Left + x, r.Top + Middle);
             mouse_event(2, 0, 0, 0, IntPtr.Zero);
             mouse_event(4, 0, 0, 0, IntPtr.Zero);
             await Task.Delay(70);
             SetCursorPos(was.X, was.Y);
-            ShowWindow(Left.Handle, 8);
+            ShowWindow(leftHolder, 8);
             timer.Start();
         }
 
