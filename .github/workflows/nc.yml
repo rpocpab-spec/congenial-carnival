@@ -1,0 +1,67 @@
+name: notificationcenter
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/nc.yml]
+permissions:
+  contents: write
+jobs:
+  nc:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Catalina from Apple
+        run: |
+          mkdir w && cd w
+          cat > url.py <<'PY'
+          import gzip,plistlib,re,urllib.request as u
+          def get(x): return u.urlopen(x).read()
+          c=plistlib.loads(gzip.decompress(get('https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog.gz')))
+          best=None
+          for p in c['Products'].values():
+              for k in p.get('Packages',[]):
+                  if k['URL'].endswith('/InstallESDDmg.pkg'):
+                      d=get(p['Distributions']['English']).decode()
+                      m=re.search(r'<key>VERSION</key>\s*<string>(10\.15[\d.]*)',d)
+                      if m and (not best or p['PostDate']>best[0]): best=(p['PostDate'],k['URL'])
+          print(best[1])
+          PY
+          URL=$(python3 url.py); echo "$URL"
+          for i in 1 2 3 4 5 6; do curl -fsSL -C - -o esd.pkg "$URL" && break; echo "retry $i"; sleep 20; done
+          xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
+          hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
+      - name: Extract Notification Center
+        run: |
+          cd w; mkdir root
+          cat > pbzx.py <<'PY'
+          import sys,struct,lzma
+          i=sys.stdin.buffer;o=sys.stdout.buffer
+          assert i.read(4)==b'pbzx'; i.read(8)
+          while True:
+              h=i.read(16)
+              if len(h)<16: break
+              d=i.read(struct.unpack('>QQ',h)[1])
+              o.write(lzma.decompress(d) if d[:6]==b'\xfd7zXZ\x00' else d)
+          PY
+          for p in $(ls -S mnt/Packages/*.pkg); do
+            xar -xf "$p" Payload 2>/dev/null || continue
+            python3 pbzx.py < Payload | bsdtar -xf - -C root '*CoreServices/NotificationCenter.app/*' 2>/dev/null || true
+            rm Payload
+            if [ -n "$(find root -path '*NotificationCenter.app/Contents/Resources*' -type f | head -1)" ]; then echo "found in $p"; break; fi
+          done
+          R=$(find "$PWD/root" -type d -path '*NotificationCenter.app/Contents/Resources' | head -1)
+          O=$GITHUB_WORKSPACE/out/nc; mkdir -p "$O/nib" "$O/ru" "$O/images"
+          cp -R "$R"/Base.lproj/*.nib "$O/nib/" ; cp "$R"/*.nib "$O/nib/" 2>/dev/null || cp -R "$R"/*.nib "$O/nib/" || true
+          cp "$R"/*.tiff "$R"/*.car "$O/images/" || true
+          for f in "$R"/ru.lproj/*.strings; do plutil -convert xml1 -o "$O/ru/$(basename "$f").plist" "$f" || true; done
+          xcrun assetutil --info "$R/Assets.car" > "$O/assets.json" || true
+          du -sh "$O"/*
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add out/nc
+          git commit -m "recon: Catalina Notification Center [skip ci]"
+          git pull --rebase
+          git push
