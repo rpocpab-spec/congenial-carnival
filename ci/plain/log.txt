@@ -16,14 +16,14 @@ ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
 ok   frozen picture looks like the live window 0.0
-ok   shadow stays around the frozen window 0.6
-info shadow live below=106,130,9,148 frozen below=106,130,9,148
-info shadow while thawing 71:83 150:130 215:130 279:130 342:130 405:130 469:130 532:130 595:130 657:130 721:130 784:130 848:130 926:130
+ok   shadow stays around the frozen window 0.5
+info shadow live below=6,8,62,11 frozen below=6,8,62,11
+info shadow while thawing 35:5 130:8 195:8 274:8 353:8 448:8 527:8 590:8 669:8 733:8 796:8 875:8
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66144 66144
+ok   resize grip just outside and inside the edge 66078 66078
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -63,6 +63,7 @@ ok   escape closes the menu
 ok   desktop icon is found {X=39,Y=616}
 ok   right click on an icon opens the file menu: Открыть|Переместить в Корзину|Свойства|Переименовать|Сжать «проверка.txt»|Дублировать|Вырезать|Скопировать «проверка.txt»
 ok   click outside closes the menu
+ok   right click is caught while the program is busy
 ok   notifications are read 2
 ok   notification panel opens
 ok   removed notification stays removed
