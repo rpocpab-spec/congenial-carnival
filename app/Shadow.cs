@@ -59,7 +59,7 @@ namespace MacExplorer
         bool faded = true;   // тень спрятана: в следующий раз она проявляется, а не выскакивает
         System.Windows.Threading.DispatcherTimer watch;
         string state = "";
-        bool wasHidden;
+        bool wasHidden, wasCloaked;
         DateTime showAt;
 
         static BitmapSource strong, weak;
@@ -76,6 +76,7 @@ namespace MacExplorer
             main = new WindowInteropHelper(owner).Handle;
             HwndSource.FromHwnd(main).AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
             {
+                if (msg == 0x0046) Lead(l);   // WM_WINDOWPOSCHANGING: тень едет вместе с окном, а не следом
                 if (msg == 0x0047) Place();   // WM_WINDOWPOSCHANGED: переместили, изменили размер или порядок окон
                 return IntPtr.Zero;
             });
@@ -201,8 +202,18 @@ namespace MacExplorer
             if (owner != null && now == "" && gripsShown && !IsWindowEnabled(main)) Place();
             if (owner != null && now == "" && !gripsShown && Resizable && state == "" && IsWindowEnabled(main) && !IsZoomed(main)) Place();
             // после Dock окно ещё «летит» на место
-            if (now != "") wasHidden = true;
-            else if (wasHidden) { wasHidden = false; showAt = DateTime.UtcNow.AddMilliseconds(SettleMs); }
+            if (now != "")
+            {
+                wasHidden = true;
+                // MyDockFinder на время анимации из Dock «прячет» окно и открывает его, когда оно долетело
+                if (now.StartsWith("cloaked")) wasCloaked = true; else if (now == "iconic") wasCloaked = false;
+            }
+            else if (wasHidden)
+            {
+                wasHidden = false;
+                if (wasCloaked) { wasCloaked = false; showAt = DateTime.MinValue; faded = false; picture.BeginAnimation(UIElement.OpacityProperty, null); picture.Opacity = 1; }
+                else showAt = DateTime.UtcNow.AddMilliseconds(SettleMs);
+            }
             if (now == "" && DateTime.UtcNow < showAt) now = "settling";
             if (now == state) return;
             state = now;
@@ -276,6 +287,21 @@ namespace MacExplorer
             return bitmap;
         }
 
+        [StructLayout(LayoutKind.Sequential)] struct WINDOWPOS { public IntPtr Window, After; public int X, Y, Width, Height; public uint Flags; }
+        [DllImport("user32.dll", EntryPoint = "GetWindowRect")] static extern bool WindowRect(IntPtr h, out RECT r);
+
+        // при перетаскивании тень переставляется ещё до самого окна: вместе они попадают в один кадр
+        void Lead(IntPtr l)
+        {
+            if (handle == IntPtr.Zero || state != "" || IsZoomed(main)) return;
+            var p = (WINDOWPOS)Marshal.PtrToStructure(l, typeof(WINDOWPOS));
+            if ((p.Flags & 0x0002) != 0 || !WindowRect(main, out var now)) return;   // положение не меняется
+            if ((p.Flags & 0x0001) == 0 && (p.Width != now.Right - now.Left || p.Height != now.Bottom - now.Top)) return;
+            if (DwmGetWindowAttribute(main, 9, out var frame, Marshal.SizeOf(typeof(RECT))) != 0) return;
+            var m = (int)Math.Round(Margin * GetDpiForWindow(main) / 96.0);
+            SetWindowPos(handle, IntPtr.Zero, frame.Left + (p.X - now.Left) - m, frame.Top + (p.Y - now.Top) - m, 0, 0, 0x0001 | 0x0004 | 0x0010);
+        }
+
         void Place()
         {
             if (handle == IntPtr.Zero) return;
@@ -283,9 +309,13 @@ namespace MacExplorer
             if (state != "" || Concealed() != "" || zoomed || DwmGetWindowAttribute(main, 9, out var r, Marshal.SizeOf(typeof(RECT))) != 0)
             {
                 SetWindowPos(handle, IntPtr.Zero, 0, 0, 0, 0, 0x0080 | 0x0010 | 0x0004 | 0x0002 | 0x0001);   // спрятать
-                faded = true;
-                picture.BeginAnimation(UIElement.OpacityProperty, null);
-                picture.Opacity = 0;
+                // спрятанная на время анимации Dock остаётся нарисованной, чтобы вернуться без задержки
+                if (!state.StartsWith("cloaked"))
+                {
+                    faded = true;
+                    picture.BeginAnimation(UIElement.OpacityProperty, null);
+                    picture.Opacity = 0;
+                }
                 if (owner != null) PlaceGrips(false, default(RECT));
                 return;
             }
