@@ -10,17 +10,11 @@ namespace MacExplorer
     /// <summary>Полный экран по F11: весь монитор без строки меню и Dock; строка заголовка выезжает у верхнего края.</summary>
     public partial class MainWindow
     {
-        [StructLayout(LayoutKind.Sequential)] struct Box { public int Left, Top, Right, Bottom; }
-        [StructLayout(LayoutKind.Sequential)] struct Monitor { public int Size; public Box Screen, Work; public int Flags; }
-        [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, int flags);
-        [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")] static extern bool GetMonitorInfo(IntPtr monitor, ref Monitor info);
-        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int height, int flags);
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
-        [DllImport("user32.dll", EntryPoint = "GetWindowRect")] static extern bool RectOf(IntPtr h, out Box r);
 
         bool full;
         WindowState stateBefore;
-        Box boundsBefore;
+        Rect32 boundsBefore;
         ResizeMode resizeBefore;
         DispatcherTimer onTop;
 
@@ -42,7 +36,7 @@ namespace MacExplorer
             {
                 stateBefore = WindowState;
                 if (WindowState != WindowState.Normal) WindowState = WindowState.Normal;
-                RectOf(h, out boundsBefore);
+                GetWindowRect(h, out boundsBefore);
                 resizeBefore = ResizeMode;
                 ResizeMode = ResizeMode.NoResize;
                 if (chrome != null && !chrome.IsFrozen) chrome.ResizeBorderThickness = new Thickness(0);
@@ -69,10 +63,10 @@ namespace MacExplorer
 
         void Cover(IntPtr h)
         {
-            var info = new Monitor { Size = Marshal.SizeOf(typeof(Monitor)) };
+            var info = new MonitorInfo { Size = Marshal.SizeOf(typeof(MonitorInfo)) };
             if (!GetMonitorInfo(MonitorFromWindow(h, 2), ref info)) return;
             Topmost = true;
-            var s = info.Screen;
+            var s = info.Monitor;
             SetWindowPos(h, new IntPtr(-1), s.Left, s.Top, s.Right - s.Left, s.Bottom - s.Top, 0x0010);
         }
 

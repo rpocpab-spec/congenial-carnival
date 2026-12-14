@@ -375,14 +375,14 @@ namespace MacSafari
                             GetWindowRect(h, out var r);
                             return Math.Abs(r.Left - screen.Left) <= 1 && Math.Abs(r.Top - screen.Top) <= 1 && Math.Abs(r.Right - screen.Right) <= 1 && Math.Abs(r.Bottom - screen.Bottom) <= 1;
                         }
-                        GetWindowRect(h, out var before);
+                        GetWindowRect(h, out var normal);
                         w.ToggleFullScreen();
                         await Wait(() => false, 1);
                         Check("F11 covers the whole screen", Covers() && w.IsFullScreen);
                         w.ToggleFullScreen();
                         await Wait(() => false, 1);
                         GetWindowRect(h, out var after);
-                        Check("leaving full screen restores the window", !w.IsFullScreen && after.Left == before.Left && after.Top == before.Top && after.Right == before.Right && after.Bottom == before.Bottom);
+                        Check("leaving full screen restores the window", !w.IsFullScreen && after.Left == normal.Left && after.Top == normal.Top && after.Right == normal.Right && after.Bottom == normal.Bottom);
                         var page = w.tabs.FirstOrDefault(x => !x.StartPage && x.Core != null);
                         if (page != null)
                         {
