@@ -77,6 +77,8 @@ namespace MacSafari
             Border(false);
             HwndSource.FromHwnd(main).AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
             {
+                // сворачивают снова, пока окно ещё считается «возвращающимся» из Dock, — тень не должна остаться
+                if (msg == 0x0112 && (w.ToInt64() & 0xFFF0) == 0xF020) cameBack = false;
                 if (msg == 0x0046) Lead(l);   // WM_WINDOWPOSCHANGING: тень едет вместе с окном, а не следом
                 if (msg == 0x0047) Place();   // WM_WINDOWPOSCHANGED: переместили, изменили размер или порядок окон
                 return IntPtr.Zero;
@@ -174,7 +176,7 @@ namespace MacSafari
                 // Dock прячет окно чуть раньше, чем показывает свой летящий снимок: без запаса тень мигает
                 if (!cameBack && state == "" && gone < LingerMs) return "";
                 // а из Dock снимок долетает с бледной тенью: настоящая встаёт под ним за миг до конца
-                if (cameBack && gone > LandedMs) return "";
+                if (cameBack && gone > LandedMs && gone < LandedMs + 250) return "";
                 return "cloaked " + cloaked;
             }
             cloakedSince = default(DateTime);
