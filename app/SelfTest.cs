@@ -523,13 +523,13 @@ namespace MacExplorer
                             foreach (var p in System.Diagnostics.Process.GetProcessesByName("chrome")) try { p.Kill(); } catch (Exception) { }
                         }
                         var d_native = System.Diagnostics.Process.Start("charmap.exe");
-                        await Task.Delay(3000);
-                        d_native.Refresh();
+                        for (int i = 0; i < 40 && d_native.MainWindowHandle == IntPtr.Zero; i++) { await Task.Delay(250); d_native.Refresh(); }
                         var d_window = d_native.MainWindowHandle;
                         TitleBars.Only = h => h == d_window;
                         TitleBars.Start();
-                        await Task.Delay(1500);
-                        Check("an ordinary window gets the Catalina title bar", TitleBars.Has(d_window));
+                        for (int i = 0; i < 40 && !TitleBars.Has(d_window); i++) await Task.Delay(250);
+                        await Task.Delay(500);
+                        Check("an ordinary window gets the Catalina title bar " + d_window + " " + TitleBars.Count, TitleBars.Has(d_window));
                         Shoot("title-bar");
                         TitleBars.Stop();
                         try { d_native.Kill(); } catch (Exception) { }
