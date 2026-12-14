@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: заметки.txt
+ok   rename editor shows the name: setup.exe
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -19,13 +19,13 @@ ok   F11 covers the whole screen 0,0 1024,768
 ok   leaving full screen restores the window
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=85,8,122,11 frozen below=85,8,122,11
-info shadow while thawing 25:8 104:8 168:8 247:8 326:8 406:8 484:8 564:8 658:8 738:8 834:8 912:8
+info shadow live below=6,105,9,11 frozen below=6,105,9,11
+info shadow while thawing 28:105 92:105 153:105 230:105 293:105 386:105 481:105 557:105 621:105 699:105 776:105 854:105 918:105
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 131522 131522
+ok   resize grip just outside and inside the edge 66152 66152
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -70,13 +70,15 @@ ok   notifications are read 2
 ok   night light record turns on and off
 ok   the dock is recognised under its copy name too
 ok   chrome is there to stand in for claude
-ok   claude window gets traffic lights inside it 197198
+FAIL claude window gets traffic lights inside it 0
+note claude stand-in: nothing
+FAIL the red light is visible on screen 000000
 ok   an ordinary window gets the Catalina title bar
 ok   no dark dots on the shadow corner (12, 5)
 ok   notification panel opens
-ok   notification panel slides over several frames 14
+ok   notification panel slides over several frames 15
 ok   removed notification stays removed
 ok   click inside keeps the panel
 ok   escape closes the panel
 ok   windows notification panel is recognised
-failed=0
+failed=2
