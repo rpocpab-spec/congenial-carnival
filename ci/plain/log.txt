@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: Отчёт.pdf
+ok   rename editor shows the name: заметки.txt
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -19,13 +19,13 @@ ok   F11 covers the whole screen 0,0 1024,768
 ok   leaving full screen restores the window
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=6,8,116,11 frozen below=6,8,116,11
-info shadow while thawing 26:8 89:8 152:8 215:8 278:8 342:8 421:8 484:8 547:8 611:8 690:8 785:8 864:8
+info shadow live below=6,8,122,11 frozen below=6,8,122,11
+info shadow while thawing 42:8 121:8 201:8 279:8 358:8 454:8 517:8 581:8 659:8 723:8 785:8 864:8 927:8
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66078 66078
+ok   resize grip just outside and inside the edge 66050 66050
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -71,7 +71,7 @@ ok   night light record turns on and off
 ok   the dock is recognised under its copy name too
 ok   no dark dots on the shadow corner (12, 5)
 ok   notification panel opens
-ok   notification panel slides over several frames 18
+ok   notification panel slides over several frames 16
 ok   removed notification stays removed
 ok   click inside keeps the panel
 ok   escape closes the panel
