@@ -157,13 +157,27 @@ namespace MacSafari
 
         internal const int Room = Margin;
 
+        const int LingerMs = 50, LandedMs = 440;   // анимация Dock из свёрнутого длится 480–510 мс
+        DateTime cloakedSince;
+        bool cameBack;       // окно возвращается из свёрнутого
+
         string Concealed()
         {
             if (held) return "held";
-            if (IsIconic(main)) return "iconic";
+            if (IsIconic(main)) { cameBack = true; cloakedSince = default(DateTime); return "iconic"; }
             if (DateTime.UtcNow < forced) return "";
             if (!IsWindowVisible(main)) return "invisible";
-            if (DwmGetWindowInt(main, 14, out var cloaked, 4) == 0 && cloaked != 0) return "cloaked " + cloaked;
+            if (DwmGetWindowInt(main, 14, out var cloaked, 4) == 0 && cloaked != 0)
+            {
+                if (cloakedSince == default(DateTime)) cloakedSince = DateTime.UtcNow;
+                var gone = (DateTime.UtcNow - cloakedSince).TotalMilliseconds;
+                // Dock прячет окно чуть раньше, чем показывает свой летящий снимок: без запаса тень мигает
+                if (!cameBack && state == "" && gone < LingerMs) return "";
+                // а из Dock снимок долетает с бледной тенью: настоящая встаёт под ним за миг до конца
+                if (cameBack && gone > LandedMs) return "";
+                return "cloaked " + cloaked;
+            }
+            cloakedSince = default(DateTime);
             if (GetWindowRgnBox(main, out _) == 1) return "empty region";
             return "";
         }
@@ -188,6 +202,7 @@ namespace MacSafari
                 else showAt = DateTime.UtcNow.AddMilliseconds(SettleMs);
             }
             if (now == "" && DateTime.UtcNow < showAt) now = "settling";
+            if (now == "" && cloakedSince == default(DateTime)) cameBack = false;
             if (now == state) return;
             state = now;
             Note(now);
