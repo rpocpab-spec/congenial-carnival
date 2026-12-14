@@ -1,0 +1,298 @@
+4763-0000000100007866	movq	%rax, (%rbx,%r14)
+4764-000000010000786a	callq	*%r13
+4765-000000010000786d	movq	(%rbx,%r14), %rdi
+4766-0000000100007871	movq	0x1852b8(%rip), %rsi            ## Objc selector ref: setBorderWidth:
+4767-0000000100007878	movsd	0x109ee0(%rip), %xmm0
+4768-0000000100007880	callq	*%r12
+4769-0000000100007883	movq	0x18855e(%rip), %rdi            ## Objc class ref: _OBJC_CLASS_$_NSColor
+4770-000000010000788a	movq	0x188e47(%rip), %rcx
+4771-0000000100007891	xorl	%r15d, %r15d
+4772-0000000100007894	xorl	%eax, %eax
+4773-0000000100007896	cmpb	%r15b, (%rbx,%rcx)
+4774-000000010000789a	sete	%al
+4775-000000010000789d	leaq	0x109ecc(%rip), %rcx
+4776-00000001000078a4	movsd	(%rcx,%rax,8), %xmm1
+4777:00000001000078a9	movq	0x185288(%rip), %rsi            ## Objc selector ref: colorWithWhite:alpha:
+4778-00000001000078b0	xorps	%xmm0, %xmm0
+4779-00000001000078b3	callq	*%r12
+4780-00000001000078b6	movq	%rax, %rdi
+4781-00000001000078b9	callq	0x10010f21a                     ## symbol stub for: _objc_retainAutoreleasedReturnValue
+--
+5737-00000001000087e6	movq	0x187f33(%rip), %rax
+5738-00000001000087ed	movq	%r14, (%r12,%rax)
+5739-00000001000087f1	movq	0x1875e0(%rip), %rdi            ## Objc class ref: NCMaterialLayer
+5740-00000001000087f8	movq	0x184301(%rip), %rsi            ## Objc selector ref: useDarkLook
+5741-00000001000087ff	movq	0x1485e2(%rip), %r15            ## Objc message: +[NCMaterialLayer useDarkLook]
+5742-0000000100008806	callq	*%r15
+5743-0000000100008809	movq	0x187f18(%rip), %rcx
+5744-0000000100008810	movb	%al, (%r12,%rcx)
+5745-0000000100008814	testq	%r14, %r14
+5746-0000000100008817	sete	%bl
+5747-000000010000881a	cmpq	$0x3, %r14
+5748-000000010000881e	sete	%cl
+5749-0000000100008821	andb	%al, %bl
+5750-0000000100008823	orb	%cl, %bl
+5751:0000000100008825	movq	0x18439c(%rip), %rsi            ## Objc selector ref: setBlendingMode:
+5752-000000010000882c	movl	$0x1, %edx
+5753-0000000100008831	movq	%r12, %rdi
+5754-0000000100008834	callq	*%r15
+5755-0000000100008837	movq	0x184392(%rip), %rsi            ## Objc selector ref: _setupAppearance:
+5756-000000010000883e	movzbl	%bl, %edx
+5757-0000000100008841	movq	%r12, %rdi
+5758-0000000100008844	callq	*%r15
+5759-0000000100008847	movq	0x18438a(%rip), %rsi            ## Objc selector ref: _setClear:
+5760-000000010000884e	movq	%r12, %rdi
+5761-0000000100008851	movl	$0x1, %edx
+5762-0000000100008856	callq	*%r15
+5763:0000000100008859	movq	0x184380(%rip), %rsi            ## Objc selector ref: setState:
+5764-0000000100008860	movl	$0x1, %edx
+5765-0000000100008865	movq	%r12, %rdi
+5766-0000000100008868	callq	*%r15
+5767-000000010000886b	movq	%r12, %rax
+--
+33436-000000010002328a	pushq	%r14
+33437-000000010002328c	pushq	%r13
+33438-000000010002328e	pushq	%r12
+33439-0000000100023290	pushq	%rbx
+33440-0000000100023291	pushq	%rax
+33441-0000000100023292	movq	%rdi, %rbx
+33442-0000000100023295	movq	0x16960c(%rip), %rsi            ## Objc selector ref: setWantsLayer:
+33443-000000010002329c	movq	0x12db45(%rip), %r15            ## Objc message: -[%rdi setWantsLayer:]
+33444-00000001000232a3	movl	$0x1, %edx
+33445-00000001000232a8	callq	*%r15
+33446-00000001000232ab	movq	0x169926(%rip), %rsi            ## Objc selector ref: _setClear:
+33447-00000001000232b2	movq	%rbx, %rdi
+33448-00000001000232b5	movl	$0x1, %edx
+33449-00000001000232ba	callq	*%r15
+33450:00000001000232bd	movq	0x16991c(%rip), %rsi            ## Objc selector ref: setState:
+33451-00000001000232c4	movl	$0x1, %edx
+33452-00000001000232c9	movq	%rbx, %rdi
+33453-00000001000232cc	callq	*%r15
+33454:00000001000232cf	movq	0x1698f2(%rip), %rsi            ## Objc selector ref: setBlendingMode:
+33455-00000001000232d6	movl	$0x1, %edx
+33456-00000001000232db	movq	%rbx, %rdi
+33457-00000001000232de	callq	*%r15
+33458-00000001000232e1	movq	0x16daf0(%rip), %rax
+33459-00000001000232e8	xorl	%ecx, %ecx
+33460-00000001000232ea	cmpb	$0x1, (%rbx,%rax)
+33461-00000001000232ee	movl	$0x2, %edx
+33462-00000001000232f3	sbbq	%rcx, %rdx
+33463-00000001000232f6	xorl	%r14d, %r14d
+33464:00000001000232f9	movq	0x16a9b0(%rip), %rsi            ## Objc selector ref: setMaterial:
+33465-0000000100023300	movq	%rbx, %rdi
+33466-0000000100023303	callq	*%r15
+33467-0000000100023306	callq	0x100049b63
+33468-000000010002330b	movq	0x16dace(%rip), %rcx
+--
+64873-0000000100040c75	callq	*%r12
+64874-0000000100040c78	movq	%rax, %rdi
+64875-0000000100040c7b	callq	0x10010f21a                     ## symbol stub for: _objc_retainAutoreleasedReturnValue
+64876-0000000100040c80	movq	%rax, %rbx
+64877-0000000100040c83	movq	0x14c556(%rip), %rsi            ## Objc selector ref: dndEnabled
+64878-0000000100040c8a	movq	%rax, %rdi
+64879-0000000100040c8d	callq	*%r12
+64880-0000000100040c90	movl	%eax, %r15d
+64881-0000000100040c93	movq	0x11015e(%rip), %r13            ## literal pool symbol address: _objc_release
+64882-0000000100040c9a	movq	%rbx, %rdi
+64883-0000000100040c9d	callq	*%r13
+64884-0000000100040ca0	movzbl	%r15b, %ebx
+64885-0000000100040ca4	movq	0x150ba5(%rip), %rax
+64886-0000000100040cab	movq	(%r14,%rax), %rdi
+64887:0000000100040caf	movq	0x14bf2a(%rip), %rsi            ## Objc selector ref: setState:
+64888-0000000100040cb6	movq	%rbx, %rdx
+64889-0000000100040cb9	callq	*%r12
+64890-0000000100040cbc	movq	0x14f14d(%rip), %rdi            ## Objc class ref: _OBJC_CLASS_$_NSImage
+64891-0000000100040cc3	leaq	0x119896(%rip), %rax            ## Objc cfstring ref: @"bad cfstring ref"
+--
+69094-0000000100044c3e	movq	%r15, %rbx
+69095-0000000100044c41	movq	0x14a1a8(%rip), %rsi            ## Objc selector ref: setNcWindowDelegate:
+69096-0000000100044c48	movq	%r12, -0x78(%rbp)
+69097-0000000100044c4c	movq	%r12, %rdi
+69098-0000000100044c4f	movq	%r14, %rdx
+69099-0000000100044c52	callq	*%r13
+69100-0000000100044c55	movq	0x14cd04(%rip), %rax
+69101-0000000100044c5c	movq	(%r14,%rax), %rdi
+69102-0000000100044c60	movq	0x148821(%rip), %rsi            ## Objc selector ref: shadow
+69103-0000000100044c67	callq	*%r13
+69104-0000000100044c6a	movq	%rax, %rdi
+69105-0000000100044c6d	callq	0x10010f21a                     ## symbol stub for: _objc_retainAutoreleasedReturnValue
+69106-0000000100044c72	movq	%rax, %r15
+69107-0000000100044c75	movq	0x14b16c(%rip), %rdi            ## Objc class ref: _OBJC_CLASS_$_NSColor
+69108:0000000100044c7c	movq	0x14a175(%rip), %rsi            ## Objc selector ref: colorWithDeviceWhite:alpha:
+69109-0000000100044c83	movsd	0xccbd5(%rip), %xmm1
+69110-0000000100044c8b	xorpd	%xmm0, %xmm0
+69111-0000000100044c8f	callq	*%r13
+69112-0000000100044c92	movq	%rax, %rdi
+--
+69119-0000000100044cad	movq	%r12, %rdi
+69120-0000000100044cb0	callq	*%rbx
+69121-0000000100044cb2	movq	%r15, %rdi
+69122-0000000100044cb5	callq	*%rbx
+69123-0000000100044cb7	movq	%rbx, %r15
+69124-0000000100044cba	movq	0x14cc9f(%rip), %rax
+69125-0000000100044cc1	movq	(%r14,%rax), %rdi
+69126-0000000100044cc5	movq	0x1487bc(%rip), %rsi            ## Objc selector ref: shadow
+69127-0000000100044ccc	callq	*%r13
+69128-0000000100044ccf	movq	%rax, %rdi
+69129-0000000100044cd2	callq	0x10010f21a                     ## symbol stub for: _objc_retainAutoreleasedReturnValue
+69130-0000000100044cd7	movq	%rax, %r12
+69131-0000000100044cda	movq	0x14b107(%rip), %rdi            ## Objc class ref: _OBJC_CLASS_$_NSColor
+69132-0000000100044ce1	xorpd	%xmm0, %xmm0
+69133:0000000100044ce5	movq	0x14a10c(%rip), %rsi            ## Objc selector ref: colorWithDeviceWhite:alpha:
+69134-0000000100044cec	movsd	0xccb6c(%rip), %xmm1
+69135-0000000100044cf4	callq	*%r13
+69136-0000000100044cf7	movq	%rax, %rdi
+69137-0000000100044cfa	callq	0x10010f21a                     ## symbol stub for: _objc_retainAutoreleasedReturnValue
+--
+70401-00000001000460d9	movq	0x147da8(%rip), %rsi            ## Objc selector ref: clickCount
+70402-00000001000460e0	movq	%rbx, %rdi
+70403-00000001000460e3	callq	*0x10acff(%rip)                 ## Objc message: -[%rdi clickCount]
+70404-00000001000460e9	cmpq	$0x1, %rax
+70405-00000001000460ed	jg	0x100046124
+70406-00000001000460ef	movq	0x14b8e2(%rip), %rax
+70407-00000001000460f6	xorl	%edx, %edx
+70408-00000001000460f8	cmpb	$0x0, (%r14,%rax)
+70409-00000001000460fd	sete	%dl
+70410-0000000100046100	movq	0x148d91(%rip), %rsi            ## Objc selector ref: _setConfigurationMode:
+70411-0000000100046107	movq	%r14, %rdi
+70412-000000010004610a	callq	*%r15
+70413-000000010004610d	movq	0x14b8b4(%rip), %rax
+70414-0000000100046114	movq	(%r14,%rax), %rdi
+70415:0000000100046118	movq	0x146ac1(%rip), %rsi            ## Objc selector ref: setState:
+70416-000000010004611f	xorl	%edx, %edx
+70417-0000000100046121	callq	*%r15
+70418-0000000100046124	movq	%rbx, %rdi
+70419-0000000100046127	addq	$0x8, %rsp
+--
+73359-0000000100048dba	movq	%rbx, %rdi
+73360-0000000100048dbd	addq	0x148ccc(%rip), %rdi
+73361-0000000100048dc4	movq	%r13, %rsi
+73362-0000000100048dc7	callq	0x10010f23e                     ## symbol stub for: _objc_storeStrong
+73363-0000000100048dcc	testb	%r12b, %r12b
+73364-0000000100048dcf	jne	0x100048de4
+73365-0000000100048dd1	movq	0x146208(%rip), %rsi            ## Objc selector ref: _buildVibrantLayerTree:
+73366-0000000100048dd8	movq	%rbx, %rdi
+73367-0000000100048ddb	movq	%r15, %rdx
+73368-0000000100048dde	callq	*0x108004(%rip)                 ## Objc message: -[%rdi _buildVibrantLayerTree:]
+73369-0000000100048de4	testq	%r15, %r15
+73370-0000000100048de7	jne	0x100048df8
+73371-0000000100048de9	movq	0x148ca8(%rip), %rax
+73372-0000000100048df0	movq	$0x5, (%rbx,%rax)
+73373:0000000100048df8	movq	0x144eb1(%rip), %rsi            ## Objc selector ref: setMaterial:
+73374-0000000100048dff	movq	%rbx, %rdi
+73375-0000000100048e02	movq	%r15, %rdx
+73376:0000000100048e05	callq	*0x107fdd(%rip)                 ## Objc message: -[%rdi setMaterial:]
+73377-0000000100048e0b	movq	%r14, %rdi
+73378-0000000100048e0e	callq	*0x107fe4(%rip)                 ## literal pool symbol address: _objc_release
+73379-0000000100048e14	movq	%rbx, %rax
+73380-0000000100048e17	addq	$0x18, %rsp
+--
+73640-0000000100049229	movq	0x8(%r14), %rdx
+73641-000000010004922d	movq	%rbx, %rdi
+73642-0000000100049230	pushq	%rax
+73643-0000000100049231	pushq	%rcx
+73644-0000000100049232	pushq	%rdx
+73645-0000000100049233	pushq	%r8
+73646-0000000100049235	callq	*%r15
+73647-0000000100049238	addq	$0x20, %rsp
+73648-000000010004923c	movq	0x148855(%rip), %rax
+73649-0000000100049243	movq	(%rbx,%rax), %rdx
+73650-0000000100049247	xorl	%ecx, %ecx
+73651-0000000100049249	testq	%rdx, %rdx
+73652-000000010004924c	sete	%cl
+73653-000000010004924f	movq	%rcx, (%rbx,%rax)
+73654:0000000100049253	movq	0x144a56(%rip), %rsi            ## Objc selector ref: setMaterial:
+73655-000000010004925a	movq	%rbx, %rdi
+73656:000000010004925d	callq	*0x107b85(%rip)                 ## Objc message: -[%rdi setMaterial:]
+73657-0000000100049263	addq	$0x28, %rsp
+73658-0000000100049267	popq	%rbx
+73659-0000000100049268	popq	%r14
+73660-000000010004926a	popq	%r15
+--
+100044-0000000100062d58	pushq	%r13
+100045-0000000100062d5a	pushq	%rbx
+100046-0000000100062d5b	movq	%r13, %r14
+100047-0000000100062d5e	cmpq	$-0x1, 0x134bfa(%rip)
+100048-0000000100062d66	jne	0x100062e2b
+100049-0000000100062d6c	movq	0x137d05(%rip), %r13
+100050-0000000100062d73	callq	0x1000d5d30
+100051-0000000100062d78	movq	0x135119(%rip), %rcx
+100052-0000000100062d7f	movq	(%r14,%rcx), %rdi
+100053-0000000100062d83	testq	%rdi, %rdi
+100054-0000000100062d86	je	0x100062e43
+100055-0000000100062d8c	movzbl	%al, %ebx
+100056-0000000100062d8f	movl	%ebx, %edx
+100057-0000000100062d91	andl	$0x1, %edx
+100058:0000000100062d94	movq	0x129e45(%rip), %rsi            ## Objc selector ref: setState:
+100059:0000000100062d9b	callq	0x10010f1f6                     ## Objc message: -[%rdi setState:]
+100060-0000000100062da0	leaq	0xc0af9(%rip), %rax             ## literal pool for: "T@\"NSImageView\",N,&,Vimage"
+100061-0000000100062da7	btsq	$0x3f, %rax
+100062-0000000100062dac	testb	$0x1, %bl
+100063-0000000100062daf	movabsq	$-0x2fffffffffffffed, %rcx      ## imm = 0xD000000000000013
+--
+197692-00000001000bbeea	cmovneq	%rax, %rbx
+197693-00000001000bbeee	callq	0x10010f370                     ## symbol stub for: _swift_getInitializedObjCClass
+197694-00000001000bbef3	movq	(%rbx), %rsi
+197695-00000001000bbef6	movq	%rax, %rdi
+197696-00000001000bbef9	callq	0x10010f1f6                     ## Objc message: +[NSColor selectedMenuItemTextColor]
+197697-00000001000bbefe	movq	%rax, %rdi
+197698-00000001000bbf01	callq	0x10010f21a                     ## symbol stub for: _objc_retainAutoreleasedReturnValue
+197699-00000001000bbf06	movq	%rax, %rbx
+197700-00000001000bbf09	movq	0xd2c18(%rip), %rsi             ## Objc selector ref: setTextColor:
+197701-00000001000bbf10	movq	%r12, %rdi
+197702-00000001000bbf13	movq	%rax, %rdx
+197703-00000001000bbf16	callq	0x10010f1f6                     ## Objc message: -[%rdi setTextColor:]
+197704-00000001000bbf1b	movq	%rbx, %rdi
+197705-00000001000bbf1e	callq	*0x94ed4(%rip)                  ## literal pool symbol address: _objc_release
+197706:00000001000bbf24	movq	0xd1d85(%rip), %rsi             ## Objc selector ref: setMaterial:
+197707-00000001000bbf2b	pushq	$0x4
+197708-00000001000bbf2d	popq	%rdx
+197709-00000001000bbf2e	movq	%r14, %rdi
+197710:00000001000bbf31	callq	0x10010f1f6                     ## Objc message: -[%rdi setMaterial:]
+197711-00000001000bbf36	movq	0xd3a8b(%rip), %rsi             ## Objc selector ref: setEmphasized:
+197712-00000001000bbf3d	pushq	$0x1
+197713-00000001000bbf3f	popq	%rbx
+197714-00000001000bbf40	movq	%r14, %rdi
+197715-00000001000bbf43	movl	%ebx, %edx
+197716-00000001000bbf45	callq	0x10010f1f6                     ## Objc message: -[%rdi setEmphasized:]
+197717-00000001000bbf4a	movzbl	(%r15,%r13), %edx
+197718-00000001000bbf4f	incq	%rdx
+197719:00000001000bbf52	movq	0xd0c87(%rip), %rsi             ## Objc selector ref: setState:
+197720-00000001000bbf59	movq	%r14, %rdi
+197721:00000001000bbf5c	callq	0x10010f1f6                     ## Objc message: -[%rdi setState:]
+197722-00000001000bbf61	movq	0xd3a68(%rip), %rsi             ## Objc selector ref: _setUsesMaterialPreferredAppearance:
+197723-00000001000bbf68	movq	%r14, %rdi
+197724-00000001000bbf6b	movl	%ebx, %edx
+197725-00000001000bbf6d	callq	0x10010f1f6                     ## Objc message: -[%rdi _setUsesMaterialPreferredAppearance:]
+197726:00000001000bbf72	movq	0xd0c4f(%rip), %rsi             ## Objc selector ref: setBlendingMode:
+197727-00000001000bbf79	pushq	$0x1
+197728-00000001000bbf7b	popq	%rdx
+197729-00000001000bbf7c	movq	%r14, %rdi
+197730:00000001000bbf7f	callq	0x10010f1f6                     ## Objc message: -[%rdi setBlendingMode:]
+197731-00000001000bbf84	movq	0xdd57d(%rip), %rax
+197732-00000001000bbf8b	movq	(%r15,%rax), %rdi
+197733-00000001000bbf8f	movq	0xd0fca(%rip), %rsi             ## Objc selector ref: cell
+197734-00000001000bbf96	callq	0x10010f1f6                     ## Objc message: -[%rdi cell]
+--
+197846-00000001000bc163	pushq	%rcx
+197847-00000001000bc164	pushq	%rbx
+197848-00000001000bc165	pushq	%rdx
+197849-00000001000bc166	callq	0x10010f1f6                     ## Objc message: -[%rdi setFrame:]
+197850-00000001000bc16b	addq	$0x20, %rsp
+197851-00000001000bc16f	leaq	0xdbcba(%rip), %rsi
+197852-00000001000bc176	leaq	0xd3c93(%rip), %rdx             ## Objc class ref: _OBJC_CLASS_$_NSImage
+197853-00000001000bc17d	xorl	%edi, %edi
+197854-00000001000bc17f	callq	0x1000be0c0
+197855-00000001000bc184	movabsq	$0x7475427472656c61, %rdi       ## imm = 0x7475427472656C61
+197856-00000001000bc18e	movabsq	$-0x10948c9eb291908c, %rsi      ## imm = 0xEF6B73614D6E6F74
+197857-00000001000bc198	movq	%rax, %r13
+197858-00000001000bc19b	callq	0x10006f0d0
+197859-00000001000bc1a0	movq	%rax, %rbx
+197860:00000001000bc1a3	movq	0xd3836(%rip), %rsi             ## Objc selector ref: setMaskImage:
+197861-00000001000bc1aa	movq	%r14, %rdi
+197862-00000001000bc1ad	movq	%rax, %rdx
+197863:00000001000bc1b0	callq	0x10010f1f6                     ## Objc message: +[NSImage setMaskImage:]
+197864-00000001000bc1b5	movq	0x94c3c(%rip), %r12             ## literal pool symbol address: _objc_release
+197865-00000001000bc1bc	movq	%rbx, %rdi
+197866-00000001000bc1bf	callq	*%r12
+197867-00000001000bc1c2	movq	-0x58(%rbp), %rax
