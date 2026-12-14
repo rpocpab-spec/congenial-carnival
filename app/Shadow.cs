@@ -158,6 +158,19 @@ namespace MacExplorer
             Check();
         }
         bool held;
+        DateTime forced;   // до этого времени тень не прячется, что бы ни происходило с окном
+
+        /// <summary>Окно возвращается к обычному виду: тень сразу и в полную силу встаёт вокруг указанного прямоугольника.</summary>
+        internal void Take(int left, int top, int right, int bottom)
+        {
+            held = false; wasHidden = false; showAt = DateTime.MinValue; state = ""; faded = false;
+            forced = DateTime.UtcNow.AddMilliseconds(1200);
+            if (handle == IntPtr.Zero) return;
+            picture.BeginAnimation(UIElement.OpacityProperty, null);
+            picture.Opacity = 1;
+            var m = (int)Math.Round(Margin * GetDpiForWindow(main) / 96.0);
+            SetWindowPos(handle, main, left - m, top - m, right - left + 2 * m, bottom - top + 2 * m, 0x0010 | 0x0040);
+        }
 
         /// <summary>Тень активного окна — ею же окно обводит свой снимок.</summary>
         internal static Grid Painted()
@@ -174,6 +187,7 @@ namespace MacExplorer
         {
             if (held) return "held";
             if (IsIconic(main)) return "iconic";
+            if (DateTime.UtcNow < forced) return "";
             if (!IsWindowVisible(main)) return "invisible";
             if (DwmGetWindowInt(main, 14, out var cloaked, 4) == 0 && cloaked != 0) return "cloaked " + cloaked;
             if (GetWindowRgnBox(main, out _) == 1) return "empty region";

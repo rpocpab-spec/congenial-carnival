@@ -124,6 +124,8 @@ namespace MacExplorer
                         return bitmap;
                     }
                     using var live = Screen_("frost-live");
+                    // яркость под окном и на краю увеличенного окна: по ним видно, равна ли нарисованная тень настоящей и нет ли рамки
+                    string Probe(System.Drawing.Bitmap b) => "below=" + string.Join(",", new[] { 3, 8, 16, 30 }.Select(dy => (int)(b.GetPixel(b.Width / 2, Around + sh + dy).GetBrightness() * 255)));
                     await Frost.Freeze(win);
                     await Task.Delay(500);
                     using var frozen = Screen_("frost-frozen");
@@ -138,8 +140,17 @@ namespace MacExplorer
                     inside /= inner; around /= outer;
                     Check("frozen picture looks like the live window " + inside.ToString("0.0"), Frost.IsFrozen(win) && inside < 4);
                     Check("shadow stays around the frozen window " + around.ToString("0.0"), around < 5);
-                    await Frost.Thaw(win);
-                    await Task.Delay(700);
+                    File.AppendAllText(log, "info shadow live " + Probe(live) + " frozen " + Probe(frozen) + "\n");
+                    var thawing = Frost.Thaw(win);
+                    var steps = new List<string>();
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    while (clock.ElapsedMilliseconds < 900)
+                    {
+                        using (var shot = Screen_("frost-thawing")) steps.Add(clock.ElapsedMilliseconds + ":" + Probe(shot).Split('=')[1].Split(',')[1]);
+                        await Task.Delay(30);
+                    }
+                    File.AppendAllText(log, "info shadow while thawing " + string.Join(" ", steps) + "\n");
+                    await thawing;
                     using (var back = Screen_("frost-thawed"))
                         Check("window is back to its size", Math.Abs(win.PointToScreen(new Point()).X - corner.X) < 2 && Math.Abs(win.PointToScreen(new Point()).Y - corner.Y) < 2);
                     Frost.Minimize(win);

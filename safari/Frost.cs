@@ -67,6 +67,8 @@ namespace MacSafari
             s.Root.Children.Add(cover);
             w.Content = s.Root;
             all.Add(w, s);
+            // если окно почему-то осталось на экране замороженным, первый же щелчок его оживляет
+            w.PreviewMouseDown += async (a, b) => { if (s.Frozen && !s.Busy && w.WindowState != WindowState.Minimized) await Thaw(w); };
             w.SourceInitialized += (a, b) => HwndSource.FromHwnd(new WindowInteropHelper(w).Handle).AddHook(
                 (IntPtr h, int msg, IntPtr wp, IntPtr lp, ref bool handled) =>
                 {
@@ -77,7 +79,7 @@ namespace MacSafari
             w.StateChanged += async (a, b) =>
             {
                 if (w.WindowState == WindowState.Minimized || !s.Frozen) return;
-                await Task.Delay(700);   // окно ещё «летит» из Dock
+                await Task.Delay(900);   // окно ещё «летит» из Dock
                 if (w.WindowState != WindowState.Minimized) await Thaw(w);
             };
         }
@@ -150,6 +152,7 @@ namespace MacSafari
             var none = new MARGINS();
             DwmExtendFrameIntoClientArea(h, ref none);
             Look(h, 1, 1, unchecked((int)0xFFFFFFFE));
+            Frame(h, false);   // иначе Windows обводит увеличенное окно тонкой рамкой, и она летит вместе с анимацией
             Accent(h, 2);
             SetWindowPos(h, IntPtr.Zero, r.Left - m, r.Top - m, r.Right - r.Left + 2 * m, r.Bottom - r.Top + 2 * m, 0x0004 | 0x0010 | 0x0400);
         }
@@ -165,12 +168,20 @@ namespace MacSafari
             HwndSource.FromHwnd(h).CompositionTarget.BackgroundColor = s.Backing;
             var chrome = System.Windows.Shell.WindowChrome.GetWindowChrome(w);
             if (chrome != null) chrome.GlassFrameThickness = s.Glass;
+            Frame(h, true);
             Look(h, 3, 0, unchecked((int)0xFFFFFFFF));
             s.Shade.Visibility = Visibility.Collapsed;
             Canvas.SetLeft(s.Picture, 0);
             Canvas.SetTop(s.Picture, 0);
             s.Picture.Clip = null;
             s.Content.Visibility = Visibility.Visible;
+        }
+
+        /// <summary>Системная рамка окна: тонкая обводка и узкая тень Windows.</summary>
+        static void Frame(IntPtr h, bool on)
+        {
+            int policy = on ? 2 : 1;   // DWMNCRP_ENABLED / DWMNCRP_DISABLED
+            DwmSetWindowAttribute(h, 2, ref policy, 4);
         }
 
         /// <summary>Размытие, скругление углов и обводка окна.</summary>
@@ -197,8 +208,11 @@ namespace MacSafari
             if (s.Grown > 0)
             {
                 var h = new WindowInteropHelper(w).Handle;
+                // сначала отдельная тень встаёт на место, и только потом убирается нарисованная — без провала между ними
+                GetWindowRect(h, out var r);
+                Shadow.Of(w)?.Take(r.Left + s.Grown, r.Top + s.Grown, r.Right - s.Grown, r.Bottom - s.Grown);
+                await Task.Delay(16);
                 Shrink(w, s, h);
-                Shadow.Of(w)?.Hold(false);
                 Backdrop.KeepBackdrop(w);
             }
             s.Pages?.Invoke(false);
