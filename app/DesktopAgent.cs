@@ -97,7 +97,7 @@ namespace MacExplorer
         static Window anchor;
         static IntPtr mouse, keys;
         static Hook mouseProc, keyProc;
-        static bool swallowUp, swallowLeft;
+        static bool swallowUp, swallowLeft, swallowRight;
         static readonly List<Action> commands = new List<Action>();
 
         public static void Agent(Application app)
@@ -265,7 +265,7 @@ namespace MacExplorer
         /// <summary>Чья строка меню вверху экрана (для проверки подменяется).</summary>
         internal static string[] BarOwners = { "Dock_64", "Dock_32", "Mydock", "dock" };
 
-        /// <summary>Щелчок по значку списка: крайний справа в строке меню.</summary>
+        /// <summary>Щелчок по значку списка (крайний справа в строке меню) или по часам.</summary>
         static bool OverListIcon(POINT p, out int barHeight)
         {
             barHeight = 0;
@@ -275,7 +275,9 @@ namespace MacExplorer
             var scale = Math.Max(1.0, GetDpiForSystem() / 96.0);
             // строка меню занимает место над рабочей областью; значок списка — в самом правом углу
             barHeight = BarHeight(scale);
-            bool hit = p.Y < barHeight && p.X >= GetSystemMetrics(0) - 48 * scale && BarOwners.Contains(owner, StringComparer.OrdinalIgnoreCase);
+            var fromRight = (GetSystemMetrics(0) - p.X) / scale;
+            // часы стоят левее лупы: «Пн 9:20 AM»
+            bool hit = p.Y < barHeight && (fromRight <= 48 || fromRight > 95 && fromRight <= 200) && BarOwners.Contains(owner, StringComparer.OrdinalIgnoreCase);
             GetWindowRect(root, out var r);
             Note($"click {p.X},{p.Y} {ClassOf(root)} «{TitleOf(root)}» {owner} {r.Left},{r.Top},{r.Right},{r.Bottom} bar={barHeight} scale={scale} hit={hit}");
             return hit;
@@ -292,9 +294,10 @@ namespace MacExplorer
                 {
                     var m = (MOUSE)Marshal.PtrToStructure(lParam, typeof(MOUSE));
                     // значок списка в правом углу строки меню MyDockFinder открывает наш центр уведомлений
-                    if (msg == 0x0201 && OverListIcon(m.Point, out int bar))
+                    // и по часам тоже: иначе MyDockFinder открывает поверх нашей панели панель Windows
+                    if ((msg == 0x0201 || msg == 0x0204) && OverListIcon(m.Point, out int bar))
                     {
-                        swallowLeft = true;
+                        if (msg == 0x0201) swallowLeft = true; else swallowRight = true;
                         Application.Current.Dispatcher.BeginInvoke(new Action(() => Safely(() => NotificationPanel.Toggle(bar))));
                         return (IntPtr)1;
                     }
@@ -313,6 +316,7 @@ namespace MacExplorer
                     }
                 }
                 else if (msg == 0x0202 && swallowLeft) { swallowLeft = false; return (IntPtr)1; }
+                else if (msg == 0x0205 && swallowRight) { swallowRight = false; return (IntPtr)1; }
                 else if (msg == 0x0205 && swallowUp)
                 {
                     swallowUp = false;
