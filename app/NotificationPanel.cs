@@ -92,6 +92,8 @@ namespace MacExplorer
             Left = -20000; Top = -20000; Width = Wide; Height = 400;
             Background = Brushes.Transparent;
             TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale);
+            // без подгонки букв к пикселям: иначе «О», «С» у этого шрифта подпрыгивают над строкой
+            TextOptions.SetTextHintingMode(this, TextHintingMode.Animated);
             FontFamily = Assets.Font;
             FontSize = 13;
             top = barHeight;

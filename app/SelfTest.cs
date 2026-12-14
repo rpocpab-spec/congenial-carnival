@@ -481,22 +481,6 @@ namespace MacExplorer
                         await Task.Delay(900);
                         Check("escape closes the panel", !NotificationPanel.IsOpen);
                     }
-                    // пробный лист: как разные настройки WPF кладут буквы на строку
-                    {
-                        var d_sheet = new System.Windows.Controls.StackPanel { Background = Brushes.White };
-                        foreach (var (mode, hint, fix) in new[] { (TextFormattingMode.Ideal, TextHintingMode.Auto, TextRenderingMode.Grayscale), (TextFormattingMode.Ideal, TextHintingMode.Animated, TextRenderingMode.Grayscale),
-                            (TextFormattingMode.Display, TextHintingMode.Auto, TextRenderingMode.Grayscale), (TextFormattingMode.Ideal, TextHintingMode.Fixed, TextRenderingMode.ClearType) })
-                            foreach (var size in new[] { 11.0, 12.0, 13.0 })
-                            {
-                                var line = new System.Windows.Controls.TextBlock { Text = mode + " " + hint + " НЕ БЕСПОКОИТЬ МИРОВОЕ ВРЕМЯ Сегодня осооеосо", FontFamily = Assets.Font, FontSize = size, Foreground = Brushes.Black, Margin = new Thickness(8, 4, 8, 0) };
-                                TextOptions.SetTextFormattingMode(line, mode); TextOptions.SetTextHintingMode(line, hint); TextOptions.SetTextRenderingMode(line, fix);
-                                d_sheet.Children.Add(line);
-                            }
-                        var d_text = new Window { Title = "text", Content = d_sheet, Left = 10, Top = 10, SizeToContent = SizeToContent.WidthAndHeight, Topmost = true, WindowStyle = WindowStyle.None };
-                        d_text.Show(); await Task.Delay(900);
-                        Shoot("text-variants");
-                        d_text.Close();
-                    }
                     // панель Windows, открытая мимо нас, сменяется нашей
                     Check("windows notification panel is recognised", DesktopAgent.IsWindowsPanel("Windows.UI.Core.CoreWindow", "Центр уведомлений", "ShellExperienceHost")
                         && !DesktopAgent.IsWindowsPanel("Windows.UI.Core.CoreWindow", "Поиск", "SearchHost"));
