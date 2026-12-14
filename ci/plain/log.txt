@@ -19,13 +19,13 @@ ok   F11 covers the whole screen 0,0 1024,768
 ok   leaving full screen restores the window
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=6,8,116,11 frozen below=6,8,116,11
-info shadow while thawing 25:8 104:8 168:8 247:8 326:8 389:8 468:8 531:8 611:8 690:8 770:8 834:8 897:8
+info shadow live below=85,8,81,11 frozen below=85,8,81,11
+info shadow while thawing 20:8 84:8 148:8 227:8 290:8 369:8 448:8 527:8 606:8 686:8 765:8 844:8 923:8
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 262226 262226
+ok   resize grip just outside and inside the edge 66070 66070
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -67,6 +67,7 @@ ok   right click on an icon opens the file menu: Открыть|Перемест
 ok   click outside closes the menu
 ok   right click is caught while the program is busy
 ok   notifications are read 2
+ok   night light record turns on and off
 ok   notification panel opens
 ok   removed notification stays removed
 ok   click inside keeps the panel

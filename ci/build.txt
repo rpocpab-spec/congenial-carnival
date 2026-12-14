@@ -1,3 +1,3 @@
-    0 Warning(s)
-    1 Error(s)
-C:\Program Files\dotnet\sdk\11.0.100\Sdks\Microsoft.NET.Sdk.WindowsDesktop\targets\Microsoft.WinFX.targets(211,9): error MC1000: Unknown build error, 'Could not find assembly 'System.Web, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a'. Either explicitly load this assembly using a method such as LoadFromAssemblyPath() or use a MetadataAssemblyResolver that returns a valid assembly.'  [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]
+    0 Error(s)
+    1 Warning(s)
+D:\a\congenial-carnival\congenial-carnival\app\MainWindow.xaml.cs(707,32): warning CS0108: 'MainWindow.Effect(DragEventArgs, string)' hides inherited member 'UIElement.Effect'. Use the new keyword if hiding was intended. [D:\a\congenial-carnival\congenial-carnival\app\MacExplorer.csproj]
