@@ -44,7 +44,7 @@ namespace MacExplorer
         static readonly CultureInfo Ru = new CultureInfo("ru-RU");
 
         const double Wide = 344;
-        readonly StackPanel list = new StackPanel { Margin = new Thickness(12, 0, 12, 16) };
+        readonly StackPanel list = new StackPanel { Width = 320, Margin = new Thickness(12, 0, 12, 12) };
         IntPtr handle;
         int top, pixels, height, screen;
         bool leaving;
@@ -52,7 +52,7 @@ namespace MacExplorer
         DispatcherTimer refresh;
 
         static Brush Paint(uint argb) { var b = new SolidColorBrush(Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb)); b.Freeze(); return b; }
-        static readonly Brush Ink = Paint(0xD9000000), Grey = Paint(0x80000000), Card = Paint(0xB8FFFFFF), Hairline = Paint(0x26000000);
+        static readonly Brush Ink = Paint(0xD9000000), Grey = Paint(0x80000000), Card = Paint(0x80FFFFFF), Hairline = Paint(0x26000000);
 
         /// <param name="barHeight">высота строки меню в пикселях</param>
         public static void Toggle(int barHeight)
@@ -91,7 +91,7 @@ namespace MacExplorer
             FontSize = 13;
             top = barHeight;
 
-            var tabs = new Grid { Height = 22, Margin = new Thickness(40, 12, 40, 12) };
+            var tabs = new Grid { Width = 300, Height = 22, Margin = new Thickness(22, 14, 22, 14) };
             tabs.ColumnDefinitions.Add(new ColumnDefinition());
             tabs.ColumnDefinitions.Add(new ColumnDefinition());
             var buttons = new[] { Tab("Сегодня", 0), Tab("Уведомления", 1) };
@@ -117,6 +117,12 @@ namespace MacExplorer
             var body = new DockPanel();
             DockPanel.SetDock(tabs, Dock.Top);
             body.Children.Add(tabs);
+            // нижняя полоса 44 с шестерёнкой 20 x 20
+            var gear = new TextBlock { Text = "\uE713", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 16, Foreground = Grey, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) };
+            gear.MouseLeftButtonUp += (s, e) => OpenSettings("ms-settings:notifications");
+            var footer = new Border { Height = 44, BorderBrush = Hairline, BorderThickness = new Thickness(0, 1, 0, 0), Child = gear };
+            DockPanel.SetDock(footer, Dock.Bottom);
+            body.Children.Add(footer);
             body.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = list });
             Content = new Border { Background = Paint(0xC0ECECEC), BorderBrush = Hairline, BorderThickness = new Thickness(1, 0, 0, 0), Child = body };
 
@@ -197,78 +203,194 @@ namespace MacExplorer
             if (tab == 0) { Today(); return; }
             if (notes.Count == 0)
             {
-                var empty = Line("Нет уведомлений", 17, Grey);
+                var empty = Line("Нет новых уведомлений", 17, Grey);
                 empty.HorizontalAlignment = HorizontalAlignment.Center;
                 empty.Margin = new Thickness(0, 120, 0, 0);
                 list.Children.Add(empty);
                 return;
             }
-            foreach (var group in notes.GroupBy(n => n.App))
+            foreach (var day in notes.GroupBy(n => n.When.Date))
             {
-                var app = App(group.Key);
-                var head = new DockPanel { Margin = new Thickness(4, 8, 4, 6) };
-                var clear = Cross(() => { Notifications.Hide(group.ToList()); shown = ""; Fill(); });
-                DockPanel.SetDock(clear, Dock.Right);
-                head.Children.Add(clear);
-                if (app.Icon != null) head.Children.Add(new Image { Source = app.Icon, Width = 18, Height = 18, Margin = new Thickness(0, 0, 6, 0) });
-                var name = Line(app.Name, 12, Grey, true);
-                name.VerticalAlignment = VerticalAlignment.Center;
-                name.TextWrapping = TextWrapping.NoWrap;
-                name.TextTrimming = TextTrimming.CharacterEllipsis;
-                head.Children.Add(name);
+                var all = day.ToList();
+                var head = new Grid { Height = 44 };
+                var title = Line(Day(day.Key), 22, Grey);
+                title.VerticalAlignment = VerticalAlignment.Center;
+                title.Margin = new Thickness(18, 0, 0, 0);
+                head.Children.Add(title);
+                var clearDay = Cross(() => { Notifications.Hide(all); shown = ""; Fill(); });
+                clearDay.HorizontalAlignment = HorizontalAlignment.Right;
+                clearDay.Margin = new Thickness(0, 0, 8, 0);
+                head.Children.Add(clearDay);
                 list.Children.Add(head);
-                foreach (var note in group.Take(4))
+                foreach (var group in day.GroupBy(n => n.App))
                 {
-                    var text = new StackPanel();
-                    var first = new DockPanel();
-                    var time = Line(When(note.When), 11, Grey);
-                    time.Margin = new Thickness(8, 1, 0, 0);
-                    DockPanel.SetDock(time, Dock.Right);
-                    first.Children.Add(time);
-                    first.Children.Add(Line(note.Title, 13, Ink, true));
-                    text.Children.Add(first);
-                    if (note.Body.Length > 0) { var b = Line(note.Body); b.MaxHeight = 68; b.TextTrimming = TextTrimming.CharacterEllipsis; text.Children.Add(b); }
-                    var card = new Border { CornerRadius = new CornerRadius(6), Background = Card, Padding = new Thickness(10, 8, 10, 9), Margin = new Thickness(0, 0, 0, 6), Child = text };
-                    var one = note;
-                    var id = group.Key;
-                    card.MouseLeftButtonUp += (s, e) => Launch(id);
-                    card.MouseRightButtonUp += (s, e) => { Notifications.Hide(new[] { one }); shown = ""; Fill(); };
-                    list.Children.Add(card);
+                    var app = App(group.Key);
+                    var these = group.ToList();
+                    var card = new StackPanel();
+                    var icon = new Image { Source = app.Icon };
+                    card.Children.Add(Header(icon, app.Name, When(these[0].When), () => { Notifications.Hide(these); shown = ""; Fill(); }));
+                    foreach (var note in these.Take(4))
+                    {
+                        var text = new StackPanel();
+                        var first = Line(note.Title, 12, Ink, true);
+                        text.Children.Add(first);
+                        if (note.Body.Length > 0) { var b = Line(note.Body, 12, Grey); b.MaxHeight = 50; b.TextTrimming = TextTrimming.CharacterEllipsis; text.Children.Add(b); }
+                        var row = new Border { BorderBrush = Hairline, BorderThickness = new Thickness(0, 1, 0, 0), Background = Brushes.Transparent, Padding = new Thickness(14, 7, 14, 10), MinHeight = 44, Child = text };
+                        var one = note;
+                        var id = group.Key;
+                        row.MouseLeftButtonUp += (s, e) => Launch(id);
+                        row.MouseRightButtonUp += (s, e) => { Notifications.Hide(new[] { one }); shown = ""; Fill(); };
+                        card.Children.Add(row);
+                    }
+                    list.Children.Add(Widget(card));
                 }
             }
         }
+
+        static string Day(DateTime date) => date == DateTime.Today ? "Сегодня" : date == DateTime.Today.AddDays(-1) ? "Вчера" : Capital(date.ToString("d MMMM", Ru));
 
         static FrameworkElement Cross(Action click)
         {
             var mark = new Border
             {
-                Width = 16, Height = 16, CornerRadius = new CornerRadius(8), Background = Paint(0x26000000),
-                Child = new TextBlock { Text = "✕", FontSize = 9, Foreground = Grey, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
+                Width = 14, Height = 14, CornerRadius = new CornerRadius(7), Background = Paint(0x26000000),
+                Child = new TextBlock { Text = "✕", FontSize = 8, Foreground = Grey, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
             };
             mark.MouseLeftButtonUp += (s, e) => click();
             return mark;
         }
 
+        // Разметка из прошивки: виджет 320 в ширину, заголовок 26 (значок 14 с отступом 8, подпись 12 с отступом 28)
+        static FrameworkElement Header(FrameworkElement icon, string title, string time = null, Action clear = null)
+        {
+            var row = new Grid { Height = 26 };
+            if (icon != null)
+            {
+                icon.Width = icon.Height = 14;
+                icon.HorizontalAlignment = HorizontalAlignment.Left;
+                icon.Margin = new Thickness(8, 0, 0, 0);
+                row.Children.Add(icon);
+            }
+            var name = Line(title.ToUpper(Ru), 12, Grey);
+            name.FontWeight = FontWeights.Medium;
+            name.TextWrapping = TextWrapping.NoWrap;
+            name.TextTrimming = TextTrimming.CharacterEllipsis;
+            name.VerticalAlignment = VerticalAlignment.Center;
+            name.Margin = new Thickness(28, 0, 70, 0);
+            row.Children.Add(name);
+            if (time != null)
+            {
+                var when = Line(time, 11, Grey);
+                when.HorizontalAlignment = HorizontalAlignment.Right;
+                when.VerticalAlignment = VerticalAlignment.Center;
+                when.Margin = new Thickness(0, 0, clear == null ? 8 : 26, 0);
+                row.Children.Add(when);
+            }
+            if (clear != null)
+            {
+                var mark = Cross(clear);
+                mark.HorizontalAlignment = HorizontalAlignment.Right;
+                mark.Margin = new Thickness(0, 0, 8, 0);
+                row.Children.Add(mark);
+            }
+            return row;
+        }
+
+        /// <summary>Строка вроде «Не беспокоить»: высота 44, значок, подпись 12 и пояснение 11.</summary>
+        static FrameworkElement Option(string image, double size, string title, string settings)
+        {
+            var row = new Grid { Height = 44, Background = Brushes.Transparent };
+            var icon = new Image { Source = Assets.Embedded(image), Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(16 - size / 2, 0, 0, 0) };
+            row.Children.Add(icon);
+            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(29, 0, 30, 0) };
+            var name = Line(title, 12);
+            name.FontWeight = FontWeights.Medium;
+            text.Children.Add(name);
+            text.Children.Add(Line("Настроить в Windows", 11, Grey));
+            row.Children.Add(text);
+            var arrow = Line("›", 18, Grey);
+            arrow.HorizontalAlignment = HorizontalAlignment.Right;
+            arrow.VerticalAlignment = VerticalAlignment.Center;
+            arrow.Margin = new Thickness(0, 0, 12, 2);
+            row.Children.Add(arrow);
+            row.MouseLeftButtonUp += (s, e) => OpenSettings(settings);
+            return row;
+        }
+
+        static Border Widget(FrameworkElement inside) => new Border { CornerRadius = new CornerRadius(5), Background = Card, Margin = new Thickness(0, 0, 0, 8), Child = inside };
+
+        static void OpenSettings(string uri)
+        {
+            Dismiss();
+            try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); }
+            catch (Exception) { }
+        }
+
         void Today()
         {
             var now = DateTime.Today;
-            var weekday = Line(Capital(now.ToString("dddd", Ru)) + ",", 26, Ink);
-            weekday.Margin = new Thickness(4, 4, 0, 0);
-            list.Children.Add(weekday);
-            var date = Line(now.ToString("d MMMM", Ru), 26, Grey);
-            date.Margin = new Thickness(4, 0, 0, 16);
+            var options = new StackPanel();
+            options.Children.Add(Option("night_shift", 20, "NIGHT SHIFT", "ms-settings:nightlight"));
+            options.Children.Add(new System.Windows.Shapes.Rectangle { Height = 1, Fill = Hairline, Margin = new Thickness(29, 0, 0, 0) });
+            options.Children.Add(Option("DNDMoon", 14, "НЕ БЕСПОКОИТЬ", "ms-settings:quiethours"));
+            list.Children.Add(Widget(options));
+
+            var date = Line(Capital(now.ToString("dddd", Ru)) + ",\n" + now.ToString("d MMMM", Ru), 34, Grey);
+            date.FontWeight = FontWeights.Light;
+            date.LineHeight = 37;
+            date.Margin = new Thickness(30, 22, 0, 24);
             list.Children.Add(date);
 
-            var month = new System.Windows.Controls.Primitives.UniformGrid { Columns = 7 };
+            var clock = new StackPanel();
+            clock.Children.Add(Header(Glyph("\uE823"), "Мировое время"));
+            clock.Children.Add(Dial(DateTime.Now));
+            var city = Line(City(), 11, Grey);
+            city.Margin = new Thickness(14, 2, 0, 10);
+            city.Width = 72;
+            city.TextAlignment = TextAlignment.Center;
+            city.HorizontalAlignment = HorizontalAlignment.Left;
+            clock.Children.Add(city);
+            list.Children.Add(Widget(clock));
+
+            var month = new System.Windows.Controls.Primitives.UniformGrid { Columns = 7, Margin = new Thickness(10, 2, 10, 8) };
             foreach (var d in new[] { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс" }) month.Children.Add(Cell(d, Grey, null));
             var start = new DateTime(now.Year, now.Month, 1);
             for (int i = ((int)start.DayOfWeek + 6) % 7; i > 0; i--) month.Children.Add(Cell("", Ink, null));
             for (int d = 1; d <= DateTime.DaysInMonth(now.Year, now.Month); d++)
                 month.Children.Add(Cell(d.ToString(), d == now.Day ? Brushes.White : Ink, d == now.Day ? Paint(0xFFE8453C) : null));
-            var inside = new StackPanel();
-            inside.Children.Add(Line(Capital(now.ToString("MMMM yyyy", Ru)).ToUpper(Ru), 11, Paint(0xFFE8453C), true));
-            inside.Children.Add(month);
-            list.Children.Add(new Border { CornerRadius = new CornerRadius(6), Background = Card, Padding = new Thickness(10, 8, 10, 8), Child = inside });
+            var calendar = new StackPanel();
+            calendar.Children.Add(Header(Glyph("\uE787"), "Календарь"));
+            calendar.Children.Add(month);
+            list.Children.Add(Widget(calendar));
+        }
+
+        static TextBlock Glyph(string code) => new TextBlock { Text = code, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 12, Foreground = Grey };
+
+        static string City()
+        {
+            var name = TimeZoneInfo.Local.DisplayName;
+            int at = name.IndexOf(") ", StringComparison.Ordinal);
+            if (at >= 0) name = name.Substring(at + 2);
+            return name.Split(',')[0].Trim();
+        }
+
+        static FrameworkElement Dial(DateTime t)
+        {
+            var face = new Canvas { Width = 72, Height = 72, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(14, 4, 0, 0) };
+            face.Children.Add(new System.Windows.Shapes.Ellipse { Width = 72, Height = 72, Fill = Brushes.White, Stroke = Hairline });
+            void Hand(double turn, double length, double width, Brush ink)
+            {
+                var a = turn * 2 * Math.PI;
+                face.Children.Add(new System.Windows.Shapes.Line { X1 = 36, Y1 = 36, X2 = 36 + Math.Sin(a) * length, Y2 = 36 - Math.Cos(a) * length, Stroke = ink, StrokeThickness = width, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round });
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                var a = i / 12.0 * 2 * Math.PI;
+                face.Children.Add(new System.Windows.Shapes.Line { X1 = 36 + Math.Sin(a) * 30, Y1 = 36 - Math.Cos(a) * 30, X2 = 36 + Math.Sin(a) * 33, Y2 = 36 - Math.Cos(a) * 33, Stroke = Grey, StrokeThickness = 1 });
+            }
+            Hand((t.Hour % 12 + t.Minute / 60.0) / 12, 18, 2.6, Ink);
+            Hand(t.Minute / 60.0, 27, 1.8, Ink);
+            return face;
         }
 
         static FrameworkElement Cell(string text, Brush ink, Brush fill) => new Border
