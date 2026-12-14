@@ -136,7 +136,12 @@ namespace MacExplorer
             if (front == target || MenuWindow.IsOpen)
             {
                 if (!Menu.IsVisible) Menu.Show();
-                if (tick % 20 == 1) Ink();
+                if (tick % 20 == 1)
+                {
+                    // строка меню MyDockFinder тоже «поверх всех» — время от времени встаём над ней
+                    SetWindowPos(menu, (IntPtr)(-1), 0, 0, 0, 0, 0x0013);
+                    Ink();
+                }
             }
             else Menu.Hide();
         }
@@ -215,8 +220,8 @@ namespace MacExplorer
                 Paint(i);
                 var mark = new Path { Data = Geometry.Parse(glyphs[i]), Stroke = new SolidColorBrush(Color.FromArgb(0x99, 0, 0, 0)), StrokeThickness = 1.2, Visibility = Visibility.Hidden, IsHitTestVisible = false };
                 marks.Add(mark);
-                Canvas.SetLeft(circle, i * 19); Canvas.SetTop(circle, 1);
-                Canvas.SetLeft(mark, i * 19); Canvas.SetTop(mark, 1);
+                Canvas.SetLeft(circle, i * 20); Canvas.SetTop(circle, 1);
+                Canvas.SetLeft(mark, i * 20); Canvas.SetTop(mark, 1);
                 circle.MouseLeftButtonUp += (s, e) => Command(n == 0 ? 0xF060 : n == 1 ? 0xF020 : IsZoomed(target) ? 0xF120 : 0xF030);
                 group.Children.Add(circle);
                 group.Children.Add(mark);
