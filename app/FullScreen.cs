@@ -29,7 +29,7 @@ namespace MacExplorer
             if (h == IntPtr.Zero) return;
             full = on;
             var chrome = WindowChrome.GetWindowChrome(this);
-            int corners = on ? 1 : 3, border = unchecked((int)(on ? 0xFFFFFFFE : 0xFFFFFFFF));
+            int corners = on ? 1 : 3, border = unchecked((int)0xFFFFFFFE);   // серую линию Windows не возвращаем
             DwmSetWindowAttribute(h, 33, ref corners, 4);
             DwmSetWindowAttribute(h, 34, ref border, 4);
             if (on)

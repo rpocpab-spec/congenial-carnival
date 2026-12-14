@@ -47,7 +47,7 @@ namespace MacSafari
             // ограничение высоты, а не Visibility: вкладки и панели сами себя показывают при обновлениях
             foreach (var bar in new FrameworkElement[] { toolbarBorder, favBarBorder, tabBarBorder, findBar }) bar.MaxHeight = on ? 0 : double.PositiveInfinity;
             sidebar.MaxWidth = on ? 0 : double.PositiveInfinity;
-            int corners = on ? 1 : 3, border = unchecked((int)(on ? 0xFFFFFFFE : 0xFFFFFFFF));
+            int corners = on ? 1 : 3, border = unchecked((int)0xFFFFFFFE);   // серую линию Windows не возвращаем
             DwmSetWindowAttribute(h, 33, ref corners, 4);
             DwmSetWindowAttribute(h, 34, ref border, 4);
             if (on)

@@ -38,7 +38,7 @@ namespace MacSafari
             }));
         }
 
-        const int Margin = 70, Corner = 5, Core = 2 * (Margin + 40) + 2;
+        const int Margin = 70, Corner = 4, Core = 2 * (Margin + 40) + 2;
         [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
         [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT value, int size);
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
@@ -74,6 +74,7 @@ namespace MacSafari
         {
             this.owner = owner;
             main = new WindowInteropHelper(owner).Handle;
+            Border(false);
             HwndSource.FromHwnd(main).AddHook((IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled) =>
             {
                 if (msg == 0x0046) Lead(l);   // WM_WINDOWPOSCHANGING: тень едет вместе с окном, а не следом
@@ -89,6 +90,13 @@ namespace MacSafari
         }
 
         internal IntPtr Handle => handle;
+
+        // по скруглению Windows 11 обводит окно своей серой линией — на углах поверх тени она заметна
+        void Border(bool system)
+        {
+            int color = unchecked((int)(system ? 0xFFFFFFFF : 0xFFFFFFFE));
+            DwmSetWindowAttribute(main, 34, ref color, 4);
+        }
 
         void Create()
         {
