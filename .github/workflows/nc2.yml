@@ -76,6 +76,38 @@ jobs:
           mkdir -p out/nc2/art
           ./t out/appearance/SystemAppearance.car out/nc2/art art || true
           ls out/nc2/art | head -60
+      - name: Widget images
+        if: always()
+        run: |
+          cat > i.m <<'OBJC'
+          #import <Foundation/Foundation.h>
+          #import <ImageIO/ImageIO.h>
+          #import <objc/message.h>
+          #import <dlfcn.h>
+          int main(int argc, char **argv) {
+            @autoreleasepool {
+              dlopen("/System/Library/PrivateFrameworks/CoreUI.framework/CoreUI", RTLD_NOW);
+              NSError *err = nil;
+              id cat = ((id (*)(id, SEL, id, NSError **))objc_msgSend)([NSClassFromString(@"CUICatalog") alloc], NSSelectorFromString(@"initWithURL:error:"), [NSURL fileURLWithPath:@(argv[1])], &err);
+              NSArray *names = ((id (*)(id, SEL))objc_msgSend)(cat, NSSelectorFromString(@"allImageNames"));
+              for (NSString *n in names) {
+                id im = ((id (*)(id, SEL, id, double))objc_msgSend)(cat, NSSelectorFromString(@"imageWithName:scaleFactor:"), n, 2.0);
+                if (![im respondsToSelector:NSSelectorFromString(@"image")]) continue;
+                CGImageRef cg = ((CGImageRef (*)(id, SEL))objc_msgSend)(im, NSSelectorFromString(@"image"));
+                if (!cg) continue;
+                NSString *path = [NSString stringWithFormat:@"%s/%@.png", argv[2], [n stringByReplacingOccurrencesOfString:@"/" withString:@"_"]];
+                CGImageDestinationRef d = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], CFSTR("public.png"), 1, NULL);
+                CGImageDestinationAddImage(d, cg, NULL); CGImageDestinationFinalize(d); CFRelease(d);
+              }
+              printf("%lu names\n", (unsigned long)names.count);
+            }
+            return 0;
+          }
+          OBJC
+          clang -fobjc-arc -framework Foundation -framework ImageIO -framework CoreGraphics i.m -o imgs
+          for w in clock:com.apple.ncplugin.WorldClock weather:com.apple.ncplugin.weather; do
+            mkdir -p out/nc2/${w%%:*}; ./imgs "$PWD/out/widgets/${w#*:}/Assets.car" "$PWD/out/nc2/${w%%:*}" || true
+          done
       - name: Commit
         if: always()
         run: |
