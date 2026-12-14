@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: Отчёт.pdf
+ok   rename editor shows the name: заметки.txt
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -19,13 +19,13 @@ ok   F11 covers the whole screen 0,0 1024,768
 ok   leaving full screen restores the window
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=6,105,9,118 frozen below=6,105,9,118
-info shadow while thawing 31:105 107:105 171:105 248:105 310:105 373:105 435:105 498:105 562:105 639:105 702:105 765:105 827:105 889:105
+info shadow live below=85,8,122,11 frozen below=85,8,122,11
+info shadow while thawing 25:8 104:8 168:8 247:8 326:8 406:8 484:8 564:8 658:8 738:8 834:8 912:8
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66076 66076
+ok   resize grip just outside and inside the edge 131522 131522
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -69,10 +69,12 @@ ok   right click is caught while the program is busy
 ok   notifications are read 2
 ok   night light record turns on and off
 ok   the dock is recognised under its copy name too
-ok   claude window gets traffic lights and a menu
+ok   chrome is there to stand in for claude
+ok   claude window gets traffic lights inside it 197198
+ok   an ordinary window gets the Catalina title bar
 ok   no dark dots on the shadow corner (12, 5)
 ok   notification panel opens
-ok   notification panel slides over several frames 18
+ok   notification panel slides over several frames 14
 ok   removed notification stays removed
 ok   click inside keeps the panel
 ok   escape closes the panel
