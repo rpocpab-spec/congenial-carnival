@@ -489,17 +489,37 @@ namespace MacExplorer
                         var d_lit = Toggles.Turned(d_night, true);
                         Check("night light record turns on and off", d_lit != null && d_lit.Length == 43 && d_lit[18] == 0x15 && d_lit[23] == 0x10 && Toggles.Turned(d_lit, false).Length == 41);
                         Check("the dock is recognised under its copy name too", DesktopAgent.BarOwners.Length > 0 && new[] { "Dock_64", "Dock_64.catalina" }.All(n => DesktopAgent.IsBarOwner(n) || DesktopAgent.BarOwners[0] != "Dock_64") && !DesktopAgent.IsBarOwner("explorer"));
-                        // окно вместо Claude: кружки на нём, кнопки Windows закрыты, меню вверху
-                        var d_claude = new Window { Title = "Claude", Width = 900, Height = 560, Left = 60, Top = 60, Background = System.Windows.Media.Brushes.White };
-                        d_claude.Show(); d_claude.Activate();
-                        var d_handle = new System.Windows.Interop.WindowInteropHelper(d_claude).Handle;
-                        ClaudeChrome.Match = h => h == d_handle;
-                        ClaudeChrome.Start();
+                        // вместо Claude — окно Chrome: чужой процесс, рисует себя так же
+                        var d_chrome = new[] { Environment.GetEnvironmentVariable("ProgramFiles"), Environment.GetEnvironmentVariable("ProgramFiles(x86)") }
+                            .Select(p => Path.Combine(p ?? "", @"Google\Chrome\Application\chrome.exe")).FirstOrDefault(File.Exists);
+                        Check("chrome is there to stand in for claude", d_chrome != null);
+                        if (d_chrome != null)
+                        {
+                            var d_profile = Path.Combine(Path.GetTempPath(), "chrome-stand-in");
+                            var d_process = System.Diagnostics.Process.Start(d_chrome, "--user-data-dir=\"" + d_profile + "\" --no-first-run --no-default-browser-check --app=\"data:text/html,<title>stand-in</title><body style='background:%23ffe0a0'>Claude</body>\" --window-size=900,560 --window-position=60,60");
+                            await Task.Delay(5000);
+                            var d_handle = d_process.MainWindowHandle;
+                            d_process.Refresh();
+                            d_handle = d_process.MainWindowHandle;
+                            ClaudeChrome.Match = h => h == d_handle;
+                            ClaudeChrome.Start();
+                            await Task.Delay(2000);
+                            Check("claude window gets traffic lights inside it " + d_handle, ClaudeChrome.Left != null && ClaudeChrome.Menu != null);
+                            Shoot("claude-chrome");
+                            ClaudeChrome.Stop();
+                            try { d_process.Kill(); } catch (Exception) { }
+                        }
+                        var d_native = System.Diagnostics.Process.Start("charmap.exe");
+                        await Task.Delay(3000);
+                        d_native.Refresh();
+                        var d_window = d_native.MainWindowHandle;
+                        TitleBars.Only = h => h == d_window;
+                        TitleBars.Start();
                         await Task.Delay(1500);
-                        Check("claude window gets traffic lights and a menu", ClaudeChrome.Bar?.IsVisible == true && ClaudeChrome.Menu != null);
-                        Shoot("claude-chrome");
-                        ClaudeChrome.Stop();
-                        d_claude.Close();
+                        Check("an ordinary window gets the Catalina title bar", TitleBars.Has(d_window));
+                        Shoot("title-bar");
+                        TitleBars.Stop();
+                        try { d_native.Kill(); } catch (Exception) { }
                         var corner = Shadow.CornerAlpha();
                         Check("no dark dots on the shadow corner " + corner, corner.bend <= corner.beside + 40);
                         NotificationPanel.Toggle(30);

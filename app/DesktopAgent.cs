@@ -147,6 +147,7 @@ namespace MacExplorer
             watch = SetWinEventHook(3, 3, IntPtr.Zero, watchProc, 0, 0, 0);
             Note("start");
             ClaudeChrome.Start();
+            TitleBars.Start();
         }
 
         static Dispatcher hooks;
@@ -154,6 +155,7 @@ namespace MacExplorer
         internal static void End()
         {
             ClaudeChrome.Stop();
+            TitleBars.Stop();
             hooks?.InvokeShutdown();
             UnhookWindowsHookEx(mouse);
             UnhookWindowsHookEx(keys);

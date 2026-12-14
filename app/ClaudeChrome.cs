@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -28,6 +28,10 @@ namespace MacExplorer
         delegate bool EnumProc(IntPtr h, IntPtr p);
         [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr p);
         [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int how);
+        [DllImport("user32.dll")] static extern IntPtr GetParent(IntPtr h);
+        [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref POINT p);
+        [DllImport("user32.dll")] static extern bool SetLayeredWindowAttributes(IntPtr h, uint key, byte alpha, uint flags);
         [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
         [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
         [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
@@ -52,20 +56,23 @@ namespace MacExplorer
 
         // где у Claude стоят его кнопки — от левого верхнего угла видимого окна, при масштабе 100 %
         const int BarHeight = 40, MenuButton = 25, SideButton = 58, BackButton = 90, ForwardButton = 120, Middle = 21;
-        const int LeftWidth = 82, RightWidth = 140;
+        // LeftWidth кончается прямо перед переключателем «чат / код», он остаётся на месте
+        const int LeftWidth = 151, RightWidth = 140;
 
         /// <summary>Какое окно считать окном Claude (проверка подставляет своё).</summary>
         internal static Func<IntPtr, bool> Match = IsClaude;
-        internal static Window Bar, Menu;
-        static IntPtr bar, menu, target;
+        internal static Window Menu;
+        internal static HwndSource Left, Right;
+        static IntPtr menu, target;
+        static int placed = -1;
         static DispatcherTimer timer;
         static int tick;
         static Canvas left;
-        static Border right;
+        static Border right, back;
         static StackPanel titles;
         static readonly List<Ellipse> lights = new List<Ellipse>();
         static readonly List<UIElement> marks = new List<UIElement>();
-        static TextBlock side;
+        static readonly List<Path> icons = new List<Path>();
         static bool active = true;
 
         static bool IsClaude(IntPtr h)
@@ -102,10 +109,12 @@ namespace MacExplorer
         public static void Stop()
         {
             timer?.Stop();
-            Bar?.Close();
+            Left?.Dispose();
+            Right?.Dispose();
             Menu?.Close();
-            Bar = Menu = null;
-            bar = menu = target = IntPtr.Zero;
+            Left = Right = null;
+            Menu = null;
+            menu = target = IntPtr.Zero;
         }
 
         static void Follow()
@@ -118,18 +127,23 @@ namespace MacExplorer
             RECT r = default(RECT);
             if (target == IntPtr.Zero || !Shown(target) || !Bounds(target, out r))
             {
-                Bar?.Hide();
                 Menu?.Hide();
                 return;
             }
-            if (Bar == null) Build();
+            // окно Claude сменилось или закрылось вместе с нашими кнопками — строим заново
+            if (Left == null || Left.IsDisposed || !IsWindow(Left.Handle) || GetParent(Left.Handle) != target) Build();
             Lights(front == target || MenuWindow.IsOpen);
-            int width = r.Right - r.Left;
-            if (!Bar.IsVisible) Bar.Show();
-            right.Margin = new Thickness(width - RightWidth - 1, 1, 0, 0);
-            // сразу над окном Claude: не поверх всех, чтобы другие окна закрывали кружки вместе с ним
-            var above = GetWindow(target, 3);
-            SetWindowPos(bar, above == bar ? IntPtr.Zero : above, r.Left, r.Top, width, BarHeight, above == bar ? 0x0014u : 0x0010u);
+            // кнопки — часть самого окна, поэтому едут вместе с ним; двигать надо только при смене ширины
+            var origin = default(POINT);
+            ClientToScreen(target, ref origin);
+            int width = r.Right - r.Left, x = r.Left - origin.X, y = r.Top - origin.Y;
+            int key = width * 7919 + x * 31 + y;
+            if (key != placed || tick % 30 == 0)
+            {
+                placed = key;
+                SetWindowPos(Left.Handle, IntPtr.Zero, x + 1, y + 1, LeftWidth, BarHeight - 2, 0x0050);
+                SetWindowPos(Right.Handle, IntPtr.Zero, x + width - RightWidth - 1, y + 1, RightWidth, BarHeight - 2, 0x0050);
+            }
             if (front == target && tick % 20 == 1) Colour(r);
 
             // меню вверху — только пока Claude впереди
@@ -160,9 +174,9 @@ namespace MacExplorer
             if (p == 0xFFFFFFFF) return;
             var fill = new SolidColorBrush(Color.FromRgb((byte)p, (byte)(p >> 8), (byte)(p >> 16)));
             right.Background = fill;
-            ((Border)left.Children[0]).Background = fill;
+            back.Background = fill;
             bool dark = 0.3 * (byte)p + 0.6 * (byte)(p >> 8) + 0.1 * (byte)(p >> 16) < 128;
-            side.Foreground = new SolidColorBrush(dark ? Color.FromRgb(0xC8, 0xC8, 0xC8) : Color.FromRgb(0x45, 0x45, 0x45));
+            foreach (var icon in icons) icon.Stroke = new SolidColorBrush(dark ? Color.FromRgb(0xC8, 0xC8, 0xC8) : Color.FromRgb(0x55, 0x55, 0x55));
         }
 
         /// <summary>Белые буквы на тёмной строке меню, чёрные на светлой — как у самого MyDockFinder.</summary>
@@ -202,14 +216,43 @@ namespace MacExplorer
             return w;
         }
 
+        /// <summary>Кусочек внутри окна Claude: дочернее окно со своей поверхностью поверх его картинки.</summary>
+        static HwndSource Child(FrameworkElement content, int width)
+        {
+            var source = new HwndSource(new HwndSourceParameters("MacExplorerChrome")
+            {
+                ParentWindow = target, Width = width, Height = BarHeight - 2, PositionX = -width, PositionY = 0,
+                WindowStyle = 0x40000000 | 0x10000000 | 0x04000000,   // дочернее, видимое, не рисует по соседям
+                ExtendedWindowStyle = 0x00080000 | 0x00000004,         // своя поверхность, не тревожит родителя
+            });
+            SetLayeredWindowAttributes(source.Handle, 0, 255, 2);
+            source.CompositionTarget.RenderMode = RenderMode.SoftwareOnly;
+            source.RootVisual = content;
+            return source;
+        }
+
+        static Path Icon(string data)
+        {
+            var path = new Path { Data = Geometry.Parse(data), StrokeThickness = 1.4, Stroke = new SolidColorBrush(Color.FromRgb(0x55, 0x55, 0x55)), StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round };
+            icons.Add(path);
+            return path;
+        }
+
         static void Build()
         {
+            Left?.Dispose();
+            Right?.Dispose();
+            Menu?.Close();
             lights.Clear();
             marks.Clear();
+            icons.Clear();
             active = true;
-            left = new Canvas { Width = LeftWidth, Height = BarHeight - 1, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(1, 1, 0, 0) };
-            left.Children.Add(new Border { Width = LeftWidth, Height = BarHeight - 2, Background = Brushes.White, CornerRadius = new CornerRadius(4, 0, 0, 0) });
+            placed = -1;
+            left = new Canvas { Width = LeftWidth, Height = BarHeight - 2 };
+            back = new Border { Width = LeftWidth, Height = BarHeight - 2, Background = Brushes.White };
+            left.Children.Add(back);
             void Put(UIElement what, double x, double y) { Canvas.SetLeft(what, x); Canvas.SetTop(what, y); left.Children.Add(what); }
+            const int middle = Middle - 1;   // содержимое начинается на точку ниже края окна
             var glyphs = new[] { "M3.5,3.5 L8.5,8.5 M8.5,3.5 L3.5,8.5", "M2.5,6 L9.5,6", "M6,2.5 L6,9.5 M2.5,6 L9.5,6" };
             var group = new Canvas { Width = 52, Height = 14, Background = Brushes.Transparent };
             for (int i = 0; i < 3; i++)
@@ -228,20 +271,23 @@ namespace MacExplorer
             }
             group.MouseEnter += (s, e) => { foreach (var m in marks) m.Visibility = Visibility.Visible; };
             group.MouseLeave += (s, e) => { foreach (var m in marks) m.Visibility = Visibility.Hidden; };
-            Put(group, 9, Middle - 8);
-            // значок бокового меню переехал правее кружков; щелчок уходит настоящей кнопке под ними
-            side = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 14, Foreground = new SolidColorBrush(Color.FromRgb(0x45, 0x45, 0x45)) };
-            var button = new Border { Width = 18, Height = 24, Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)), Child = side };
-            side.HorizontalAlignment = HorizontalAlignment.Center; side.VerticalAlignment = VerticalAlignment.Center;
-            button.MouseLeftButtonUp += (s, e) => Press(SideButton);
-            Put(button, 62, Middle - 13);
-
-            right = new Border { Width = RightWidth, Height = BarHeight - 2, Background = Brushes.White, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, CornerRadius = new CornerRadius(0, 4, 0, 0) };
-            var root = new Grid();
-            root.Children.Add(left);
-            root.Children.Add(right);
-            Bar = Layer(root, out bar);
-            Bar.Height = BarHeight;
+            // как на Mac: кружки с центрами 20, 40, 60, дальше боковое меню, назад и вперёд
+            Put(group, 20 - 6 - 1, middle - 7);
+            void Button(string data, int centre, int real)
+            {
+                var icon = Icon(data);
+                icon.HorizontalAlignment = HorizontalAlignment.Center;
+                icon.VerticalAlignment = VerticalAlignment.Center;
+                var button = new Border { Width = 26, Height = 26, Background = Brushes.Transparent, Child = icon };
+                button.MouseLeftButtonUp += (s, e) => Press(real);
+                Put(button, centre - 13 - 1, middle - 13);
+            }
+            Button("M2,0.5 L14,0.5 Q15.5,0.5 15.5,2 L15.5,11 Q15.5,12.5 14,12.5 L2,12.5 Q0.5,12.5 0.5,11 L0.5,2 Q0.5,0.5 2,0.5 Z M5.5,0.5 L5.5,12.5", 84, SideButton);
+            Button("M13,6 L1,6 M6,1 L1,6 L6,11", 114, BackButton);
+            Button("M0,6 L12,6 M7,1 L12,6 L7,11", 142, ForwardButton);
+            Left = Child(left, LeftWidth);
+            right = new Border { Width = RightWidth, Height = BarHeight - 2, Background = Brushes.White };
+            Right = Child(right, RightWidth);
 
             titles = new StackPanel { Orientation = Orientation.Horizontal };
             foreach (var (title, items) in Menus())
@@ -274,20 +320,21 @@ namespace MacExplorer
 
         static void Command(int command) => PostMessage(target, 0x0112, (IntPtr)command, IntPtr.Zero);
 
-        /// <summary>Настоящий щелчок по кнопке Claude, спрятанной под нашими кружками.</summary>
+        /// <summary>Настоящий щелчок по кнопке Claude, спрятанной под нашими.</summary>
         static async void Press(int x)
         {
-            if (!Bounds(target, out var r)) return;
+            if (!Bounds(target, out var r) || Left == null) return;
             GetCursorPos(out var was);
             SetForegroundWindow(target);
             timer.Stop();
-            Bar.Hide();
-            await Task.Delay(30);
+            ShowWindow(Left.Handle, 0);
+            await Task.Delay(40);
             SetCursorPos(r.Left + x, r.Top + Middle);
             mouse_event(2, 0, 0, 0, IntPtr.Zero);
             mouse_event(4, 0, 0, 0, IntPtr.Zero);
-            await Task.Delay(60);
+            await Task.Delay(70);
             SetCursorPos(was.X, was.Y);
+            ShowWindow(Left.Handle, 8);
             timer.Start();
         }
 
