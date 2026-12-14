@@ -194,6 +194,20 @@ namespace MacExplorer
 
         internal const int Room = Margin;
 
+        /// <summary>Для проверки: самая плотная точка тени на изгибе угла и тень рядом, снаружи от него.</summary>
+        internal static (int bend, int beside) CornerAlpha()
+        {
+            Painted();
+            var pixels = new byte[10 * 10 * 4];
+            strong.CopyPixels(new Int32Rect(Margin - 2, Margin - 2, 10, 10), pixels, 40, 0);
+            int Alpha(int x, int y) => pixels[y * 40 + x * 4 + 3];
+            int bend = 0;
+            for (int i = 2; i < 6; i++)
+                for (int j = 2; j < 6; j++)
+                    bend = Math.Max(bend, Alpha(i, j));
+            return (bend, Alpha(0, 0));
+        }
+
         string Concealed()
         {
             if (held) return "held";
@@ -275,12 +289,13 @@ namespace MacExplorer
                 }
         }
 
+        // заготовка скруглена вдвое сильнее выреза: иначе на изгибе её чёрный край просвечивает двумя точками
         static BitmapSource Render(double blur, double drop, double opacity, double nearBlur, double nearDrop, double nearOpacity)
         {
             var box = new Rect(Margin, Margin, Core - 2 * Margin, Core - 2 * Margin);
             Rectangle Layer(double b, double d, double o)
             {
-                var r = new Rectangle { Width = box.Width, Height = box.Height, RadiusX = Corner, RadiusY = Corner, Fill = Brushes.Black, Effect = new DropShadowEffect { BlurRadius = b, ShadowDepth = d, Direction = 270, Opacity = o } };
+                var r = new Rectangle { Width = box.Width, Height = box.Height, RadiusX = 2 * Corner, RadiusY = 2 * Corner, Fill = Brushes.Black, Effect = new DropShadowEffect { BlurRadius = b, ShadowDepth = d, Direction = 270, Opacity = o } };
                 Canvas.SetLeft(r, box.X); Canvas.SetTop(r, box.Y);
                 return r;
             }

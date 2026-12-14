@@ -238,12 +238,13 @@ namespace MacSafari
                 }
         }
 
+        // заготовка скруглена вдвое сильнее выреза: иначе на изгибе её чёрный край просвечивает двумя точками
         static BitmapSource Render(double blur, double drop, double opacity, double nearBlur, double nearDrop, double nearOpacity)
         {
             var box = new Rect(Margin, Margin, Core - 2 * Margin, Core - 2 * Margin);
             Rectangle Layer(double b, double d, double o)
             {
-                var r = new Rectangle { Width = box.Width, Height = box.Height, RadiusX = Corner, RadiusY = Corner, Fill = Brushes.Black, Effect = new DropShadowEffect { BlurRadius = b, ShadowDepth = d, Direction = 270, Opacity = o } };
+                var r = new Rectangle { Width = box.Width, Height = box.Height, RadiusX = 2 * Corner, RadiusY = 2 * Corner, Fill = Brushes.Black, Effect = new DropShadowEffect { BlurRadius = b, ShadowDepth = d, Direction = 270, Opacity = o } };
                 Canvas.SetLeft(r, box.X); Canvas.SetTop(r, box.Y);
                 return r;
             }
