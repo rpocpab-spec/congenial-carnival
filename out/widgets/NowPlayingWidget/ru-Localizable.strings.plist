@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>FASTFORWARD_BUTTON_ACCESSIBILITY_DESCRIPTION</key>
+	<string>Перемотать вперед</string>
+	<key>INVALID_ELAPSED_TIME</key>
+	<string>--:--</string>
+	<key>INVALID_REMAINING_TIME</key>
+	<string>--:--</string>
+	<key>NOT_PLAYING</key>
+	<string>Ничего не воспроизводится</string>
+	<key>PLAYPAUSE_BUTTON_ACCESSIBILITY_DESCRIPTION</key>
+	<string>Воспроизведение/Пауза</string>
+	<key>REWIND_BUTTON_ACCESSIBILITY_DESCRIPTION</key>
+	<string>Перемотать назад</string>
+</dict>
+</plist>

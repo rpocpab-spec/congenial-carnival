@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@ at %@</key>
+	<string>%@ в %@</string>
+	<key>CHANGE</key>
+	<string>%@ (%@)</string>
+	<key>Delayed Quote</key>
+	<string>Котировки с задержкой</string>
+	<key>MAGNITUDE_POSTFIX_10</key>
+	<string>млрд</string>
+	<key>MAGNITUDE_POSTFIX_11</key>
+	<string>млрд</string>
+	<key>MAGNITUDE_POSTFIX_12</key>
+	<string>млрд</string>
+	<key>MAGNITUDE_POSTFIX_13</key>
+	<string>трлн</string>
+	<key>MAGNITUDE_POSTFIX_4</key>
+	<string></string>
+	<key>MAGNITUDE_POSTFIX_5</key>
+	<string></string>
+	<key>MAGNITUDE_POSTFIX_6</key>
+	<string></string>
+	<key>MAGNITUDE_POSTFIX_7</key>
+	<string>млн</string>
+	<key>MAGNITUDE_POSTFIX_8</key>
+	<string>млн</string>
+	<key>MAGNITUDE_POSTFIX_9</key>
+	<string>млн</string>
+	<key>MARKETS</key>
+	<string>Рынки</string>
+	<key>NYSE Arca Real Time Price</key>
+	<string>Цена в реальном времени NYSE Arca</string>
+	<key>NYSE MKT Real Time Price</key>
+	<string>Цена в реальном времени NYSE MKT</string>
+	<key>NYSE Real Time Price</key>
+	<string>Цена в реальном времени NYSE</string>
+	<key>Nasdaq Real Time Price</key>
+	<string>Цена в реальном времени Nasdaq</string>
+	<key>Real Time Price</key>
+	<string>Цена в реальном времени</string>
+	<key>SEARCH_DESCRIPTION</key>
+	<string>Введите название или тикер компании</string>
+	<key>SEARCH_FAILURE</key>
+	<string>Не удалось получить данные о тикере.</string>
+	<key>SEARCH_NETWORK_UNAVAILABLE</key>
+	<string>Сеть недоступна.</string>
+	<key>SEARCH_NO_RESULTS</key>
+	<string>Поиск не дал результатов.</string>
+	<key>SEARCH_VALIDATING</key>
+	<string>Проверка тикера…</string>
+	<key>STOCKS</key>
+	<string>Акции</string>
+	<key>VIEW ON YAHOO</key>
+	<string>См. еще на Yahoo! Finance</string>
+</dict>
+</plist>

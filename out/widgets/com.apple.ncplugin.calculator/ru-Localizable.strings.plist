@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Add</key>
+	<string>Добавить</string>
+	<key>Cancel</key>
+	<string>Отменить</string>
+	<key>Divide</key>
+	<string>Разделить</string>
+	<key>Equals</key>
+	<string>Равно</string>
+	<key>Error</key>
+	<string>Ошибка</string>
+	<key>Multiply</key>
+	<string>Умножить</string>
+	<key>Negate</key>
+	<string>Изменить знак</string>
+	<key>Percent</key>
+	<string>Процент</string>
+	<key>Point</key>
+	<string>Десятичная запятая</string>
+	<key>Subtract</key>
+	<string>Вычесть</string>
+</dict>
+</plist>

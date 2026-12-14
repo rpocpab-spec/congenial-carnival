@@ -1,0 +1,131 @@
+System/Applications/Books.app/Contents/PlugIns/DiskSpaceEfficiency.appex
+System/Applications/Books.app/Contents/PlugIns/iBooksCacheDelete.appex
+System/Applications/Books.app/Contents/PlugIns/SharingExtension.appex
+System/Applications/Calendar.app/Contents/PlugIns/com.apple.iCal.CalendarNC.appex
+System/Applications/FaceTime.app/Contents/PlugIns/FaceTimeIntentsExtension.appex
+System/Applications/FindMy.app/Contents/PlugIns/FindMyNotificationsService.appex
+System/Applications/Mail.app/Contents/PlugIns/com.apple.mail.SpotlightIndexExtension.appex
+System/Applications/Mail.app/Contents/PlugIns/MailCacheDelete.appex
+System/Applications/Mail.app/Contents/PlugIns/MailQuickLookExtension.appex
+System/Applications/Mail.app/Contents/PlugIns/MailShareExtension.appex
+System/Applications/Mail.app/Contents/PlugIns/MailStorageManagement.appex
+System/Applications/Messages.app/Contents/PlugIns/Messages Assistant Extension.appex
+System/Applications/Messages.app/Contents/PlugIns/Messages Reply Extension.appex
+System/Applications/Messages.app/Contents/PlugIns/Messages Share Extension.appex
+System/Applications/Messages.app/Contents/PlugIns/Messages Storage Management Extension.appex
+System/Applications/Music.app/Contents/PlugIns/MusicCacheExtension.appex
+System/Applications/Music.app/Contents/PlugIns/MusicStorageExtension.appex
+System/Applications/Notes.app/Contents/PlugIns/com.apple.Notes.QuickLookExtension.appex
+System/Applications/Notes.app/Contents/PlugIns/com.apple.Notes.SharingExtension.appex
+System/Applications/Notes.app/Contents/PlugIns/com.apple.Notes.SpotlightIndexExtension.appex
+System/Applications/Photos.app/Contents/PlugIns/PhotoPicker.appex
+System/Applications/Photos.app/Contents/PlugIns/PhotosSiriExtension.appex
+System/Applications/Photos.app/Contents/PlugIns/PhotosStorageExtension.appex
+System/Applications/Podcasts.app/Contents/PlugIns/com.apple.podcasts.SpotlightIndexExtension.appex
+System/Applications/Podcasts.app/Contents/PlugIns/MacPodcastsStorageExtension.appex
+System/Applications/Podcasts.app/Contents/PlugIns/MacQuicklookExtension.appex
+System/Applications/Reminders.app/Contents/PlugIns/macOSTodayExtension.appex
+System/Applications/Reminders.app/Contents/PlugIns/RemindersIntentsExtension.appex
+System/Applications/Reminders.app/Contents/PlugIns/RemindersQuickLookExtension.appex
+System/Applications/Reminders.app/Contents/PlugIns/RemindersSharingExtension.appex
+System/Applications/TV.app/Contents/PlugIns/TVCacheExtension.appex
+System/Applications/TV.app/Contents/PlugIns/TVStorageExtension.appex
+System/Applications/VoiceMemos.app/Contents/PlugIns/com.apple.VoiceMemos.SpotlightIndexExtension.appex
+System/iOSSupport/System/Library/Frameworks/ContactsUI.framework/PlugIns/ContactsViewService.appex
+System/iOSSupport/System/Library/Frameworks/ContactsUI.framework/PlugIns/ContactViewViewService.appex
+System/iOSSupport/System/Library/Frameworks/PDFKit.framework/PlugIns/com.apple.PDFKit.PDFExtensionView.appex
+System/Library/CoreServices/Finder.app/Contents/PlugIns/FileSearch.appex
+System/Library/CoreServices/Finder.app/Contents/PlugIns/PlaceholderCreatePDF.appex
+System/Library/CoreServices/Finder.app/Contents/PlugIns/PlaceholderMarkUp.appex
+System/Library/CoreServices/Finder.app/Contents/PlugIns/PlaceholderRotate.appex
+System/Library/CoreServices/Finder.app/Contents/PlugIns/PlaceholderTrim.appex
+System/Library/CoreServices/NowPlayingWidgetContainer.app/Contents/PlugIns/NowPlayingWidget.appex
+System/Library/CoreServices/Siri.app/Contents/PlugIns/SiriTodayExtension.appex
+System/Library/CoreServices/Stocks.app/Contents/PlugIns/com.apple.ncplugin.stocks.appex
+System/Library/CoreServices/StocksWidget.app/Contents/PlugIns/com.apple.ncplugin.stocks.appex
+System/Library/CoreServices/Weather.app/Contents/PlugIns/com.apple.ncplugin.weather.appex
+System/Library/Frameworks/CryptoTokenKit.framework/PlugIns/pivtoken.appex
+System/Library/Frameworks/CryptoTokenKit.framework/PlugIns/setoken.appex
+System/Library/Frameworks/FileProvider.framework/PlugIns/FPSpotlightIndexer.appex
+System/Library/Frameworks/NetworkExtension.framework/PlugIns/NEIKEv2Provider.appex
+System/Library/Frameworks/NotificationCenter.framework/PlugIns/com.apple.ncplugin.calculator.appex
+System/Library/Frameworks/NotificationCenter.framework/PlugIns/com.apple.ncplugin.WorldClock.appex
+System/Library/Frameworks/RealityKit.framework/PlugIns/RAQLPreviewExtension.appex
+System/Library/Frameworks/RealityKit.framework/PlugIns/RAQLThumbnailExtension.appex
+System/Library/Frameworks/SceneKit.framework/PlugIns/SceneKitQLPreviewExtension.appex
+System/Library/Frameworks/SceneKit.framework/PlugIns/SceneKitQLThumbnailExtension.appex
+System/Library/Frameworks/ScreenSaver.framework/PlugIns/Computer Name.appex
+System/Library/Frameworks/ScreenSaver.framework/PlugIns/iLifeSlideshows.appex
+System/Library/Frameworks/ScreenSaver.framework/PlugIns/legacyScreenSaver.appex
+System/Library/Input Methods/EmojiFunctionRowIM.app/Contents/PlugIns/EmojiFunctionRowIM_Extension.appex
+System/Library/Input Methods/HindiIM.app/Contents/PlugIns/HIM_Extension.appex
+System/Library/Input Methods/JapaneseIM.app/Contents/PlugIns/JapaneseIM.appex
+System/Library/Input Methods/KoreanIM.app/Contents/PlugIns/KIM_Extension.appex
+System/Library/Input Methods/PressAndHold.app/Contents/PlugIns/PAH_Extension.appex
+System/Library/Input Methods/SCIM.app/Contents/PlugIns/SCIM_Extension.appex
+System/Library/Input Methods/TCIM.app/Contents/PlugIns/TCIM_Extension.appex
+System/Library/Input Methods/TrackpadIM.app/Contents/PlugIns/TIM_Extension.appex
+System/Library/Input Methods/TYIM.app/Contents/PlugIns/TYIM_Extension.appex
+System/Library/Input Methods/VietnameseIM.app/Contents/PlugIns/VIM_Extension.appex
+System/Library/PrivateFrameworks/AMPSharing.framework/Versions/A/PlugIns/SharingPrefsExtension.appex
+System/Library/PrivateFrameworks/AppleMediaServices.framework/PlugIns/AMSFollowUpExtension.appex
+System/Library/PrivateFrameworks/AppleMediaServicesUI.framework/PlugIns/SpyglassPurchases.appex
+System/Library/PrivateFrameworks/AppSSOKerberos.framework/PlugIns/KerberosExtension.appex
+System/Library/PrivateFrameworks/AppStoreDaemon.framework/PlugIns/ASDAskPermissionExtension.appex
+System/Library/PrivateFrameworks/AuthKitUI.framework/PlugIns/AKAppSSOExtension_macOS.appex
+System/Library/PrivateFrameworks/AuthKitUI.framework/PlugIns/AKFollowUpExtension.appex
+System/Library/PrivateFrameworks/AVConference.framework/PlugIns/com.apple.AVConference.Diagnostic.appex
+System/Library/PrivateFrameworks/ClassKit.framework/PlugIns/ClassKitDiagnosticExtension.appex
+System/Library/PrivateFrameworks/CloudDocs.framework/PlugIns/com.apple.CloudDocs.MobileDocumentsFileProvider.appex
+System/Library/PrivateFrameworks/CloudDocsDaemon.framework/PlugIns/CloudDocsStorageManagement.appex
+System/Library/PrivateFrameworks/CommerceKit.framework/PlugIns/AskPermissionExtension.appex
+System/Library/PrivateFrameworks/CoreRoutine.framework/PlugIns/RTDiagnosticExtension.appex
+System/Library/PrivateFrameworks/DASDaemon.framework/PlugIns/DuetDiagnosticExtension.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/AirPlayDiagnosticExtension.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/com.apple.DiagnosticExtensions.WiFi.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-filevault.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-getmobilityinfo.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-Installlog.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-Maillog.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-spotlight.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-Syslog.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-SystemProfile.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-tailspin.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-timemachine.appex
+System/Library/PrivateFrameworks/DiagnosticExtensions.framework/PlugIns/osx-WiFiDiagnose.appex
+System/Library/PrivateFrameworks/FinderKit.framework/Versions/A/PlugIns/AirDrop.appex
+System/Library/PrivateFrameworks/FinderKit.framework/Versions/A/PlugIns/iCloud Sharing.appex
+System/Library/PrivateFrameworks/MarkupUI.framework/PlugIns/Markup.appex
+System/Library/PrivateFrameworks/MarkupUI.framework/PlugIns/MarkupPhotoExtension.appex
+System/Library/PrivateFrameworks/PassKit.framework/PlugIns/com.apple.PassKit.PaymentAuthorizationUIExtension.appex
+System/Library/PrivateFrameworks/PhotoLibraryServices.framework/PlugIns/PhotosDiagnostics.appex
+System/Library/PrivateFrameworks/PreferencePanesSupport.framework/PlugIns/AdvertisingExtension.appex
+System/Library/PrivateFrameworks/PreferencePanesSupport.framework/PlugIns/PrivacyAnalytics.appex
+System/Library/PrivateFrameworks/PreferencePanesSupport.framework/PlugIns/SharingBluetoothService.appex
+System/Library/PrivateFrameworks/RemoteManagement.framework/PlugIns/AccountExtension.appex
+System/Library/PrivateFrameworks/RemoteManagement.framework/PlugIns/AppManagementExtension.appex
+System/Library/PrivateFrameworks/RemoteManagement.framework/PlugIns/LegacyProfilesExtension.appex
+System/Library/PrivateFrameworks/RemoteManagement.framework/PlugIns/ManagementTestExtension.appex
+System/Library/PrivateFrameworks/RemoteManagement.framework/PlugIns/PasscodeSettingsExtension.appex
+System/Library/PrivateFrameworks/ReplayKitMacHelper.framework/PlugIns/RPBroadcastActivityViewControllerExtension_macOS.appex
+System/Library/PrivateFrameworks/ReplayKitMacHelper.framework/PlugIns/RPVideoEditorExtension_macOS.appex
+System/Library/PrivateFrameworks/ShareKit.framework/Versions/A/PlugIns/ShareMail.appex
+System/Library/PrivateFrameworks/ShareKit.framework/Versions/A/PlugIns/ShareMailBack.appex
+System/Library/PrivateFrameworks/ShareKit.framework/Versions/A/PlugIns/SystemAddToReadingList.appex
+System/Library/PrivateFrameworks/ShareKit.framework/Versions/A/PlugIns/SystemSetAccountPicture.appex
+System/Library/PrivateFrameworks/ShareKit.framework/Versions/A/PlugIns/SystemSetBuddyPicture.appex
+System/Library/PrivateFrameworks/ShareKit.framework/Versions/A/PlugIns/SystemSetDesktopImage.appex
+System/Library/PrivateFrameworks/ShareServicesCore.framework/Versions/A/PlugIns/PhotosPluginAddToPhotos.appex
+System/Library/PrivateFrameworks/SiriAudioInternal.framework/PlugIns/AudioInternalIntentExtension.appex
+System/Library/PrivateFrameworks/SPOwner.framework/PlugIns/SearchPartyDiagnosticExtension.appex
+System/Library/PrivateFrameworks/StorageManagement.framework/PlugIns/AppleInternalStorageExtension.appex
+System/Library/PrivateFrameworks/StorageManagement.framework/PlugIns/ApplicationsStorageExtension.appex
+System/Library/PrivateFrameworks/StorageManagement.framework/PlugIns/CloudFilesStorageExtension.appex
+System/Library/PrivateFrameworks/StorageManagement.framework/PlugIns/GarageBandStorageExtension.appex
+System/Library/PrivateFrameworks/StorageManagement.framework/PlugIns/iOSFilesStorageExtension.appex
+System/Library/PrivateFrameworks/StorageManagement.framework/PlugIns/OtherUsersStorageExtension.appex
+System/Library/PrivateFrameworks/StorageManagement.framework/PlugIns/TrashStorageExtension.appex
+System/Library/PrivateFrameworks/TelephonyUtilities.framework/PlugIns/PhoneIntentHandler.appex
+System/Library/Templates/Data/Applications/Safari.app/Contents/PlugIns/CacheDeleteExtension.appex
+System/Library/Templates/Data/Applications/Safari.app/Contents/PlugIns/DiagnosticExtension.appex
+System/Library/Templates/Data/Applications/Safari.app/Contents/PlugIns/SafariQuickLookPreview.appex

@@ -1,0 +1,1 @@
+root/System/Library/CoreServices/Weather.app/Contents/PlugIns/com.apple.ncplugin.weather.appex

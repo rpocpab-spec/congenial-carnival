@@ -1,0 +1,1 @@
+root/System/Applications/Reminders.app/Contents/PlugIns/macOSTodayExtension.appex

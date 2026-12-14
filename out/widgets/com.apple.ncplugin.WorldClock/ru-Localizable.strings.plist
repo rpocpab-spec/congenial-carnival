@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Add</key>
+	<string>Добавить</string>
+	<key>Add City</key>
+	<string>Добавить город</string>
+	<key>Choose a city</key>
+	<string>Выбрать город</string>
+	<key>Clock List</key>
+	<string>Список часов</string>
+	<key>ShowLess</key>
+	<string>Свернуть…</string>
+	<key>ShowMore</key>
+	<string>Развернуть…</string>
+</dict>
+</plist>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>DEGREES_CELSIUS</key>
+	<string>°C</string>
+	<key>DEGREES_FAHRENHEIT</key>
+	<string>°F</string>
+	<key>NOW</key>
+	<string>Сейчас</string>
+	<key>NO_FORECAST_AVAILABLE</key>
+	<string>Прогноз недоступен</string>
+	<key>SEARCH_DESCRIPTION</key>
+	<string>Город, индекс, код или название аэропорта</string>
+	<key>SEARCH_FAILURE</key>
+	<string>Не удалось получить данные.</string>
+	<key>SEARCH_NETWORK_UNAVAILABLE</key>
+	<string>Сеть недоступна.</string>
+	<key>SEARCH_NO_RESULTS</key>
+	<string>Поиск не дал результатов.</string>
+	<key>SEARCH_VALIDATING</key>
+	<string>Проверка города…</string>
+	<key>SUNRISE</key>
+	<string>Восход</string>
+	<key>SUNSET</key>
+	<string>Закат</string>
+</dict>
+</plist>

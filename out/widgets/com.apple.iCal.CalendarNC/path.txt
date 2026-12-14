@@ -1,0 +1,1 @@
+root/System/Applications/Calendar.app/Contents/PlugIns/com.apple.iCal.CalendarNC.appex

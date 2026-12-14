@@ -1,0 +1,1 @@
+root/System/Library/CoreServices/Siri.app/Contents/PlugIns/SiriTodayExtension.appex

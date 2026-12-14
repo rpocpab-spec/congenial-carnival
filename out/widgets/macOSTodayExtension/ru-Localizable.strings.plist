@@ -1,0 +1,1116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@</key>
+	<string>%@</string>
+	<key>%@ %@</key>
+	<string>%2$@ %1$@</string>
+	<key>%@ Items Due Today</key>
+	<string>Дел на сегодня: %@</string>
+	<key>%@ Items Today</key>
+	<string>Дел сегодня: %@</string>
+	<key>%@ Overdue</key>
+	<string>%@ просрочено</string>
+	<key>%@ Reminders Overdue</key>
+	<string>Просроченных напоминаний: %@</string>
+	<key>%@ This will affect shared lists</key>
+	<string>%@ Это затронет общие списки</string>
+	<key>%@ Your devices need upgrading</key>
+	<string>%@ Вашим устройствам требуется обновление</string>
+	<key>%@ and %d others</key>
+	<string>%1$@ и еще %2$d</string>
+	<key>%@ badge</key>
+	<string>Значок «%@»</string>
+	<key>%@ has invited you to view and modify reminders in “%@”</key>
+	<string>Пользователь %1$@ приглашает просмотреть и изменить напоминания в списке «%2$@».</string>
+	<key>%@ — %@</key>
+	<string>%1$@ — %2$@</string>
+	<key>%@, %@</key>
+	<string>%1$@, %2$@</string>
+	<key>%@, group</key>
+	<string>%@, группа</string>
+	<key>%@‘s %@</key>
+	<string>%2$@ — %1$@</string>
+	<key>%@‘s address</key>
+	<string>%@ — адрес</string>
+	<key>%d Completed</key>
+	<string>Выполнено: %d</string>
+	<key>%d Images</key>
+	<string>Изображений: %d</string>
+	<key>%d days (every)</key>
+	<string>%d дн (кажд.)</string>
+	<key>%d hours (every)</key>
+	<string>%d ч (кажд.)</string>
+	<key>%d months (every)</key>
+	<string>%d мес (кажд.)</string>
+	<key>%d weeks (every)</key>
+	<string>%d нед (кажд.)</string>
+	<key>%d years (every)</key>
+	<string>%d лет/г. (кажд.)</string>
+	<key>%ld Lists</key>
+	<string>%ld списка</string>
+	<key>(%.6lf, %.6lf)</key>
+	<string>(%1$.6lf, %2$.6lf)</string>
+	<key>, </key>
+	<string>, </string>
+	<key>. </key>
+	<string>. </string>
+	<key>A completely rebuilt app that makes it easier than ever to create and organize reminders.</key>
+	<string>Полностью обновленное приложение, в котором стало еще легче работать с напоминаниями.</string>
+	<key>Accept</key>
+	<string>Принять</string>
+	<key>Accepted</key>
+	<string>Принято</string>
+	<key>Account</key>
+	<string>Учетная запись</string>
+	<key>Account Lists</key>
+	<string>Списки учетной записи</string>
+	<key>Add</key>
+	<string>Добавить</string>
+	<key>Add Attachments</key>
+	<string>добавление вложенных файлов</string>
+	<key>Add Contact</key>
+	<string>Добавить контакт</string>
+	<key>Add Date</key>
+	<string>Добавить дату</string>
+	<key>Add Group</key>
+	<string>Добавить группу</string>
+	<key>Add Image</key>
+	<string>Добавить изображение</string>
+	<key>Add Image…</key>
+	<string>Добавить изображение…</string>
+	<key>Add List</key>
+	<string>Добавить список</string>
+	<key>Add Location</key>
+	<string>Добавить место</string>
+	<key>Add People</key>
+	<string>Добавить пользователей</string>
+	<key>Add Person</key>
+	<string>Приглашение</string>
+	<key>Add Reminder</key>
+	<string>Добавить напоминание</string>
+	<key>Add Siri suggested reminder</key>
+	<string>добавление напоминания, предложенного Siri</string>
+	<key>Add Time</key>
+	<string>Добавить время</string>
+	<key>Add person…</key>
+	<string>Добавить участника…</string>
+	<key>Add reminder in “%@”</key>
+	<string>Добавить напоминание в учетную запись «%@»</string>
+	<key>Add to Group</key>
+	<string>Добавить в группу</string>
+	<key>Add “%@”</key>
+	<string>добавление «%@»</string>
+	<key>Address unavailable</key>
+	<string>Адрес недоступен</string>
+	<key>After</key>
+	<string>После</string>
+	<key>Afternoon</key>
+	<string>Днем</string>
+	<key>Airplane</key>
+	<string>Самолет</string>
+	<key>Alarm</key>
+	<string>Уведомление</string>
+	<key>All</key>
+	<string>Все</string>
+	<key>All Items Completed</key>
+	<string>Все выполнено</string>
+	<key>All New</key>
+	<string>Новый интерфейс</string>
+	<key>All Reminders</key>
+	<string>Все напоминания</string>
+	<key>And %d more reminders…</key>
+	<string>И еще %d…</string>
+	<key>Are you sure you want to complete this reminder?</key>
+	<string>Вы действительно хотите завершить это напоминание?</string>
+	<key>Are you sure you want to delete the group “%@”?</key>
+	<string>Вы действительно хотите удалить группу «%@»?</string>
+	<key>Are you sure you want to delete these lists?</key>
+	<string>Вы действительно хотите удалить эти списки?</string>
+	<key>Are you sure you want to delete this reminder?</key>
+	<string>Вы действительно хотите удалить это напоминание?</string>
+	<key>Are you sure you want to delete “%@”?</key>
+	<string>Вы действительно хотите удалить «%@»?</string>
+	<key>Arriving</key>
+	<string>Прибытие</string>
+	<key>Arriving Home</key>
+	<string>По приходу домой</string>
+	<key>Arriving Work</key>
+	<string>По приходу на работу</string>
+	<key>Arriving: %@</key>
+	<string>Прибытие: %@</string>
+	<key>At a Location</key>
+	<string>По месту</string>
+	<key>At a Time</key>
+	<string>По времени</string>
+	<key>Backpack</key>
+	<string>Рюкзак</string>
+	<key>Baseball</key>
+	<string>Бейсбол</string>
+	<key>Basketball</key>
+	<string>Баскетбол</string>
+	<key>Beach umbrella</key>
+	<string>Пляжный зонтик</string>
+	<key>Bills and coins</key>
+	<string>Чеки и монеты</string>
+	<key>Birthday cake</key>
+	<string>Именинный торт</string>
+	<key>Blue</key>
+	<string>Синий</string>
+	<key>Boat</key>
+	<string>Лодка</string>
+	<key>Book camp site</key>
+	<string>Бронь места</string>
+	<key>Bookmark</key>
+	<string>Закладка</string>
+	<key>Bracket</key>
+	<string>Скобка</string>
+	<key>Brown</key>
+	<string>Коричневый</string>
+	<key>Cancel</key>
+	<string>Отменить</string>
+	<key>Car</key>
+	<string>Автомобиль</string>
+	<key>Carrot</key>
+	<string>Морковь</string>
+	<key>Chair</key>
+	<string>Кресло</string>
+	<key>Change Badge</key>
+	<string>Изменить значок</string>
+	<key>Change Color</key>
+	<string>Изменить цвет</string>
+	<key>Change Completion</key>
+	<string>изменение статуса завершения</string>
+	<key>Change List</key>
+	<string>Изменить список</string>
+	<key>Change Reminder</key>
+	<string>изменение напоминания</string>
+	<key>Change Repeat</key>
+	<string>изменение повторения</string>
+	<key>Check Reminder</key>
+	<string>Проверить напоминание</string>
+	<key>Choose Account</key>
+	<string>Выберите учетную запись</string>
+	<key>Choose Person</key>
+	<string>Выбрать пользователя</string>
+	<key>Choose a default list to create reminders in this list.</key>
+	<string>Выберите список по умолчанию для создания напоминаний в этом списке.</string>
+	<key>Choose whether to keep or delete this group’s lists and their reminders.</key>
+	<string>Выберите, оставить или удалить списки этой группы и их напоминания.</string>
+	<key>Choose whether to keep or delete this group’s lists and their reminders.  If you delete the lists, shared lists inside this group will also be deleted from all your devices.  To rejoin, click the links you were invited with.</key>
+	<string>Выберите, оставить или удалить списки этой группы и их напоминания. При удалении списков общие списки внутри этой группы будут также удалены со всех Ваших устройств. Чтобы вновь присоединиться к группе, нажмите ссылки в приглашении.</string>
+	<key>Choose whether to keep or delete this group’s lists and their reminders. If you delete the lists, other people will no longer have access to lists you've shared.  To rejoin lists shared with you, click the links you were invited with.</key>
+	<string>Выберите, оставить или удалить списки этой группы и их напоминания. При удалении списков у других людей больше не будет доступа к спискам, которыми Вы поделились. Чтобы вновь присоединиться к общим спискам, нажмите ссылки в приглашении.</string>
+	<key>Choose whether to keep or delete this group’s lists and their reminders. If you delete the lists, other people will no longer have access to shared lists in this group, and they will be deleted from all of their devices.</key>
+	<string>Выберите, оставить или удалить списки этой группы и их напоминания. При удалении списков у других людей больше не будет доступа к общим спискам в этой группе. Эти списки будут удалены со всех их устройств.</string>
+	<key>Circle</key>
+	<string>Кружок</string>
+	<key>Clear</key>
+	<string>Очистить</string>
+	<key>Clear Flag</key>
+	<string>Снять флажок</string>
+	<key>Collapse Subtasks</key>
+	<string>Свернуть подпункты</string>
+	<key>Collapsed</key>
+	<string>Свернуто</string>
+	<key>Color selection</key>
+	<string>Выбор цвета</string>
+	<key>Complete</key>
+	<string>Завершить</string>
+	<key>Complete Reminder?</key>
+	<string>Завершить напоминание?</string>
+	<key>Completed</key>
+	<string>Завершено</string>
+	<key>Completed Tasks</key>
+	<string>Завершенные задачи</string>
+	<key>Completion Change</key>
+	<string>изменение статуса</string>
+	<key>Computer</key>
+	<string>Компьютер</string>
+	<key>Continue</key>
+	<string>Продолжить</string>
+	<key>Couldn’t Share List</key>
+	<string>Не удалось поделиться списком</string>
+	<key>Couple</key>
+	<string>Пара</string>
+	<key>Create</key>
+	<string>Создать</string>
+	<key>Credit card</key>
+	<string>Кредитная карта</string>
+	<key>Current Location</key>
+	<string>Текущая геопозиция</string>
+	<key>Custom</key>
+	<string>Настройка</string>
+	<key>Customize info and appearance</key>
+	<string>Изменение внешнего вида и данных</string>
+	<key>Custom…</key>
+	<string>Настроить…</string>
+	<key>Cut</key>
+	<string>Вырезать</string>
+	<key>Daily</key>
+	<string>По дням</string>
+	<key>Days</key>
+	<string>Дни</string>
+	<key>Days of Week</key>
+	<string>Дни недели</string>
+	<key>Decline</key>
+	<string>Отклонить</string>
+	<key>Declined</key>
+	<string>Отклонено</string>
+	<key>Default List</key>
+	<string>Список по умолчанию</string>
+	<key>Delete</key>
+	<string>Удалить</string>
+	<key>Delete Group Only</key>
+	<string>Удалить только группу</string>
+	<key>Delete Group and Lists</key>
+	<string>Удалить группу и списки</string>
+	<key>Delete List</key>
+	<string>Удалить список</string>
+	<key>Delete Reminder</key>
+	<string>удаление напоминания</string>
+	<key>Delete Reminder?</key>
+	<string>Удалить напоминание?</string>
+	<key>Delete group</key>
+	<string>удаление группы</string>
+	<key>Delete “%@”?</key>
+	<string>Удалить «%@»?</string>
+	<key>Details</key>
+	<string>Подробнее</string>
+	<key>Devices that can’t be upgraded:</key>
+	<string>Устройства, которые нельзя обновить:</string>
+	<key>Diamond shape</key>
+	<string>Ромб</string>
+	<key>Discard Changes</key>
+	<string>Отменить изменения</string>
+	<key>Distance</key>
+	<string>Расстояние</string>
+	<key>Done</key>
+	<string>Готово</string>
+	<key>Double tap and hold, then drag to reorder items</key>
+	<string>Дважды коснитесь и удерживайте, затем перетяните элементы в нужном порядке</string>
+	<key>Double tap to add a photo or to scan a document to attach to this reminder</key>
+	<string>Коснитесь дважды, чтобы добавить фото или отсканировать документ для вложения в это напоминание</string>
+	<key>Double tap to add reminder to default list</key>
+	<string>Коснитесь дважды, чтобы добавить напоминание в список по умолчанию</string>
+	<key>Double tap to add this list to group</key>
+	<string>Коснитесь дважды, чтобы добавить этот список в группу</string>
+	<key>Double tap to alert at a date or time</key>
+	<string>Коснитесь дважды, чтобы задать дату или время уведомления</string>
+	<key>Double tap to alert when arriving or leaving a location, or getting into a car</key>
+	<string>Коснитесь дважды, чтобы получать уведомление по прибытии в нужное место или убытии из него либо при посадке в автомобиль</string>
+	<key>Double tap to close date picker</key>
+	<string>Коснитесь дважды, чтобы закрыть календарик выбора даты</string>
+	<key>Double tap to close options</key>
+	<string>Коснитесь дважды, чтобы закрыть окно параметров</string>
+	<key>Double tap to collapse.</key>
+	<string>Коснитесь дважды, чтобы свернуть.</string>
+	<key>Double tap to create a new reminder</key>
+	<string>Коснитесь дважды, чтобы создать напоминание</string>
+	<key>Double tap to delete group</key>
+	<string>Коснитесь дважды, чтобы удалить группу</string>
+	<key>Double tap to delete list</key>
+	<string>Коснитесь дважды, чтобы удалить список</string>
+	<key>Double tap to delete reminder</key>
+	<string>Коснитесь дважды, чтобы удалить напоминание</string>
+	<key>Double tap to expand.</key>
+	<string>Коснитесь дважды, чтобы развернуть.</string>
+	<key>Double tap to mark as completed</key>
+	<string>Коснитесь дважды, чтобы отметить как завершенное</string>
+	<key>Double tap to mark as incomplete</key>
+	<string>Коснитесь дважды, чтобы отметить как незавершенное</string>
+	<key>Double tap to mark or unmark as flagged</key>
+	<string>Коснитесь дважды, чтобы поставить или снять флажок</string>
+	<key>Double tap to open date picker</key>
+	<string>Коснитесь дважды, чтобы открыть календарик выбора даты</string>
+	<key>Double tap to remove this list from group</key>
+	<string>Коснитесь дважды, чтобы удалить этот список из группы</string>
+	<key>Double tap to view list.</key>
+	<string>Коснитесь дважды, чтобы просмотреть список.</string>
+	<key>Drawing compass</key>
+	<string>Циркуль</string>
+	<key>Drop After Item</key>
+	<string>Вставить после объекта</string>
+	<key>Drop Before Item</key>
+	<string>Вставить перед объектом</string>
+	<key>Drop Onto Item. This will create a subtask</key>
+	<string>Поместить поверх объекта. В результате этого действия будет создан подпункт</string>
+	<key>Due Date Change</key>
+	<string>изменение срока</string>
+	<key>EEE</key>
+	<string>EEE</string>
+	<key>EEE MMM d</key>
+	<string>EEE MMM d</string>
+	<key>EEE, MMM d, y</key>
+	<string>EEE, MMM d, y</string>
+	<key>EEEEMMMdy</key>
+	<string>EEEEMMMdy</string>
+	<key>EEEEMMMdyjmma</key>
+	<string>EEEEMMMdyjmma</string>
+	<key>EEEMdyy</key>
+	<string>EEEMdyy</string>
+	<key>EEEMdyyjmma</key>
+	<string>EEEMdyyjmma</string>
+	<key>Each</key>
+	<string>Кажд.:</string>
+	<key>Easy Organizing</key>
+	<string>Поддерживайте порядок</string>
+	<key>Edit Details</key>
+	<string>Редактировать подробную информацию</string>
+	<key>Edit Reminder</key>
+	<string>редактирование напоминания</string>
+	<key>Edit Time</key>
+	<string>Изменить время</string>
+	<key>Edit Title</key>
+	<string>Изменить заголовок</string>
+	<key>End Repeat</key>
+	<string>Конец повтора</string>
+	<key>End Repeat Date</key>
+	<string>Дата окончания</string>
+	<key>End Time %@ hours</key>
+	<string>%@ ч</string>
+	<key>End Time 1 hour</key>
+	<string>1 час</string>
+	<key>End time 30 minutes</key>
+	<string>30 мин</string>
+	<key>Enter Detail</key>
+	<string>Введите подробные данные</string>
+	<key>Enter this header cell to upgrade this account</key>
+	<string>Введите этот заголовок, чтобы обновить эту учетную запись</string>
+	<key>Evening</key>
+	<string>Вечером</string>
+	<key>Every Day</key>
+	<string>Каждый день</string>
+	<key>Every Month</key>
+	<string>Каждый месяц</string>
+	<key>Every Week</key>
+	<string>Каждую неделю</string>
+	<key>Every Year</key>
+	<string>Каждый год</string>
+	<key>Expand Subtasks</key>
+	<string>Развернуть подпункты</string>
+	<key>Expanded</key>
+	<string>Развернуто</string>
+	<key>Failed</key>
+	<string>Сбой</string>
+	<key>Family</key>
+	<string>Семья</string>
+	<key>Fewer options shown</key>
+	<string>Показано меньше параметров</string>
+	<key>Fire</key>
+	<string>Пламя</string>
+	<key>Fish</key>
+	<string>Рыба</string>
+	<key>Flag</key>
+	<string>Установить флажок</string>
+	<key>Flagged</key>
+	<string>С флажком</string>
+	<key>Flagged Change</key>
+	<string>изменение статуса «с флажком»</string>
+	<key>Football</key>
+	<string>Американский футбол</string>
+	<key>Fork and knife</key>
+	<string>Вилка и нож</string>
+	<key>Found on Servers</key>
+	<string>Найдено на сервере</string>
+	<key>Free weight</key>
+	<string>Гантель</string>
+	<key>Frequency</key>
+	<string>Частота</string>
+	<key>Game controller</key>
+	<string>Игровой пульт</string>
+	<key>Getting in Car</key>
+	<string>При посадке в машину</string>
+	<key>Getting in the car</key>
+	<string>Посадка в автомобиль</string>
+	<key>Getting out of Car</key>
+	<string>При выходе из машины</string>
+	<key>Getting out of the car</key>
+	<string>Выход из автомобиля</string>
+	<key>Gift</key>
+	<string>Подарок</string>
+	<key>Go to Smart List: All Reminders</key>
+	<string>Перейти к смарт-списку: «Все напоминания»</string>
+	<key>Go to Smart List: Flagged</key>
+	<string>Перейти к смарт-списку: «С флажком»</string>
+	<key>Go to Smart List: Scheduled</key>
+	<string>Перейти к смарт-списку: «Запланировано»</string>
+	<key>Go to Smart List: Today</key>
+	<string>Перейти к смарт-списку: «Сегодня»</string>
+	<key>Graduate cap</key>
+	<string>Шапочка выпускника</string>
+	<key>Gray</key>
+	<string>Серый</string>
+	<key>Green</key>
+	<string>Зеленый</string>
+	<key>Group</key>
+	<string>Группа</string>
+	<key>Group Info</key>
+	<string>Свойства группы</string>
+	<key>Has attachments</key>
+	<string>Содержит вложения</string>
+	<key>Has notes</key>
+	<string>Содержит заметки</string>
+	<key>Heading</key>
+	<string>Заголовок</string>
+	<key>Heart</key>
+	<string>Сердце</string>
+	<key>Hide</key>
+	<string>Скрыть</string>
+	<key>Hide %d Items</key>
+	<string>Скрыть объекты (%d шт.)</string>
+	<key>Hide Completed</key>
+	<string>Скрыть завершенные</string>
+	<key>High</key>
+	<string>Высокий</string>
+	<key>High priority</key>
+	<string>Высокий приоритет</string>
+	<key>Hourly</key>
+	<string>По часам</string>
+	<key>Hours</key>
+	<string>Часы</string>
+	<key>House</key>
+	<string>Дом</string>
+	<key>INCLUDE</key>
+	<string>ВКЛЮЧАТЬ</string>
+	<key>Icon selection</key>
+	<string>Выбор значка</string>
+	<key>If you delete this shared list, it will be deleted from all of your devices.  To rejoin this shared list, click the link you were invited with.</key>
+	<string>Если удалить этот общий список, он будет удален со всех Ваших устройств. Чтобы снова присоединиться к этому общему списку, нажмите ссылку в приглашении.</string>
+	<key>If you delete this shared list, it will be deleted from all of your devices. To rejoin this shared list, click the link you were invited with.</key>
+	<string>Если удалить этот общий список, он будет удален со всех Ваших устройств. Чтобы снова присоединиться к этому общему списку, нажмите ссылку в приглашении.</string>
+	<key>If you delete this shared list, other people will no longer have access to it and it will be deleted from all of their devices.</key>
+	<string>Если удалить этот общий список, он будет удален с устройств других пользователей и станет недоступен.</string>
+	<key>Image</key>
+	<string>Изображение</string>
+	<key>Important:</key>
+	<string>Внимание!</string>
+	<key>Important: Your Mac computers can’t be upgraded until macOS Catalina is released.</key>
+	<string>Внимание! Операционная система на Вашем Mac не может быть обновлена до выхода macOS Catalina.</string>
+	<key>In “%@”</key>
+	<string>В списке «%@»</string>
+	<key>Include</key>
+	<string>Включить</string>
+	<key>Incomplete</key>
+	<string>Не завершено</string>
+	<key>Incomplete Tasks</key>
+	<string>Незавершенные задачи</string>
+	<key>Indent</key>
+	<string>Отступ</string>
+	<key>Indent %d Reminders</key>
+	<string>Увеличить отступ для напоминаний (%d)</string>
+	<key>Indigo</key>
+	<string>Индиго</string>
+	<key>I’ve upgraded to the new Reminders app.
+
+To use the new features and collaborate on shared reminder lists, upgrade to the new Reminders app, using iOS 13 or macOS Catalina.</key>
+	<string>Я уже пользуюсь обновленным приложением «Напоминания».
+
+Чтобы пользоваться новыми функциями и общими списками напоминаний, обновите приложение «Напоминания». Для этого установите iOS 13 или macOS Catalina.</string>
+	<key>Join “%@”?</key>
+	<string>Использовать календарь «%@»?</string>
+	<key>Just type, talk to Siri, or tap the new toolbar to create reminders. Siri also suggests reminders found in Messages.</key>
+	<string>Чтобы создать напоминание, просто наберите текст, попросите Siri или коснитесь новой панели инструментов. Siri также предлагает напоминания, найденные в Сообщениях.</string>
+	<key>Keep Lists</key>
+	<string>Сохранить списки</string>
+	<key>Large Thumbnails</key>
+	<string>Крупные миниатюры</string>
+	<key>Leaf</key>
+	<string>Листик</string>
+	<key>Learn More…</key>
+	<string>Подробнее…</string>
+	<key>Leave at same place</key>
+	<string>Оставить в том же месте</string>
+	<key>Leaving</key>
+	<string>Убытие</string>
+	<key>Leaving: %@</key>
+	<string>Убытие: %@</string>
+	<key>Light Blue</key>
+	<string>Светло‑голубой</string>
+	<key>List</key>
+	<string>Список</string>
+	<key>List Change</key>
+	<string>изменение списка</string>
+	<key>List added to group</key>
+	<string>Список добавлен в группу</string>
+	<key>List removed from group</key>
+	<string>Список удален из группы</string>
+	<key>Lists</key>
+	<string>Списки</string>
+	<key>Lists from multiple accounts selected</key>
+	<string>Выбраны списки из нескольких учетных записей</string>
+	<key>Locating…</key>
+	<string>Поиск…</string>
+	<key>Location</key>
+	<string>Геопозиция</string>
+	<key>Location Change</key>
+	<string>изменение геопозиции</string>
+	<key>Location pin</key>
+	<string>Точка на карте</string>
+	<key>Low</key>
+	<string>Низкий</string>
+	<key>Low priority</key>
+	<string>Низкий приоритет</string>
+	<key>MMM d</key>
+	<string>d MMM</string>
+	<key>MMM d y</key>
+	<string>dd MMM y</string>
+	<key>MORE LISTS</key>
+	<string>ЕЩЕ СПИСКИ</string>
+	<key>Make Subtask</key>
+	<string>Сделать подпунктом</string>
+	<key>Mark as Completed</key>
+	<string>Отметить как завершенное</string>
+	<key>Mark as Incomplete</key>
+	<string>Отметить как незавершенное</string>
+	<key>Mark as completed</key>
+	<string>Отметить как завершенное</string>
+	<key>Mark as incomplete</key>
+	<string>Отметить как незавершенное</string>
+	<key>Medium</key>
+	<string>Средний</string>
+	<key>Medium priority</key>
+	<string>Средний приоритет</string>
+	<key>Messaging: %@</key>
+	<string>При отправке сообщения пользователю %@</string>
+	<key>Monthly</key>
+	<string>По месяцам</string>
+	<key>Months</key>
+	<string>Месяцы</string>
+	<key>Moon</key>
+	<string>Луна</string>
+	<key>More</key>
+	<string>Еще</string>
+	<key>More options shown</key>
+	<string>Показано больше параметров</string>
+	<key>Morning</key>
+	<string>Утром</string>
+	<key>Move %@</key>
+	<string>перемещение «%@»</string>
+	<key>Move Down</key>
+	<string>Переместить ниже</string>
+	<key>Move Reminders</key>
+	<string>перемещение напоминаний</string>
+	<key>Move To Bottom</key>
+	<string>Переместить в конец списка</string>
+	<key>Move To Top</key>
+	<string>Переместить в начало списка</string>
+	<key>Move To…</key>
+	<string>Переместить в…</string>
+	<key>Move Up</key>
+	<string>Переместить выше</string>
+	<key>Move above %@</key>
+	<string>Поместить над пунктом «%@»</string>
+	<key>Move below %@</key>
+	<string>Поместить под пунктом «%@»</string>
+	<key>Move inside %@</key>
+	<string>Переместить внутрь пункта «%@»</string>
+	<key>Move inside %@, above %@</key>
+	<string>Переместить внутрь пункта «%1$@», перед пунктом «%2$@»</string>
+	<key>Move inside %@, below %@</key>
+	<string>Переместить внутрь пункта «%1$@», после пункта «%2$@»</string>
+	<key>Move these reminders to a new list</key>
+	<string>Переместить эти напоминания в новый список</string>
+	<key>Move to Group</key>
+	<string>Переместить в группу</string>
+	<key>Moved above %@</key>
+	<string>Помещено над пунктом «%@»</string>
+	<key>Moved below %@</key>
+	<string>Помещено под пунктом «%@»</string>
+	<key>Music</key>
+	<string>Музыка</string>
+	<key>My Lists</key>
+	<string>Мои списки</string>
+	<key>Name &amp; Appearance</key>
+	<string>Название и оформление</string>
+	<key>Never</key>
+	<string>Никогда</string>
+	<key>New Features Require an Upgrade</key>
+	<string>Для новых функций требуется обновление</string>
+	<key>New Group</key>
+	<string>Новая группа</string>
+	<key>New List</key>
+	<string>Новый список</string>
+	<key>New Reminder</key>
+	<string>Новое напоминание</string>
+	<key>New alarm date: %@</key>
+	<string>Новая дата уведомления: %@</string>
+	<key>New group</key>
+	<string>Новая группа</string>
+	<key>New reminder</key>
+	<string>Новое напоминание</string>
+	<key>New reminder with link</key>
+	<string>Новое напоминание со ссылкой</string>
+	<key>New reminder with photo</key>
+	<string>Новое напоминание с фото</string>
+	<key>Next Weekend</key>
+	<string>Следующие выходные</string>
+	<key>Night</key>
+	<string>Ночью</string>
+	<key>No Default List</key>
+	<string>Нет списка по умолчанию</string>
+	<key>No Groups Available</key>
+	<string>Нет доступных групп</string>
+	<key>No Reminders</key>
+	<string>Напоминаний нет</string>
+	<key>No Reminders Due</key>
+	<string>Дел нет</string>
+	<key>No Upcoming Reminders</key>
+	<string>Нет предстоящих напоминаний</string>
+	<key>None</key>
+	<string>Не выбран</string>
+	<key>Noon</key>
+	<string>12:00</string>
+	<key>Notes</key>
+	<string>Заметки</string>
+	<key>Notes Change</key>
+	<string>изменение заметок</string>
+	<key>OK</key>
+	<string>ОК</string>
+	<key>Off</key>
+	<string>Выключено</string>
+	<key>On</key>
+	<string>Включено</string>
+	<key>On Date</key>
+	<string>В дату</string>
+	<key>On a Day</key>
+	<string>В день</string>
+	<key>On the…</key>
+	<string>В след. дни…</string>
+	<key>One or more lists are shared.  If you delete these shared lists, other people will no longer have access, and they will be deleted from all of their devices.</key>
+	<string>К одному или нескольким спискам открыт общий доступ. Если удалить эти общие списки, доступ для других людей будет закрыт. Данные списки будут удалены со всех устройств этих людей.</string>
+	<key>One or more lists are shared.  If you delete this shared list, it will be deleted from all of your devices.  To rejoin this shared list, click the link you were invited with.</key>
+	<string>К одному или нескольким спискам открыт общий доступ. Если удалить этот общий список, он будет удален со всех Ваших устройств. Чтобы снова присоединиться к этому общему списку, нажмите ссылку в приглашении.</string>
+	<key>Only people that %@ invites can make changes.</key>
+	<string>Только участники, которых пригласил(а) %@, могут вносить изменения.</string>
+	<key>Only people you invite can make changes.</key>
+	<string>Только участники, которых пригласили Вы, могут вносить изменения.</string>
+	<key>Open</key>
+	<string>Открыта</string>
+	<key>Open Link</key>
+	<string>Открыть ссылку</string>
+	<key>Open With Preview</key>
+	<string>Открыть в приложении «Просмотр»</string>
+	<key>Options</key>
+	<string>Параметры</string>
+	<key>Orange</key>
+	<string>Оранжевый</string>
+	<key>Outdent</key>
+	<string>Выступ</string>
+	<key>Outdent %d Reminders</key>
+	<string>Уменьшить отступ для напоминаний (%d)</string>
+	<key>Overdue</key>
+	<string>Просрочено</string>
+	<key>Overdue Tasks</key>
+	<string>Просроченные задачи</string>
+	<key>Owner</key>
+	<string>Владелец</string>
+	<key>Paw</key>
+	<string>Лапа</string>
+	<key>Pending</key>
+	<string>Ожидание ответа</string>
+	<key>Person</key>
+	<string>Человек</string>
+	<key>Person Change</key>
+	<string>изменение пользователя</string>
+	<key>Photo Library</key>
+	<string>Медиатека</string>
+	<key>Photos</key>
+	<string>Фотографии</string>
+	<key>Pills and tablets</key>
+	<string>Таблетки</string>
+	<key>Pink</key>
+	<string>Розовый</string>
+	<key>Preferences</key>
+	<string>Настройки</string>
+	<key>Press firmly to create a new reminder.</key>
+	<string>Сильно нажмите, чтобы создать новое напоминание.</string>
+	<key>Press this button to hide completed reminders</key>
+	<string>Нажмите эту кнопку, чтобы скрыть завершенные напоминания</string>
+	<key>Press this button to show completed reminders</key>
+	<string>Нажмите эту кнопку, чтобы показать завершенные напоминания</string>
+	<key>Priority</key>
+	<string>Приоритет</string>
+	<key>Priority Change</key>
+	<string>изменение приоритета</string>
+	<key>Purple</key>
+	<string>Лиловый</string>
+	<key>Quick Creation</key>
+	<string>Создавайте легко</string>
+	<key>Quick Look</key>
+	<string>Быстрый просмотр</string>
+	<key>Quick Look Image</key>
+	<string>Быстрый просмотр изображения</string>
+	<key>Quick Look Website</key>
+	<string>Быстрый просмотр веб-сайта</string>
+	<key>Quick bar</key>
+	<string>Панель быстрого доступа</string>
+	<key>Red</key>
+	<string>Красный</string>
+	<key>Remind me at a location</key>
+	<string>Напомнить по месту</string>
+	<key>Remind me at a time</key>
+	<string>Напомнить по времени</string>
+	<key>Remind me on a day</key>
+	<string>Напомнить в день</string>
+	<key>Remind me when messaging</key>
+	<string>Напомнить при отправке сообщения</string>
+	<key>Reminder</key>
+	<string>Напоминание</string>
+	<key>Reminder lists</key>
+	<string>Списки напоминаний</string>
+	<key>Reminder radius</key>
+	<string>Радиус напоминания</string>
+	<key>Reminder with Image</key>
+	<string>Напоминание с изображением</string>
+	<key>Reminders</key>
+	<string>Напоминания</string>
+	<key>Reminders must be upgraded.</key>
+	<string>Приложение «Напоминания» необходимо обновить.</string>
+	<key>Remove %@</key>
+	<string>удаление «%@»</string>
+	<key>Remove Attachments</key>
+	<string>удаление вложенных файлов</string>
+	<key>Remove End Repeat</key>
+	<string>удаление конца повторения</string>
+	<key>Remove Subtask</key>
+	<string>Удалить подпункт</string>
+	<key>Rename Group</key>
+	<string>переименование группы</string>
+	<key>Rename List</key>
+	<string>переименование списка</string>
+	<key>Rename Reminder</key>
+	<string>переименование напоминания</string>
+	<key>Repeat</key>
+	<string>Повтор</string>
+	<key>Repeat Forever</key>
+	<string>Повторять бессрочно</string>
+	<key>Results for “%@”</key>
+	<string>Результаты поиска «%@»</string>
+	<key>Rose</key>
+	<string>Темно-розовый</string>
+	<key>Ruler and pencil</key>
+	<string>Линейка и карандаш</string>
+	<key>Running person</key>
+	<string>Бегущий человек</string>
+	<key>Save Image…</key>
+	<string>Сохранить изображение…</string>
+	<key>Scan Document</key>
+	<string>Отсканировать документ</string>
+	<key>Scheduled</key>
+	<string>Запланировано</string>
+	<key>Scissors</key>
+	<string>Ножницы</string>
+	<key>Search</key>
+	<string>Найти</string>
+	<key>Search or Enter Address</key>
+	<string>Поиск или ввод адреса</string>
+	<key>Select Reminders…</key>
+	<string>Выбрать напоминания…</string>
+	<key>Select a List</key>
+	<string>Выберите список</string>
+	<key>Selected</key>
+	<string>Выбрано</string>
+	<key>Selecting this option will show the reminder notification when chatting with a person in Messages.</key>
+	<string>Если выбрать этот параметр, то уведомление для этого напоминания появится при общении с этом человеком в приложении «Сообщения».</string>
+	<key>Set a time to show a notification when there are all-day reminders (with no specified time).</key>
+	<string>Установите время, чтобы показать уведомление при наличии напоминаний на весь день (без указанного времени).</string>
+	<key>Settings</key>
+	<string>Настройки</string>
+	<key>Share with…</key>
+	<string>Поделиться…</string>
+	<key>Shared</key>
+	<string>Общие</string>
+	<key>Shared list collaboration requires the following participants to
+upgrade to the latest Reminders app.</key>
+	<string>Для использования общих списков перечисленные участники должны обновить свое приложение «Напоминания».</string>
+	<key>Shared list collaboration requires the following participants to upgrade to the latest Reminders app.</key>
+	<string>Для использования общих списков перечисленные участники должны обновить свое приложение «Напоминания».</string>
+	<key>Shared with</key>
+	<string>Общий с:</string>
+	<key>Shared with %@</key>
+	<string>Общий с: %@</string>
+	<key>Shared with %d people</key>
+	<string>Общий с %d пользов.</string>
+	<key>Shopping bag</key>
+	<string>Сумка для покупок</string>
+	<key>Shopping basket</key>
+	<string>Корзинка для покупок</string>
+	<key>Shopping cart</key>
+	<string>Тележка для покупок</string>
+	<key>Show</key>
+	<string>Показать</string>
+	<key>Show %d Items</key>
+	<string>Показать объекты (%d шт.)</string>
+	<key>Show Completed</key>
+	<string>Показать завершенные</string>
+	<key>Show Info</key>
+	<string>Показать свойства</string>
+	<key>Show detail</key>
+	<string>Подробнее</string>
+	<key>Siri Found in Apps</key>
+	<string>Найдено Siri в приложениях</string>
+	<key>Siri Suggestions</key>
+	<string>Предложения Siri</string>
+	<key>Small Thumbnails</key>
+	<string>Мелкие миниатюры</string>
+	<key>Smart lists</key>
+	<string>Смарт-списки</string>
+	<key>Snowflake</key>
+	<string>Снежинка</string>
+	<key>Soccer ball</key>
+	<string>Футбольный мяч</string>
+	<key>Someone</key>
+	<string>Кто-то</string>
+	<key>Square</key>
+	<string>Квадрат</string>
+	<key>Star</key>
+	<string>Звезда</string>
+	<key>Stethoscope</key>
+	<string>Стетоскоп</string>
+	<key>Stop Sharing</key>
+	<string>Закрыть доступ</string>
+	<key>Subtask</key>
+	<string>Подпункт</string>
+	<key>Subtasks</key>
+	<string>Подпункты</string>
+	<key>Suggested Dates</key>
+	<string>Предложенные даты</string>
+	<key>Suggestions</key>
+	<string>Предложения</string>
+	<key>Suitcase</key>
+	<string>Чемодан</string>
+	<key>Sun</key>
+	<string>Солнце</string>
+	<key>Swipe up or down to select Show Details action</key>
+	<string>Смахните вверх или вниз, чтобы выбрать действие «Подробнее»</string>
+	<key>TV</key>
+	<string>Телевизор</string>
+	<key>Take Photo</key>
+	<string>Сделать снимок</string>
+	<key>Teddy bear</key>
+	<string>Плюшевый мишка</string>
+	<key>Tennis racket</key>
+	<string>Теннисная ракетка</string>
+	<key>Text suggestions available</key>
+	<string>Доступны текстовые предложения</string>
+	<key>The contact doesn’t have any phone or email address</key>
+	<string>У этого контакта нет телефона или адреса e‑mail</string>
+	<key>There was a problem sharing the list. Please try again.</key>
+	<string>При предоставлении общего доступа к этому списку возникла проблема. Повторите попытку.</string>
+	<key>There’s no default list</key>
+	<string>Список по умолчанию отсутсвует</string>
+	<key>This Weekend</key>
+	<string>На этих выходных</string>
+	<key>This reminder has subtasks, which will also be completed.</key>
+	<string>У этого напоминания есть подпункты, которые также будут завершены.</string>
+	<key>This reminder has subtasks, which will also be deleted.</key>
+	<string>У этого напоминания есть подпункты, которые также будут удалены.</string>
+	<key>This will create a new group</key>
+	<string>Будет создана новая группа</string>
+	<key>This will delete all of this list’s reminders. If you’ve shared this list, other people will no longer have access.</key>
+	<string>При этом будут удалены все напоминания этого списка. Если Вы уже открыли доступ к этому списку, другие пользователи больше не смогут иметь доступ к нему.</string>
+	<key>This will delete all reminders in these lists.</key>
+	<string>Данное действие приведет к удалению всех напоминаний в этих списках.</string>
+	<key>This will delete all reminders in this list.</key>
+	<string>Данное действие приведет к удалению всех напоминаний в этом списке.</string>
+	<key>Time</key>
+	<string>Время</string>
+	<key>Time Picker</key>
+	<string>Инструмент выбора времени</string>
+	<key>Title</key>
+	<string>Название</string>
+	<key>To access your upgraded iCloud reminders on the following devices,
+they need to be upgraded to the latest OS.</key>
+	<string>Для доступа к обновленным напоминаниям iCloud на перечисленных устройствах необходимо установить новейшую версию ОС.</string>
+	<key>To access your upgraded iCloud reminders on the following devices, they need to be upgraded to the latest OS.</key>
+	<string>Для доступа к обновленным напоминаниям iCloud на перечисленных устройствах необходимо установить новейшую версию ОС.</string>
+	<key>To access your upgraded iCloud reminders, they need to be upgraded to the latest OS.
+
+Shared list collaboration requires participants to upgrade to the latest Reminders app.</key>
+	<string>Для доступа к обновленным напоминаниям iCloud необходимо установить на них новейшую версию ОС.
+
+Для использования общих списков все участники должны обновить свое приложение «Напоминания».</string>
+	<key>To add images to Reminders, you need an upgraded Reminders iCloud account</key>
+	<string>Добавлять изображения в напоминания можно только в обновленной учетной записи Напоминаний в iCloud</string>
+	<key>To add images to Reminders, you need an upgraded Reminders iCloud account.</key>
+	<string>Добавлять изображения в напоминания можно только в обновленной учетной записи Напоминаний в iCloud.</string>
+	<key>To add to default list, press Control-Option-Space.</key>
+	<string>Для добавления в список по умолчанию нажмите клавиши Control-Option-пробел.</string>
+	<key>To begin editing, press Control-Option-Space.</key>
+	<string>Чтобы начать редактирование, нажмите клавиши Control-Option-пробел.</string>
+	<key>To create reminders in this list, go to Preferences and choose a default list.</key>
+	<string>Для создания напоминаний в этом списке перейдите в Настройки и выберите список по умполчанию.</string>
+	<key>To mark as completed, press Control-Option-Space.</key>
+	<string>Чтобы обозначить как завершенное, нажмите клавиши Control-Option-пробел.</string>
+	<key>To mark as incomplete, press Control-Option-Space.</key>
+	<string>Чтобы обозначить как незавершенное, нажмите клавиши Control-Option-пробел.</string>
+	<key>To:</key>
+	<string>Кому:</string>
+	<key>Today</key>
+	<string>Сегодня</string>
+	<key>Today complete</key>
+	<string>Сегодня завершено</string>
+	<key>Tomorrow</key>
+	<string>Завтра</string>
+	<key>Train</key>
+	<string>Поезд</string>
+	<key>Triangle</key>
+	<string>Треугольник</string>
+	<key>UNLOCK TO VIEW</key>
+	<string>РАЗБЛОКИРУЙТЕ</string>
+	<key>UPGRADE</key>
+	<string>ОБНОВИТЬ</string>
+	<key>URL</key>
+	<string>URL:</string>
+	<key>URL Change</key>
+	<string>изменение URL</string>
+	<key>Unavailable</key>
+	<string>Недоступно</string>
+	<key>Uncheck Reminder</key>
+	<string>Снять отметку с напоминания</string>
+	<key>Unflag</key>
+	<string>Снять флажок</string>
+	<key>Unlock to view</key>
+	<string>Разблокировать</string>
+	<key>Unnamed location</key>
+	<string>Геопозиция без названия</string>
+	<key>Unscheduled</key>
+	<string>Не назначено</string>
+	<key>Untitled</key>
+	<string>Без названия</string>
+	<key>Update End Repeat</key>
+	<string>обновление конца повторения</string>
+	<key>Update End Repeat Date</key>
+	<string>обновление даты конца повторения</string>
+	<key>Update End Repeat Occurrences Count</key>
+	<string>обновление счетчика конца повторения</string>
+	<key>Upgrade</key>
+	<string>Обновить</string>
+	<key>Upgrade Anyway</key>
+	<string>Обновить</string>
+	<key>Upgrade Available</key>
+	<string>Доступно обновление</string>
+	<key>Upgrade Later</key>
+	<string>Обновить позже</string>
+	<key>Upgrade Now</key>
+	<string>Обновить сейчас</string>
+	<key>Upgrade Your Reminders</key>
+	<string>Обновите свое приложение «Напоминания»</string>
+	<key>Upgrade to iCloud</key>
+	<string>Перейдите в iCloud</string>
+	<key>Upgraded</key>
+	<string>Обновлено</string>
+	<key>Upgrading Shared Reminder Lists</key>
+	<string>Обновление общих списков напоминаний</string>
+	<key>Upgrading…</key>
+	<string>Обновление…</string>
+	<key>Use automatic smart lists like Today and Flagged, or organize by grouping lists or reminders.</key>
+	<string>Можно использовать автоматические смарт-списки «С флажком» и «Сегодня», а также группировать отдельные напоминания и целые списки.</string>
+	<key>Use the Actions menu for customizing its appearance</key>
+	<string>Используйте меню «Действия» для изменения оформления</string>
+	<key>Use the Actions rotor to edit the title</key>
+	<string>Воспользуйтесь ротором действий для изменения заголовка</string>
+	<key>Use the Actions rotor to expand subtasks or edit the title</key>
+	<string>Воспользуйтесь ротором действий для раскрытия подпунктов или изменения заголовка</string>
+	<key>Use the Actions rotor to show details</key>
+	<string>Чтобы увидеть подробности, используйте ротор действий</string>
+	<key>Use the Actions rotor to upgrade this account.</key>
+	<string>Воспользуйтесь ротором действий, чтобы обновить эту учетную запись.</string>
+	<key>Use the actions rotor to move list</key>
+	<string>Чтобы переместить список, используйте ротор действий</string>
+	<key>Use the calendar to pick a date</key>
+	<string>Выберите дату в календаре</string>
+	<key>Vehicle</key>
+	<string>Транспортное средство</string>
+	<key>View Participants</key>
+	<string>Просмотреть участников</string>
+	<key>Wallet</key>
+	<string>Бумажник</string>
+	<key>Water drop</key>
+	<string>Капля воды</string>
+	<key>Weekly</key>
+	<string>По неделям</string>
+	<key>Weeks</key>
+	<string>Недели</string>
+	<key>Welcome to
+Reminders</key>
+	<string>Встречайте
+Напоминания!</string>
+	<key>When Messaging a Person</key>
+	<string>При отправке сообщения пользователю</string>
+	<key>When connected to any paired car</key>
+	<string>При подключении к любому автомобилю, с которым создана пара</string>
+	<key>When disconnected from any paired car</key>
+	<string>При отключении от любого автомобиля, с которым создана пара</string>
+	<key>Wine glass</key>
+	<string>Бокал вина</string>
+	<key>Wrench and screwdriver</key>
+	<string>Отвертка и гаечный ключ</string>
+	<key>Yearly</key>
+	<string>По годам</string>
+	<key>Years</key>
+	<string>Годы</string>
+	<key>Yellow</key>
+	<string>Желтый</string>
+	<key>Yesterday</key>
+	<string>Вчера</string>
+	<key>You’re Nearby</key>
+	<string>Вы рядом</string>
+	<key>day</key>
+	<string>день</string>
+	<key>days</key>
+	<string>дн</string>
+	<key>end repeat</key>
+	<string>Конец повтора:</string>
+	<key>feet</key>
+	<string>футы</string>
+	<key>fifth</key>
+	<string>пят.</string>
+	<key>first</key>
+	<string>перв.</string>
+	<key>fourth</key>
+	<string>четверт.</string>
+	<key>hour</key>
+	<string>ч</string>
+	<key>hours</key>
+	<string>ч</string>
+	<key>images</key>
+	<string>Изображения:</string>
+	<key>last</key>
+	<string>последн.</string>
+	<key>meters</key>
+	<string>метры</string>
+	<key>month</key>
+	<string>мес</string>
+	<key>months</key>
+	<string>мес</string>
+	<key>priority</key>
+	<string>приоритет</string>
+	<key>remind me</key>
+	<string>Напомнить:</string>
+	<key>repeat</key>
+	<string>повтор</string>
+	<key>second</key>
+	<string>втор.</string>
+	<key>the owner</key>
+	<string>владелец</string>
+	<key>third</key>
+	<string>трет.</string>
+	<key>week</key>
+	<string>нед</string>
+	<key>weekday</key>
+	<string>будний день</string>
+	<key>weekend day</key>
+	<string>выходной</string>
+	<key>weeks</key>
+	<string>нед</string>
+	<key>year</key>
+	<string>г.</string>
+	<key>years</key>
+	<string>г./лет</string>
+	<key>“%@” Info</key>
+	<string>Свойства списка «%@»</string>
+</dict>
+</plist>

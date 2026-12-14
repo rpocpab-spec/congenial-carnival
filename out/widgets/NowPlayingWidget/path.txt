@@ -1,0 +1,1 @@
+root/System/Library/CoreServices/NowPlayingWidgetContainer.app/Contents/PlugIns/NowPlayingWidget.appex
