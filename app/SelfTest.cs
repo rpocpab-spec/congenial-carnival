@@ -496,7 +496,7 @@ namespace MacExplorer
                         if (d_chrome != null)
                         {
                             var d_profile = Path.Combine(Path.GetTempPath(), "chrome-stand-in");
-                            var d_process = System.Diagnostics.Process.Start(d_chrome, "--user-data-dir=\"" + d_profile + "\" --no-first-run --no-default-browser-check --app=\"data:text/html,<title>stand-in</title><body style='background:%23ffe0a0'>Claude</body>\" --window-size=900,560 --window-position=60,60");
+                            var d_process = System.Diagnostics.Process.Start(d_chrome, "--user-data-dir=\"" + d_profile + "\" --no-first-run --no-default-browser-check --new-window \"data:text/html,<title>stand-in</title><body style='background:%23ffe0a0'>Claude</body>\" --window-size=900,560 --window-position=60,60");
                             await Task.Delay(5000);
                             var d_handle = d_process.MainWindowHandle;
                             d_process.Refresh();
@@ -506,6 +506,10 @@ namespace MacExplorer
                             await Task.Delay(2000);
                             Check("claude window gets traffic lights inside it " + d_handle, ClaudeChrome.Left != null && ClaudeChrome.Menu != null);
                             Shoot("claude-chrome");
+                            // красный кружок должен быть виден поверх того, что рисует сам Chrome
+                            File.AppendAllText(log, "note claude stand-in: " + ClaudeChrome.Describe() + "\n");
+                            var d_red = ClaudeChrome.Probe();
+                            Check("the red light is visible on screen " + d_red.ToString("X6"), d_red == 0xFF5F57);
                             ClaudeChrome.Stop();
                             try { d_process.Kill(); } catch (Exception) { }
                         }

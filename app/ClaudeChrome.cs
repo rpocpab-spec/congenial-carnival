@@ -92,6 +92,25 @@ namespace MacExplorer
         }
 
         static bool Bounds(IntPtr h, out RECT r) => DwmGetWindowAttribute(h, 9, out r, 16) == 0;
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+
+        internal static string Describe()
+        {
+            if (!Bounds(target, out var r) || Left == null) return "nothing";
+            var origin = default(POINT);
+            ClientToScreen(target, ref origin);
+            GetWindowRect(Left.Handle, out var a);
+            return "frame " + r.Left + "," + r.Top + " client " + origin.X + "," + origin.Y + " lights " + a.Left + "," + a.Top + "-" + a.Right + "," + a.Bottom + " visible " + IsWindowVisible(Left.Handle) + " style " + GetWindowLong(Left.Handle, -16).ToString("X8") + " ex " + GetWindowLong(Left.Handle, -20).ToString("X8");
+        }
+
+        /// <summary>Цвет на экране в середине первого кружка (RRGGBB).</summary>
+        internal static uint Probe()
+        {
+            if (!Bounds(target, out var r)) return 0;
+            var p = Pixel(r.Left + 20, r.Top + Middle);
+            return ((p & 0xFF) << 16) | (p & 0xFF00) | ((p >> 16) & 0xFF);
+        }
+
         static bool Shown(IntPtr h) => IsWindow(h) && IsWindowVisible(h) && !IsIconic(h) && !(DwmGetWindowInt(h, 14, out var cloaked, 4) == 0 && cloaked != 0);
 
         public static void Start()
