@@ -17,13 +17,13 @@ ok   top edge brings title row back
 ok   restore shows title row
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=85,8,9,11 frozen below=85,8,9,11
-info shadow while thawing 56:8 135:8 215:8 294:8 357:8 421:8 500:8 563:8 642:8 705:8 768:8 832:8 911:8
+info shadow live below=106,130,9,183 frozen below=106,130,9,183
+info shadow while thawing 29:130 92:130 172:130 235:130 298:130 361:130 424:130 487:130 551:130 614:130 678:130 741:130 820:130 898:130
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 131572 131572
+ok   resize grip just outside and inside the edge 66134 66134
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
