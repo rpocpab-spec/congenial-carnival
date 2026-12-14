@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: Отчёт.pdf
+ok   rename editor shows the name: заметки.txt
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -16,14 +16,14 @@ ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
 ok   frozen picture looks like the live window 0.0
-ok   shadow stays around the frozen window 0.5
-info shadow live below=6,8,62,11 frozen below=6,8,62,11
-info shadow while thawing 35:5 130:8 195:8 274:8 353:8 448:8 527:8 590:8 669:8 733:8 796:8 875:8
+ok   shadow stays around the frozen window 0.6
+info shadow live below=106,130,9,183 frozen below=106,130,9,183
+info shadow while thawing 55:83 149:130 231:130 298:130 373:130 437:130 500:130 564:130 627:130 690:130 753:130 816:130 879:130
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66078 66078
+ok   resize grip just outside and inside the edge 66070 66070
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
