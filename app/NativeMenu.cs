@@ -103,6 +103,7 @@ namespace MacExplorer
             Menu("Окна",
                 Item_("Свернуть", () => Frost.Minimize(this)),
                 Item_("Развернуть", () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized),
+                Item_("Во весь экран\tF11", ToggleFullScreen, () => IsFullScreen),
                 Item_("Новое окно", () => new MainWindow(Folder).Show()));
 
             SetMenu(hwnd, menuBar);

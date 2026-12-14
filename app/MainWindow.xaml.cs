@@ -129,9 +129,11 @@ namespace MacExplorer
                 if (pick != null) PickerPlace();
             };
             Loaded += (s, e) => { LayoutBar(); FitName(); };
-            StateChanged += (s, e) => { if (pick == null && WindowState != WindowState.Minimized) SetTitleRow(WindowState != WindowState.Maximized); };
+            StateChanged += (s, e) => { if (pick == null && WindowState != WindowState.Minimized) SetTitleRow(WindowState != WindowState.Maximized && !full); };
+            Deactivated += (s, e) => LeaveTop();
+            Activated += (s, e) => { if (full) Cover(new System.Windows.Interop.WindowInteropHelper(this).Handle); };
             TopEdge.MouseEnter += (s, e) => SetTitleRow(true);
-            PreviewMouseMove += (s, e) => { if (pick == null && WindowState == WindowState.Maximized && titleRow && e.GetPosition(this).Y > 62) SetTitleRow(false); };
+            PreviewMouseMove += (s, e) => { if (pick == null && (WindowState == WindowState.Maximized || full) && titleRow && e.GetPosition(this).Y > 62) SetTitleRow(false); };
             if (pick != null) SetupPicker();
             Open(start);
         }
@@ -1055,6 +1057,7 @@ namespace MacExplorer
             bool ctrl = (mods & ModifierKeys.Control) != 0, shift = (mods & ModifierKeys.Shift) != 0, alt = (mods & ModifierKeys.Alt) != 0;
             var key = e.Key == Key.System ? e.SystemKey : e.Key;
             if (alt && key == Key.F4) { Close(); e.Handled = true; return; }
+            if (key == Key.F11 && pick == null) { e.Handled = true; Try(ToggleFullScreen); return; }
             if (pick != null && PickerKey(key, ctrl, shift, alt)) { e.Handled = true; return; }
             if (ctrl && key == Key.F) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; return; }
             if (Keyboard.FocusedElement is TextBox t)

@@ -13,16 +13,11 @@ namespace MacSafari
     /// </summary>
     public partial class BrowserWindow
     {
-        [StructLayout(LayoutKind.Sequential)] struct Bounds { public int Left, Top, Right, Bottom; }
-        [StructLayout(LayoutKind.Sequential)] struct Display { public int Size; public Bounds Screen, Work; public int Flags; }
-        [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, int flags);
-        [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")] static extern bool DisplayOf(IntPtr monitor, ref Display info);
-        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int height, uint flags);
-        [DllImport("user32.dll", EntryPoint = "GetWindowRect")] static extern bool RectOf(IntPtr h, out Bounds r);
+        [DllImport("user32.dll", EntryPoint = "GetWindowRect")] static extern bool RectOf(IntPtr h, out Box r);
 
         bool keyFull, full;   // keyFull — включён клавишей F11 или из меню
         WindowState stateBefore;
-        Bounds boundsBefore;
+        Box boundsBefore;
         ResizeMode resizeBefore;
         DispatcherTimer onTop;
 
@@ -86,8 +81,8 @@ namespace MacSafari
 
         void Cover(IntPtr h)
         {
-            var info = new Display { Size = Marshal.SizeOf(typeof(Display)) };
-            if (!DisplayOf(MonitorFromWindow(h, 2), ref info)) return;
+            var info = new Monitor { Size = Marshal.SizeOf(typeof(Monitor)) };
+            if (!GetMonitorInfo(MonitorFromWindow(h, 2), ref info)) return;
             Topmost = true;
             var s = info.Screen;
             SetWindowPos(h, new IntPtr(-1), s.Left, s.Top, s.Right - s.Left, s.Bottom - s.Top, 0x0010);

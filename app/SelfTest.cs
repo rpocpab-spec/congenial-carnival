@@ -107,6 +107,24 @@ namespace MacExplorer
                 w.WindowState = WindowState.Normal;
                 await Task.Delay(900);
                 Check("restore shows title row", w.Lights.Visibility == Visibility.Visible);
+                // F11: окно занимает весь экран и возвращается на место
+                {
+                    var at = w.PointToScreen(new Point());
+                    var size = new Size(w.ActualWidth, w.ActualHeight);
+                    w.ToggleFullScreen();
+                    await Task.Delay(900);
+                    var screen = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
+                    var corner = w.PointToScreen(new Point());
+                    var other = w.PointToScreen(new Point(w.ActualWidth, w.ActualHeight));
+                    Check("F11 covers the whole screen " + corner + " " + other, Math.Abs(corner.X - screen.Left) <= 1 && Math.Abs(corner.Y - screen.Top) <= 1
+                        && Math.Abs(other.X - screen.Right) <= 1 && Math.Abs(other.Y - screen.Bottom) <= 1);
+                    Shot(w, Path.Combine(outDir, "fullscreen.png"));
+                    w.ToggleFullScreen();
+                    await Task.Delay(900);
+                    var back = w.PointToScreen(new Point());
+                    Check("leaving full screen restores the window", Math.Abs(back.X - at.X) <= 1 && Math.Abs(back.Y - at.Y) <= 1 && Math.Abs(w.ActualWidth - size.Width) <= 1 && Math.Abs(w.ActualHeight - size.Height) <= 1
+                        && w.Lights.Visibility == Visibility.Visible);
+                }
                 // снимок перед сворачиванием: выглядит так же, как живое окно, и убирается после возвращения
                 {
                     var win = w;
