@@ -11,6 +11,7 @@ namespace MacSafari
     static class SelfTest
     {
         struct Area { public int Left, Top, Right, Bottom; }
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "mouse_event")] static extern void Click(int flags, int x, int y, int data, IntPtr extra);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out Area r);
         [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr hwnd, int msg, IntPtr w, IntPtr l);
 
@@ -388,11 +389,17 @@ namespace MacSafari
                         {
                             w.Select(page);
                             await Wait(() => false, 1);
-                            var answer = await page.Core.CallDevToolsProtocolMethodAsync("Runtime.evaluate", "{\"expression\":\"document.documentElement.requestFullscreen()\",\"userGesture\":true,\"awaitPromise\":true}");
+                            // настоящий щелчок по странице: без него браузер полный экран не даёт
+                            await page.Core.ExecuteScriptAsync("window.why='';document.onclick=function(){document.documentElement.requestFullscreen().catch(function(e){window.why=e.message})}");
+                            w.Activate();
+                            var middle = page.View.PointToScreen(new Point(page.View.ActualWidth / 2, page.View.ActualHeight / 2));
+                            System.Windows.Forms.Cursor.Position = new System.Drawing.Point((int)middle.X, (int)middle.Y);
+                            await Task.Delay(300);
+                            Click(2, 0, 0, 0, IntPtr.Zero); Click(4, 0, 0, 0, IntPtr.Zero);
                             await Wait(() => w.IsFullScreen, 5);
                             await Wait(() => false, 1);
                             Check("page full screen covers the whole screen", w.IsFullScreen && Covers() && page.View.ActualHeight > w.ActualHeight - 2,
-                                page.View.ActualHeight + " of " + w.ActualHeight + " element=" + page.Core.ContainsFullScreenElement + " current=" + (w.current == page) + " start=" + page.StartPage + " " + answer);
+                                page.View.ActualHeight + " of " + w.ActualHeight + " element=" + page.Core.ContainsFullScreenElement + " current=" + (w.current == page) + " start=" + page.StartPage + " " + await page.Core.ExecuteScriptAsync("window.why"));
                             Shot("24-fullscreen");
                             await page.Core.ExecuteScriptAsync("document.exitFullscreen()");
                             await Wait(() => !w.IsFullScreen, 5);
