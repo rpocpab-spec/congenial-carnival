@@ -246,6 +246,8 @@ namespace MacExplorer
                 WindowStyle = 0x40000000 | 0x10000000 | 0x04000000,   // дочернее, видимое, не рисует по соседям
                 ExtendedWindowStyle = 0x00080000 | 0x00000004,         // своя поверхность, не тревожит родителя
             });
+            // WPF сам убирает этот признак при создании — возвращаем: без него картинка Chrome закрывает нас
+            SetWindowLong(source.Handle, -20, GetWindowLong(source.Handle, -20) | 0x00080000);
             SetLayeredWindowAttributes(source.Handle, 0, 255, 2);
             source.CompositionTarget.RenderMode = RenderMode.SoftwareOnly;
             source.RootVisual = content;
