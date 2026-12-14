@@ -15,15 +15,17 @@ ok   choosing a size in the menu applies it
 ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
+ok   F11 covers the whole screen 0,0 1024,768
+ok   leaving full screen restores the window
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=106,130,9,183 frozen below=106,130,9,183
-info shadow while thawing 29:130 92:130 172:130 235:130 298:130 361:130 424:130 487:130 551:130 614:130 678:130 741:130 820:130 898:130
+info shadow live below=6,8,116,11 frozen below=6,8,116,11
+info shadow while thawing 25:8 104:8 168:8 247:8 326:8 389:8 468:8 531:8 611:8 690:8 770:8 834:8 897:8
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66134 66134
+ok   resize grip just outside and inside the edge 262226 262226
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
