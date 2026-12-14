@@ -94,6 +94,8 @@ namespace MacExplorer
         static bool Bounds(IntPtr h, out RECT r) => DwmGetWindowAttribute(h, 9, out r, 16) == 0;
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
 
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] internal static extern int GetWindowText(IntPtr h, StringBuilder s, int max);
+
         internal static string Describe()
         {
             if (!Bounds(target, out var r) || Left == null) return "nothing";

@@ -498,10 +498,15 @@ namespace MacExplorer
                             var d_profile = Path.Combine(Path.GetTempPath(), "chrome-stand-in");
                             var d_process = System.Diagnostics.Process.Start(d_chrome, "--user-data-dir=\"" + d_profile + "\" --no-first-run --no-default-browser-check --new-window \"data:text/html,<title>stand-in</title><body style='background:%23ffe0a0'>Claude</body>\" --window-size=900,560 --window-position=60,60");
                             await Task.Delay(5000);
-                            var d_handle = d_process.MainWindowHandle;
-                            d_process.Refresh();
-                            d_handle = d_process.MainWindowHandle;
-                            ClaudeChrome.Match = h => h == d_handle;
+                            var d_handle = IntPtr.Zero;
+                            ClaudeChrome.Match = h =>
+                            {
+                                var title = new System.Text.StringBuilder(200);
+                                ClaudeChrome.GetWindowText(h, title, 200);
+                                if (!title.ToString().StartsWith("stand-in")) return false;
+                                d_handle = h;
+                                return true;
+                            };
                             ClaudeChrome.Start();
                             await Task.Delay(2000);
                             Check("claude window gets traffic lights inside it " + d_handle, ClaudeChrome.Left != null && ClaudeChrome.Menu != null);
@@ -511,7 +516,7 @@ namespace MacExplorer
                             var d_red = ClaudeChrome.Probe();
                             Check("the red light is visible on screen " + d_red.ToString("X6"), d_red == 0xFF5F57);
                             ClaudeChrome.Stop();
-                            try { d_process.Kill(); } catch (Exception) { }
+                            foreach (var p in System.Diagnostics.Process.GetProcessesByName("chrome")) try { p.Kill(); } catch (Exception) { }
                         }
                         var d_native = System.Diagnostics.Process.Start("charmap.exe");
                         await Task.Delay(3000);
