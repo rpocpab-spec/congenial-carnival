@@ -146,12 +146,14 @@ namespace MacExplorer
             watchProc = (hook, type, window, obj, child, thread, time) => ui.BeginInvoke(new Action(() => Safely(() => Foreground(window))));
             watch = SetWinEventHook(3, 3, IntPtr.Zero, watchProc, 0, 0, 0);
             Note("start");
+            ClaudeChrome.Start();
         }
 
         static Dispatcher hooks;
 
         internal static void End()
         {
+            ClaudeChrome.Stop();
             hooks?.InvokeShutdown();
             UnhookWindowsHookEx(mouse);
             UnhookWindowsHookEx(keys);

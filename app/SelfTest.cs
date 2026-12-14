@@ -489,6 +489,17 @@ namespace MacExplorer
                         var d_lit = Toggles.Turned(d_night, true);
                         Check("night light record turns on and off", d_lit != null && d_lit.Length == 43 && d_lit[18] == 0x15 && d_lit[23] == 0x10 && Toggles.Turned(d_lit, false).Length == 41);
                         Check("the dock is recognised under its copy name too", DesktopAgent.BarOwners.Length > 0 && new[] { "Dock_64", "Dock_64.catalina" }.All(n => DesktopAgent.IsBarOwner(n) || DesktopAgent.BarOwners[0] != "Dock_64") && !DesktopAgent.IsBarOwner("explorer"));
+                        // окно вместо Claude: кружки на нём, кнопки Windows закрыты, меню вверху
+                        var d_claude = new Window { Title = "Claude", Width = 900, Height = 560, Left = 60, Top = 60, Background = System.Windows.Media.Brushes.White };
+                        d_claude.Show(); d_claude.Activate();
+                        var d_handle = new System.Windows.Interop.WindowInteropHelper(d_claude).Handle;
+                        ClaudeChrome.Match = h => h == d_handle;
+                        ClaudeChrome.Start();
+                        await Task.Delay(1500);
+                        Check("claude window gets traffic lights and a menu", ClaudeChrome.Bar?.IsVisible == true && ClaudeChrome.Menu != null);
+                        Shoot("claude-chrome");
+                        ClaudeChrome.Stop();
+                        d_claude.Close();
                         var corner = Shadow.CornerAlpha();
                         Check("no dark dots on the shadow corner " + corner, corner.bend <= corner.beside + 40);
                         NotificationPanel.Toggle(30);

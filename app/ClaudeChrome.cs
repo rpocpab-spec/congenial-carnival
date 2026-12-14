@@ -1,0 +1,344 @@
+using System;
+using System.Diagnostics;
+using System.Globalization;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Shapes;
+using System.Windows.Threading;
+using System.Collections.Generic;
+
+namespace MacExplorer
+{
+    /// <summary>
+    /// Окно Claude как на Mac: три кружка на месте кнопки ☰, кнопки Windows справа закрашены,
+    /// а в верхней строке рядом с названием — «Файл Правка Вид Окно Справка».
+    /// Внутри самой программы ничего не меняется: всё нарисовано окнами поверх.
+    /// </summary>
+    static class ClaudeChrome
+    {
+        [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+        [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+        delegate bool EnumProc(IntPtr h, IntPtr p);
+        [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr p);
+        [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+        [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+        [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, int cmd);
+        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int height, uint flags);
+        [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
+        [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int max);
+        [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
+        [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+        [DllImport("user32.dll")] static extern void mouse_event(uint flags, int dx, int dy, int data, IntPtr extra);
+        [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, IntPtr extra);
+        [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
+        [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr h, IntPtr dc);
+        [DllImport("gdi32.dll")] static extern uint GetPixel(IntPtr dc, int x, int y);
+        [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out RECT value, int size);
+        [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int DwmGetWindowInt(IntPtr h, int attr, out int value, int size);
+
+        // где у Claude стоят его кнопки — от левого верхнего угла видимого окна, при масштабе 100 %
+        const int BarHeight = 40, MenuButton = 25, SideButton = 58, BackButton = 90, ForwardButton = 120, Middle = 21;
+        const int LeftWidth = 82, RightWidth = 140;
+
+        /// <summary>Какое окно считать окном Claude (проверка подставляет своё).</summary>
+        internal static Func<IntPtr, bool> Match = IsClaude;
+        internal static Window Bar, Menu;
+        static IntPtr bar, menu, target;
+        static DispatcherTimer timer;
+        static int tick;
+        static Canvas left;
+        static Border right;
+        static StackPanel titles;
+        static readonly List<Ellipse> lights = new List<Ellipse>();
+        static readonly List<UIElement> marks = new List<UIElement>();
+        static TextBlock side;
+        static bool active = true;
+
+        static bool IsClaude(IntPtr h)
+        {
+            var name = new StringBuilder(64);
+            GetClassName(h, name, 64);
+            if (name.ToString() != "Chrome_WidgetWin_1") return false;
+            GetWindowThreadProcessId(h, out var pid);
+            try { using var p = Process.GetProcessById((int)pid); return p.ProcessName.Equals("claude", StringComparison.OrdinalIgnoreCase); }
+            catch (Exception) { return false; }
+        }
+
+        static bool Fits(IntPtr h)
+        {
+            if (!IsWindowVisible(h) || (GetWindowLong(h, -20) & (0x80 | 0x08000000)) != 0) return false;
+            return Bounds(h, out var r) && r.Right - r.Left > 500 && r.Bottom - r.Top > 300 && Match(h);
+        }
+
+        static bool Bounds(IntPtr h, out RECT r) => DwmGetWindowAttribute(h, 9, out r, 16) == 0;
+        static bool Shown(IntPtr h) => IsWindow(h) && IsWindowVisible(h) && !IsIconic(h) && !(DwmGetWindowInt(h, 14, out var cloaked, 4) == 0 && cloaked != 0);
+
+        public static void Start()
+        {
+            Stop();
+            timer = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(15) };
+            timer.Tick += (s, e) =>
+            {
+                try { Follow(); }
+                catch (Exception) { }
+            };
+            timer.Start();
+        }
+
+        public static void Stop()
+        {
+            timer?.Stop();
+            Bar?.Close();
+            Menu?.Close();
+            Bar = Menu = null;
+            bar = menu = target = IntPtr.Zero;
+        }
+
+        static void Follow()
+        {
+            var front = GetForegroundWindow();
+            if (front != target && Fits(front)) target = front;
+            if (tick++ % 40 == 0 && (target == IntPtr.Zero || !IsWindow(target)))
+                EnumWindows((h, p) => { if (!Fits(h)) return true; target = h; return false; }, IntPtr.Zero);
+
+            RECT r = default(RECT);
+            if (target == IntPtr.Zero || !Shown(target) || !Bounds(target, out r))
+            {
+                Bar?.Hide();
+                Menu?.Hide();
+                return;
+            }
+            if (Bar == null) Build();
+            Lights(front == target || MenuWindow.IsOpen);
+            int width = r.Right - r.Left;
+            if (!Bar.IsVisible) Bar.Show();
+            right.Margin = new Thickness(width - RightWidth - 1, 1, 0, 0);
+            // сразу над окном Claude: не поверх всех, чтобы другие окна закрывали кружки вместе с ним
+            var above = GetWindow(target, 3);
+            SetWindowPos(bar, above == bar ? IntPtr.Zero : above, r.Left, r.Top, width, BarHeight, above == bar ? 0x0014u : 0x0010u);
+            if (front == target && tick % 20 == 1) Colour(r);
+
+            // меню вверху — только пока Claude впереди
+            if (front == target || MenuWindow.IsOpen)
+            {
+                if (!Menu.IsVisible) Menu.Show();
+                if (tick % 20 == 1) Ink();
+            }
+            else Menu.Hide();
+        }
+
+        static uint Pixel(int x, int y)
+        {
+            var dc = GetDC(IntPtr.Zero);
+            var p = GetPixel(dc, x, y);
+            ReleaseDC(IntPtr.Zero, dc);
+            return p;
+        }
+
+        static void Colour(RECT r)
+        {
+            var p = Pixel(r.Right - RightWidth - 8, r.Top + 6);
+            if (p == 0xFFFFFFFF) return;
+            var fill = new SolidColorBrush(Color.FromRgb((byte)p, (byte)(p >> 8), (byte)(p >> 16)));
+            right.Background = fill;
+            ((Border)left.Children[0]).Background = fill;
+            bool dark = 0.3 * (byte)p + 0.6 * (byte)(p >> 8) + 0.1 * (byte)(p >> 16) < 128;
+            side.Foreground = new SolidColorBrush(dark ? Color.FromRgb(0xC8, 0xC8, 0xC8) : Color.FromRgb(0x45, 0x45, 0x45));
+        }
+
+        /// <summary>Белые буквы на тёмной строке меню, чёрные на светлой — как у самого MyDockFinder.</summary>
+        static void Ink()
+        {
+            var p = Pixel((int)Menu.Left - 6, 4);
+            if (p == 0xFFFFFFFF) return;
+            bool dark = 0.3 * (byte)p + 0.6 * (byte)(p >> 8) + 0.1 * (byte)(p >> 16) < 140;
+            foreach (Border b in titles.Children) ((TextBlock)b.Child).Foreground = dark ? Brushes.White : Brushes.Black;
+        }
+
+        static readonly uint[] Colours = { 0xFFFF5F57, 0xFFFFBD2E, 0xFF28C940 };
+
+        static void Lights(bool on)
+        {
+            if (on == active) return;
+            active = on;
+            for (int i = 0; i < 3; i++) Paint(i);
+        }
+
+        static void Paint(int i)
+        {
+            var c = active ? Colours[i] : 0xFFCDCDCD;
+            lights[i].Fill = new SolidColorBrush(Color.FromRgb((byte)(c >> 16), (byte)(c >> 8), (byte)c));
+        }
+
+        static Window Layer(FrameworkElement content, out IntPtr handle)
+        {
+            var w = new Window
+            {
+                WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ResizeMode = ResizeMode.NoResize,
+                ShowInTaskbar = false, ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -20000, Top = -20000, Content = content,
+            };
+            var h = new WindowInteropHelper(w).EnsureHandle();
+            SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x08000000 | 0x00000080);   // не берёт фокус, не в Alt+Tab
+            handle = h;
+            return w;
+        }
+
+        static void Build()
+        {
+            lights.Clear();
+            marks.Clear();
+            active = true;
+            left = new Canvas { Width = LeftWidth, Height = BarHeight - 1, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(1, 1, 0, 0) };
+            left.Children.Add(new Border { Width = LeftWidth, Height = BarHeight - 2, Background = Brushes.White, CornerRadius = new CornerRadius(4, 0, 0, 0) });
+            void Put(UIElement what, double x, double y) { Canvas.SetLeft(what, x); Canvas.SetTop(what, y); left.Children.Add(what); }
+            var glyphs = new[] { "M3.5,3.5 L8.5,8.5 M8.5,3.5 L3.5,8.5", "M2.5,6 L9.5,6", "M6,2.5 L6,9.5 M2.5,6 L9.5,6" };
+            var group = new Canvas { Width = 52, Height = 14, Background = Brushes.Transparent };
+            for (int i = 0; i < 3; i++)
+            {
+                int n = i;
+                var circle = new Ellipse { Width = 12, Height = 12, Stroke = new SolidColorBrush(Color.FromArgb(0x26, 0, 0, 0)), StrokeThickness = 0.5 };
+                lights.Add(circle);
+                Paint(i);
+                var mark = new Path { Data = Geometry.Parse(glyphs[i]), Stroke = new SolidColorBrush(Color.FromArgb(0x99, 0, 0, 0)), StrokeThickness = 1.2, Visibility = Visibility.Hidden, IsHitTestVisible = false };
+                marks.Add(mark);
+                Canvas.SetLeft(circle, i * 19); Canvas.SetTop(circle, 1);
+                Canvas.SetLeft(mark, i * 19); Canvas.SetTop(mark, 1);
+                circle.MouseLeftButtonUp += (s, e) => Command(n == 0 ? 0xF060 : n == 1 ? 0xF020 : IsZoomed(target) ? 0xF120 : 0xF030);
+                group.Children.Add(circle);
+                group.Children.Add(mark);
+            }
+            group.MouseEnter += (s, e) => { foreach (var m in marks) m.Visibility = Visibility.Visible; };
+            group.MouseLeave += (s, e) => { foreach (var m in marks) m.Visibility = Visibility.Hidden; };
+            Put(group, 9, Middle - 8);
+            // значок бокового меню переехал правее кружков; щелчок уходит настоящей кнопке под ними
+            side = new TextBlock { Text = "", FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 14, Foreground = new SolidColorBrush(Color.FromRgb(0x45, 0x45, 0x45)) };
+            var button = new Border { Width = 18, Height = 24, Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)), Child = side };
+            side.HorizontalAlignment = HorizontalAlignment.Center; side.VerticalAlignment = VerticalAlignment.Center;
+            button.MouseLeftButtonUp += (s, e) => Press(SideButton);
+            Put(button, 62, Middle - 13);
+
+            right = new Border { Width = RightWidth, Height = BarHeight - 2, Background = Brushes.White, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, CornerRadius = new CornerRadius(0, 4, 0, 0) };
+            var root = new Grid();
+            root.Children.Add(left);
+            root.Children.Add(right);
+            Bar = Layer(root, out bar);
+            Bar.Height = BarHeight;
+
+            titles = new StackPanel { Orientation = Orientation.Horizontal };
+            foreach (var (title, items) in Menus())
+            {
+                var label = new TextBlock { Text = title, FontFamily = Assets.Font, FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
+                TextOptions.SetTextHintingMode(label, TextHintingMode.Animated);
+                var cell = new Border { Padding = new Thickness(15, 0, 15, 0), Background = new SolidColorBrush(Color.FromArgb(1, 0, 0, 0)), Child = label };
+                cell.MouseLeftButtonDown += (s, e) =>
+                {
+                    var at = cell.PointToScreen(new Point(0, cell.ActualHeight));
+                    MenuWindow.Open(items(), (int)at.X, (int)at.Y);
+                };
+                titles.Children.Add(cell);
+            }
+            Menu = Layer(titles, out menu);
+            Menu.Topmost = true;
+            Menu.SizeToContent = SizeToContent.Width;
+            Menu.Height = WorkTop();
+            // сразу после жирного «Claude», который рисует MyDockFinder
+            var name = new FormattedText("Claude", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface(Assets.Font, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), 13, Brushes.Black, 1.0);
+            Menu.Left = Math.Round(72 + name.Width + 16);
+            Menu.Top = 0;
+        }
+
+        static double WorkTop()
+        {
+            var top = SystemParameters.WorkArea.Top;
+            return top > 0 && top <= 80 ? top : 30;
+        }
+
+        static void Command(int command) => PostMessage(target, 0x0112, (IntPtr)command, IntPtr.Zero);
+
+        /// <summary>Настоящий щелчок по кнопке Claude, спрятанной под нашими кружками.</summary>
+        static async void Press(int x)
+        {
+            if (!Bounds(target, out var r)) return;
+            GetCursorPos(out var was);
+            SetForegroundWindow(target);
+            timer.Stop();
+            Bar.Hide();
+            await Task.Delay(30);
+            SetCursorPos(r.Left + x, r.Top + Middle);
+            mouse_event(2, 0, 0, 0, IntPtr.Zero);
+            mouse_event(4, 0, 0, 0, IntPtr.Zero);
+            await Task.Delay(60);
+            SetCursorPos(was.X, was.Y);
+            timer.Start();
+        }
+
+        static void Keys(byte key, params byte[] with)
+        {
+            SetForegroundWindow(target);
+            foreach (var m in with) keybd_event(m, 0, 0, IntPtr.Zero);
+            keybd_event(key, 0, 0, IntPtr.Zero);
+            keybd_event(key, 0, 2, IntPtr.Zero);
+            foreach (var m in with.Reverse()) keybd_event(m, 0, 2, IntPtr.Zero);
+        }
+
+        const byte Ctrl = 0x11, Alt = 0x12;
+
+        static IEnumerable<(string, Func<List<MacItem>>)> Menus()
+        {
+            yield return ("Файл", () => new List<MacItem>
+            {
+                new MacItem("Новый чат", () => Keys((byte)'N', Ctrl)),
+                new MacItem("Настройки…", () => Keys(0xBC, Ctrl)),
+                null,
+                new MacItem("Закрыть окно", () => Command(0xF060)),
+            });
+            yield return ("Правка", () => new List<MacItem>
+            {
+                new MacItem("Отменить", () => Keys((byte)'Z', Ctrl)),
+                new MacItem("Повторить", () => Keys((byte)'Y', Ctrl)),
+                null,
+                new MacItem("Вырезать", () => Keys((byte)'X', Ctrl)),
+                new MacItem("Скопировать", () => Keys((byte)'C', Ctrl)),
+                new MacItem("Вставить", () => Keys((byte)'V', Ctrl)),
+                new MacItem("Выбрать все", () => Keys((byte)'A', Ctrl)),
+                null,
+                new MacItem("Найти…", () => Keys((byte)'F', Ctrl)),
+            });
+            yield return ("Вид", () => new List<MacItem>
+            {
+                new MacItem("Боковое меню", () => Press(SideButton)),
+                new MacItem("Назад", () => Press(BackButton)),
+                new MacItem("Вперёд", () => Press(ForwardButton)),
+                null,
+                new MacItem("Перезагрузить", () => Keys((byte)'R', Ctrl)),
+                new MacItem("Фактический размер", () => Keys((byte)'0', Ctrl)),
+                new MacItem("Увеличить", () => Keys(0xBB, Ctrl)),
+                new MacItem("Уменьшить", () => Keys(0xBD, Ctrl)),
+            });
+            yield return ("Окно", () => new List<MacItem>
+            {
+                new MacItem("Свернуть", () => Command(0xF020)),
+                new MacItem("Изменить масштаб", () => Command(IsZoomed(target) ? 0xF120 : 0xF030)),
+            });
+            yield return ("Справка", () => new List<MacItem>
+            {
+                new MacItem("Справка Claude", () => Process.Start(new ProcessStartInfo("https://support.claude.com") { UseShellExecute = true })),
+                new MacItem("Все команды программы", () => Press(MenuButton)),
+            });
+        }
+    }
+}
