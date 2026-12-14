@@ -16,12 +16,12 @@ ok   full screen hides title row
 ok   top edge brings title row back
 ok   restore shows title row
 ok   frozen picture looks like the live window 0.0
-ok   shadow stays around the frozen window 0.6
+ok   shadow stays around the frozen window 0.5
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 197098 197098
+ok   resize grip just outside and inside the edge 131544 131544
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -66,4 +66,5 @@ ok   notification panel opens
 ok   removed notification stays removed
 ok   click inside keeps the panel
 ok   escape closes the panel
+ok   windows notification panel is recognised
 failed=0
