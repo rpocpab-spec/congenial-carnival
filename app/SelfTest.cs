@@ -394,8 +394,8 @@ namespace MacExplorer
                     {
                         // навести на «Сортировать по»: открывается вложенное меню
                         var d_menu = MenuWindow.Windows[0];
-                        var d_panel = (System.Windows.Controls.StackPanel)d_menu.Content;
-                        var d_row = (FrameworkElement)d_panel.Children[8];
+                        var d_panel = ((MenuWindow)d_menu).Rows;
+                        var d_row = (FrameworkElement)d_panel[8];
                         var d_at = d_row.PointToScreen(new Point(40, d_row.ActualHeight / 2));
                         MenuProbe.SetCursorPos((int)d_at.X, (int)d_at.Y); MenuProbe.mouse_event(1, 1, 0, 0, IntPtr.Zero);
                         await Task.Delay(700);
@@ -454,6 +454,9 @@ namespace MacExplorer
                         await Task.Delay(900);
                         Check("escape closes the panel", !NotificationPanel.IsOpen);
                     }
+                    // панель Windows, открытая мимо нас, сменяется нашей
+                    Check("windows notification panel is recognised", DesktopAgent.IsWindowsPanel("Windows.UI.Core.CoreWindow", "Центр уведомлений", "ShellExperienceHost")
+                        && !DesktopAgent.IsWindowsPanel("Windows.UI.Core.CoreWindow", "Поиск", "SearchHost"));
                     DesktopAgent.End();
                     File.Delete(d_testFile);
                 }
@@ -508,7 +511,7 @@ namespace MacExplorer
             for (int i = 0; i < GetMenuItemCount(bar); i++) { var s = new System.Text.StringBuilder(64); GetMenuString(bar, i, s, 64, 0x400); list.Add(s.ToString()); }
             return string.Join(",", list);
         }
-        public static string Texts(System.Windows.Window menu) => string.Join("|", ((System.Windows.Controls.StackPanel)menu.Content).Children.OfType<System.Windows.Controls.Border>()
+        public static string Texts(System.Windows.Window menu) => string.Join("|", ((MenuWindow)menu).Rows.OfType<System.Windows.Controls.Border>()
             .Select(b => b.Child).OfType<System.Windows.Controls.Grid>().Select(g => ((System.Windows.Controls.TextBlock)g.Children[1]).Text));
         /// <summary>Середина значка рабочего стола по имени — через средства доступности.</summary>
         public static System.Drawing.Point? IconPoint(string name)

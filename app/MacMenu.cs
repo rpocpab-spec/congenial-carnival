@@ -36,9 +36,9 @@ namespace MacExplorer
         [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
         [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT p, int flags);
         [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
-        [DllImport("user32.dll")] static extern bool AnimateWindow(IntPtr h, int time, int flags);
+        [DllImport("user32.dll")] static extern int SetWindowRgn(IntPtr h, IntPtr region, bool redraw);
+        [DllImport("gdi32.dll")] static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int width, int height);
         [DllImport("user32.dll")] static extern int SetWindowCompositionAttribute(IntPtr h, ref COMPOSITION data);
-        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
 
         static readonly List<MenuWindow> open = new List<MenuWindow>();
         public static bool IsOpen => open.Count > 0;
@@ -54,6 +54,8 @@ namespace MacExplorer
         {
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
+            // слоистое окно рисуется сразу: обычное с размытием на ноутбуке оставалось пустым, пока не проведёшь мышью
+            AllowsTransparency = true;
             ShowInTaskbar = false;
             ShowActivated = false;
             Topmost = true;
@@ -61,34 +63,33 @@ namespace MacExplorer
             WindowStartupLocation = WindowStartupLocation.Manual;
             Left = -20000; Top = -20000;
             Background = Brushes.Transparent;
+            TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale);
             FontFamily = Assets.Font;
             FontSize = 14;
             UseLayoutRounding = true;
             var panel = new StackPanel { Margin = new Thickness(0, 4, 0, 4), MinWidth = 180 };
             foreach (var item in items) panel.Children.Add(item == null ? Separator() : Row(item));
-            Content = panel;
+            Content = new Border { Background = Paint(0xB3F6F6F6), BorderBrush = Paint(0x40000000), BorderThickness = new Thickness(0.5), CornerRadius = new CornerRadius(5), Child = panel };
             SourceInitialized += (s, e) =>
             {
                 handle = new WindowInteropHelper(this).Handle;
                 SetWindowLong(handle, -20, GetWindowLong(handle, -20) | 0x08000000 | 0x00000080);
-                HwndSource.FromHwnd(handle).CompositionTarget.BackgroundColor = Colors.Transparent;
-                int round = 3, border = 0x00C4C4C4;
-                DwmSetWindowAttribute(handle, 33, ref round, 4);
-                DwmSetWindowAttribute(handle, 34, ref border, 4);
-                if (!Acrylic(handle)) Background = Paint(0xFFF6F6F6);
+                Blur(handle);
             };
         }
 
-        static bool Acrylic(IntPtr h)
+        static void Blur(IntPtr h)
         {
-            var accent = new ACCENT { State = 4, Flags = 2, Color = 0xB3F6F6F6 };
+            var accent = new ACCENT { State = 3 };
             var data = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ACCENT)));
             Marshal.StructureToPtr(accent, data, false);
             var request = new COMPOSITION { Attribute = 19, Data = data, Size = Marshal.SizeOf(typeof(ACCENT)) };
-            var done = SetWindowCompositionAttribute(h, ref request) != 0;
+            SetWindowCompositionAttribute(h, ref request);
             Marshal.FreeHGlobal(data);
-            return done;
         }
+
+        /// <summary>Пункты меню по порядку (для проверки).</summary>
+        internal UIElementCollection Rows => ((StackPanel)((Border)Content).Child).Children;
 
         static FrameworkElement Separator() => new Border { Height = 12, Child = new Border { Height = 1, Background = Line, VerticalAlignment = VerticalAlignment.Center } };
 
@@ -175,7 +176,10 @@ namespace MacExplorer
             Top = y / scale;
             Show();
             SetWindowPos(handle, (IntPtr)(-1), x, y, 0, 0, 0x0001 | 0x0010);
-            InvalidateVisual();
+            // размытие не должно торчать из-за скруглённых углов
+            GetWindowRect(handle, out var r);
+            int corner = (int)Math.Round(10 * scale);
+            SetWindowRgn(handle, CreateRoundRectRgn(0, 0, r.Right - r.Left + 1, r.Bottom - r.Top + 1, corner, corner), true);
         }
 
         /// <summary>Показывает меню левым верхним углом в точке экрана (в пикселях).</summary>
@@ -198,8 +202,11 @@ namespace MacExplorer
             open.Clear();
             foreach (var w in all)
             {
-                if (fade) AnimateWindow(w.handle, 90, 0x00090000);   // гаснет
-                w.Close();
+                var menu = w;
+                if (!fade) { menu.Close(); continue; }
+                var gone = new System.Windows.Media.Animation.DoubleAnimation(0, TimeSpan.FromMilliseconds(120));   // гаснет
+                gone.Completed += (s, e) => menu.Close();
+                menu.BeginAnimation(OpacityProperty, gone);
             }
         }
 

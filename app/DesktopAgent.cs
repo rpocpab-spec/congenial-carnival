@@ -130,12 +130,16 @@ namespace MacExplorer
             keyProc = OnKey;
             mouse = SetWindowsHookEx(14, mouseProc, GetModuleHandle(null), 0);
             keys = SetWindowsHookEx(13, keyProc, GetModuleHandle(null), 0);
+            watchProc = (hook, type, window, obj, child, thread, time) => ui.BeginInvoke(new Action(() => Safely(() => Foreground(window))));
+            watch = SetWinEventHook(3, 3, IntPtr.Zero, watchProc, 0, 0, 0);
+            Note("start");
         }
 
         internal static void End()
         {
             UnhookWindowsHookEx(mouse);
             UnhookWindowsHookEx(keys);
+            UnhookWinEvent(watch);
             MenuWindow.CloseAll(false);
             NotificationPanel.Dismiss();
             anchor?.Close();
@@ -166,25 +170,78 @@ namespace MacExplorer
         [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
         [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
-        [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
+        [DllImport("user32.dll")] static extern uint GetDpiForSystem();
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int max);
+        delegate void WinEvent(IntPtr hook, uint type, IntPtr hwnd, int obj, int child, uint thread, uint time);
+        [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint from, uint to, IntPtr module, WinEvent proc, uint pid, uint thread, uint flags);
+        [DllImport("user32.dll")] static extern bool UnhookWinEvent(IntPtr hook);
+
+        static string TitleOf(IntPtr h) { var s = new StringBuilder(128); GetWindowText(h, s, s.Capacity); return s.ToString(); }
+
+        static string ProcessOf(IntPtr h)
+        {
+            GetWindowThreadProcessId(h, out var pid);
+            try { using var process = Process.GetProcessById((int)pid); return process.ProcessName; }
+            catch (Exception) { return ""; }
+        }
+
+        /// <summary>Короткий журнал рядом с программой: по нему видно, куда щёлкнули и что открылось.</summary>
+        static void Note(string line)
+        {
+            try
+            {
+                var file = Path.Combine(Path.GetDirectoryName(Exe), "desktop-agent.log");
+                if (File.Exists(file) && new FileInfo(file).Length > 60000) File.Delete(file);
+                File.AppendAllText(file, DateTime.Now.ToString("HH:mm:ss ") + line + Environment.NewLine);
+            }
+            catch (Exception) { }
+        }
+
+        internal static bool IsWindowsPanel(string cls, string title, string process) =>
+            cls == "Windows.UI.Core.CoreWindow" && (process == "ShellExperienceHost" || process == "ShellHost") &&
+            (title.IndexOf("Центр уведомлений", StringComparison.OrdinalIgnoreCase) >= 0 || title.IndexOf("Notification Center", StringComparison.OrdinalIgnoreCase) >= 0);
+
+        static IntPtr watch;
+        static WinEvent watchProc;
+        static DateTime dismissed;
+        static bool passEsc;
+
+        /// <summary>Панель Windows всё же открылась (часами, Win+N или щелчок прошёл мимо нас): закрыть её и показать нашу.</summary>
+        static async void Foreground(IntPtr h)
+        {
+            var cls = ClassOf(h);
+            var process = ProcessOf(h);
+            var title = TitleOf(h);
+            if (process.StartsWith("Shell", StringComparison.OrdinalIgnoreCase) || process.StartsWith("Dock", StringComparison.OrdinalIgnoreCase))
+                Note($"front {cls} «{title}» {process}");
+            if (!IsWindowsPanel(cls, title, process)) return;
+            passEsc = true;
+            keybd_event(0x1B, 0, 0, IntPtr.Zero);
+            keybd_event(0x1B, 0, 2, IntPtr.Zero);
+            await Task.Delay(120);
+            passEsc = false;
+            // только что закрыли нашу этим же щелчком — заново не открывать
+            if (!NotificationPanel.IsOpen && DateTime.Now - dismissed > TimeSpan.FromMilliseconds(800))
+                NotificationPanel.Toggle((int)Math.Round(SystemParameters.WorkArea.Top * Math.Max(1.0, GetDpiForSystem() / 96.0)));
+        }
         /// <summary>Чья строка меню вверху экрана (для проверки подменяется).</summary>
-        internal static string[] BarOwners = { "Dock_64", "Dock_32" };
+        internal static string[] BarOwners = { "Dock_64", "Dock_32", "Mydock", "dock" };
 
         /// <summary>Щелчок по значку списка: крайний справа в строке меню.</summary>
         static bool OverListIcon(POINT p, out int barHeight)
         {
             barHeight = 0;
-            if (p.Y < 0 || p.Y > 80 || p.X < GetSystemMetrics(0) - 120) return false;
+            if (p.Y < 0 || p.Y > 80) return false;
             var root = GetAncestor(WindowFromPoint(p), 2);
-            if (!GetWindowRect(root, out var r)) return false;
-            var scale = Math.Max(1.0, GetDpiForWindow(root) / 96.0);
-            // строка меню — узкая полоса во всю ширину у верхнего края
-            if (r.Top > 0 || r.Bottom > 80 || r.Right - r.Left < GetSystemMetrics(0) * 0.9 || p.X < r.Right - 48 * scale || p.Y >= r.Bottom) return false;
-            GetWindowThreadProcessId(root, out var pid);
-            try { using var process = Process.GetProcessById((int)pid); if (!BarOwners.Contains(process.ProcessName, StringComparer.OrdinalIgnoreCase)) return false; }
-            catch (ArgumentException) { return false; }
-            barHeight = r.Bottom;
-            return true;
+            var owner = ProcessOf(root);
+            var scale = Math.Max(1.0, GetDpiForSystem() / 96.0);
+            // строка меню занимает место над рабочей областью; значок списка — в самом правом углу
+            int top = (int)Math.Round(SystemParameters.WorkArea.Top * scale);
+            barHeight = top > 0 && top <= 80 ? top : (int)Math.Round(30 * scale);
+            bool hit = p.Y < barHeight && p.X >= GetSystemMetrics(0) - 48 * scale && BarOwners.Contains(owner, StringComparer.OrdinalIgnoreCase);
+            GetWindowRect(root, out var r);
+            Note($"click {p.X},{p.Y} {ClassOf(root)} «{TitleOf(root)}» {owner} {r.Left},{r.Top},{r.Right},{r.Bottom} bar={barHeight} scale={scale} hit={hit}");
+            return hit;
         }
 
         static bool Held(int key) => (GetAsyncKeyState(key) & 0x8000) != 0;
@@ -205,7 +262,10 @@ namespace MacExplorer
                         return (IntPtr)1;
                     }
                     if (NotificationPanel.IsOpen && !NotificationPanel.Contains(m.Point.X, m.Point.Y))
+                    {
+                        dismissed = DateTime.Now;
                         Application.Current.Dispatcher.BeginInvoke(new Action(NotificationPanel.Dismiss));
+                    }
                     if (MenuWindow.IsOpen && !MenuWindow.Contains(m.Point.X, m.Point.Y))
                         Application.Current.Dispatcher.BeginInvoke(new Action(() => MenuWindow.CloseAll()));
                     // Shift, Ctrl и Alt оставляют обычное меню Windows
@@ -229,7 +289,7 @@ namespace MacExplorer
 
         static IntPtr OnKey(int code, IntPtr wParam, IntPtr lParam)
         {
-            if (code >= 0 && (MenuWindow.IsOpen || NotificationPanel.IsOpen) && Marshal.ReadInt32(lParam) == 0x1B)
+            if (code >= 0 && !passEsc && (MenuWindow.IsOpen || NotificationPanel.IsOpen) && Marshal.ReadInt32(lParam) == 0x1B)
             {
                 if ((int)wParam == 0x0100) Application.Current.Dispatcher.BeginInvoke(new Action(() => { MenuWindow.CloseAll(); NotificationPanel.Dismiss(); }));
                 return (IntPtr)1;

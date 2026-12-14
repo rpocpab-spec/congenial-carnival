@@ -31,7 +31,6 @@ namespace MacExplorer
         [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
         [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
         [DllImport("user32.dll")] static extern int SetWindowCompositionAttribute(IntPtr h, ref COMPOSITION data);
-        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
         [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         interface IImageFactory { [PreserveSig] int GetImage(SIZE size, int flags, out IntPtr bitmap); }
         [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
@@ -80,12 +79,14 @@ namespace MacExplorer
         {
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
+            AllowsTransparency = true;
             ShowInTaskbar = false;
             ShowActivated = false;
             Topmost = true;
             WindowStartupLocation = WindowStartupLocation.Manual;
             Left = -20000; Top = -20000; Width = Wide; Height = 400;
             Background = Brushes.Transparent;
+            TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale);
             FontFamily = Assets.Font;
             FontSize = 13;
             top = barHeight;
@@ -117,17 +118,13 @@ namespace MacExplorer
             DockPanel.SetDock(tabs, Dock.Top);
             body.Children.Add(tabs);
             body.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = list });
-            Content = new Border { BorderBrush = Hairline, BorderThickness = new Thickness(1, 0, 0, 0), Child = body };
+            Content = new Border { Background = Paint(0xC0ECECEC), BorderBrush = Hairline, BorderThickness = new Thickness(1, 0, 0, 0), Child = body };
 
             SourceInitialized += (s, e) =>
             {
                 handle = new WindowInteropHelper(this).Handle;
                 SetWindowLong(handle, -20, GetWindowLong(handle, -20) | 0x08000000 | 0x00000080);
-                HwndSource.FromHwnd(handle).CompositionTarget.BackgroundColor = Colors.Transparent;
-                int square = 1, border = unchecked((int)0xFFFFFFFE);
-                DwmSetWindowAttribute(handle, 33, ref square, 4);
-                DwmSetWindowAttribute(handle, 34, ref border, 4);
-                if (!Acrylic()) Background = Paint(0xFFECECEC);
+                Blur();
             };
             Choose(tab);
             refresh = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
@@ -140,15 +137,14 @@ namespace MacExplorer
             Child = new TextBlock { Text = text, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
         };
 
-        bool Acrylic()
+        void Blur()
         {
-            var accent = new ACCENT { State = 4, Flags = 2, Color = 0xC0ECECEC };
+            var accent = new ACCENT { State = 3 };
             var data = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ACCENT)));
             Marshal.StructureToPtr(accent, data, false);
             var request = new COMPOSITION { Attribute = 19, Data = data, Size = Marshal.SizeOf(typeof(ACCENT)) };
-            var done = SetWindowCompositionAttribute(handle, ref request) != 0;
+            SetWindowCompositionAttribute(handle, ref request);
             Marshal.FreeHGlobal(data);
-            return done;
         }
 
         void Present()
