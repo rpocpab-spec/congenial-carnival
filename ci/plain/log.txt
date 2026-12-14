@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: заметки.txt
+ok   rename editor shows the name: setup.exe
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -19,8 +19,8 @@ ok   F11 covers the whole screen 0,0 1024,768
 ok   leaving full screen restores the window
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=106,130,9,148 frozen below=106,130,9,148
-info shadow while thawing 30:130 94:130 157:130 220:130 284:130 347:130 410:130 489:130 537:130 600:130 663:130 726:130 790:130 853:130 916:130
+info shadow live below=106,130,9,183 frozen below=106,130,9,183
+info shadow while thawing 30:130 94:130 157:130 220:130 284:130 331:130 394:130 457:130 521:130 584:130 647:130 710:130 774:130 837:130 900:130
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
@@ -68,6 +68,7 @@ ok   click outside closes the menu
 ok   right click is caught while the program is busy
 ok   notifications are read 2
 ok   night light record turns on and off
+ok   the dock is recognised under its copy name too
 ok   no dark dots on the shadow corner (12, 5)
 ok   notification panel opens
 ok   removed notification stays removed
