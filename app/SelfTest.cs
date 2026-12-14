@@ -507,6 +507,8 @@ namespace MacExplorer
                                 d_handle = h;
                                 return true;
                             };
+                            await Task.Delay(3000);
+                            Shoot("chrome-before");
                             ClaudeChrome.Start();
                             await Task.Delay(2000);
                             Check("claude window gets traffic lights inside it " + d_handle, ClaudeChrome.Left != null && ClaudeChrome.Menu != null);
@@ -515,6 +517,8 @@ namespace MacExplorer
                             File.AppendAllText(log, "note claude stand-in: " + ClaudeChrome.Describe() + "\n");
                             var d_red = ClaudeChrome.Probe();
                             Check("the red light is visible on screen " + d_red.ToString("X6"), d_red == 0xFF5F57);
+                            await Task.Delay(3000);
+                            Shoot("claude-chrome-later");
                             ClaudeChrome.Stop();
                             foreach (var p in System.Diagnostics.Process.GetProcessesByName("chrome")) try { p.Kill(); } catch (Exception) { }
                         }
