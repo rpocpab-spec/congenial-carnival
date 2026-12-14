@@ -227,7 +227,8 @@ namespace MacExplorer
                 // Dock прячет окно чуть раньше, чем показывает свой летящий снимок: без запаса тень мигает
                 if (!cameBack && state == "" && gone < LingerMs) return "";
                 // а из Dock снимок долетает с бледной тенью: настоящая встаёт под ним за миг до конца
-                if (cameBack && gone > LandedMs && gone < LandedMs + 250) return "";
+                // только своим окнам: у чужих анимация дольше, и пустая тень вставала раньше самого окна
+                if (owner != null && cameBack && gone > LandedMs && gone < LandedMs + 250) return "";
                 return "cloaked " + cloaked;
             }
             cloakedSince = default(DateTime);
