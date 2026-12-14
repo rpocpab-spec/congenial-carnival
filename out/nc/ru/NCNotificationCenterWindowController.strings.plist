@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Iig-w1-AyG.label</key>
+	<string>Вкл./выкл. статус</string>
+	<key>Iig-w1-AyG.paletteLabel</key>
+	<string>Вкл./выкл. статус</string>
+	<key>Tey-rc-47D.label</key>
+	<string>Не активно</string>
+	<key>Tey-rc-47D.paletteLabel</key>
+	<string>Статус</string>
+	<key>WFx-7d-kyn.ibExternalAccessibilityDescription</key>
+	<string>Настройки Центра уведомлений</string>
+	<key>gIg-wK-oZS.label</key>
+	<string>Открыть слои</string>
+	<key>gIg-wK-oZS.paletteLabel</key>
+	<string>Открыть слои</string>
+	<key>m3v-Ut-Ax2.title</key>
+	<string>Центр уведомлений</string>
+	<key>n0T-kU-Uly.title</key>
+	<string>App Store</string>
+	<key>nbG-uz-CnF.ibExternalAccessibilityDescription</key>
+	<string>Настройки Центра уведомлений</string>
+	<key>uIx-1N-v6u.title</key>
+	<string>Готово</string>
+	<key>vXl-2s-BW4.ibShadowedLabels[0]</key>
+	<string>Сегодня</string>
+	<key>vXl-2s-BW4.ibShadowedLabels[1]</key>
+	<string>Уведомления</string>
+	<key>y5x-aT-r5D.title</key>
+	<string>Изменить</string>
+</dict>
+</plist>

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>%@ New</key>
+	<string>Новых: %@</string>
+	<key>%@ minutes</key>
+	<string>%@ мин</string>
+	<key>%@, %@</key>
+	<string>%1$@, %2$@</string>
+	<key>Actions</key>
+	<string>Действия</string>
+	<key>All-day</key>
+	<string>На весь день</string>
+	<key>Cancel</key>
+	<string>Отменить</string>
+	<key>Close</key>
+	<string>Закрыть</string>
+	<key>Connection Error</key>
+	<string>Ошибка подключения</string>
+	<key>Customize this widget using the edit action</key>
+	<string>Настройте этот виджет с помощью действия редактирования.</string>
+	<key>Do Not Disturb</key>
+	<string>Не беспокоить</string>
+	<key>Done</key>
+	<string>Готово</string>
+	<key>Edit</key>
+	<string>Изменить</string>
+	<key>Enabled while mirrored</key>
+	<string>Включено при видеоповторе</string>
+	<key>EnabledUntilSunrise</key>
+	<string>Режим установлен до рассвета</string>
+	<key>Items</key>
+	<string>Объекты</string>
+	<key>Items (%ld)</key>
+	<string>Объекты (%ld)</string>
+	<key>Messages</key>
+	<string>Сообщения</string>
+	<key>More</key>
+	<string>Еще</string>
+	<key>NewButtonPlurarl</key>
+	<string>Новых: %@</string>
+	<key>No New Notifications</key>
+	<string>Нет новых уведомлений</string>
+	<key>Notification Center</key>
+	<string>Центр уведомлений</string>
+	<key>PROVIDER</key>
+	<string>%1$@ информация %2$@</string>
+	<key>PROVIDER_NEWLINE</key>
+	<string>%1$@ информация %2$@</string>
+	<key>Reply</key>
+	<string>Ответить</string>
+	<key>SHOW_LESS</key>
+	<string>Меньше…</string>
+	<key>SHOW_MORE</key>
+	<string>Больше…</string>
+	<key>Send</key>
+	<string>Отправить</string>
+	<key>Show</key>
+	<string>Показать</string>
+	<key>Show default view</key>
+	<string>Показать в режиме по умолчанию</string>
+	<key>Show editing view</key>
+	<string>Показать в режиме редактирования</string>
+	<key>Snooze</key>
+	<string>Позже</string>
+	<key>Social</key>
+	<string>Соцсети</string>
+	<key>Stock</key>
+	<string>Биржевая</string>
+	<key>Switch_Off</key>
+	<string>O</string>
+	<key>Switch_On</key>
+	<string>I</string>
+	<key>TCC_CANCEL</key>
+	<string>Не разрешать</string>
+	<key>TCC_OK</key>
+	<string>OK</string>
+	<key>TO_TIME_RELATIVE_FROM</key>
+	<string>— %@</string>
+	<key>Today</key>
+	<string>Сегодня</string>
+	<key>Today Summary</key>
+	<string>Обзор на сегодня</string>
+	<key>Tomorrow</key>
+	<string>Завтра</string>
+	<key>Tomorrow Summary</key>
+	<string>Обзор на завтра</string>
+	<key>TurnOnUntilScheduled_format</key>
+	<string>Режим установлен до %@</string>
+	<key>Weather</key>
+	<string>Метеорологическая</string>
+	<key>Will turn off at %@</key>
+	<string>Выключится в %@</string>
+	<key>Will turn off tomorrow</key>
+	<string>Выключится завтра</string>
+	<key>Will turn off tomorrow at %@</key>
+	<string>Выключится завтра в %@</string>
+	<key>Yesterday</key>
+	<string>Вчера</string>
+	<key>alert window</key>
+	<string>окно предупреждения</string>
+	<key>banner window</key>
+	<string>окно баннера</string>
+	<key>do not disturb on</key>
+	<string>функция «не беспокоить» включена</string>
+	<key>editable</key>
+	<string>редактируемый</string>
+	<key>editing</key>
+	<string>правка</string>
+	<key>for %@</key>
+	<string>%@</string>
+	<key>for 1 week</key>
+	<string>1 неделя</string>
+	<key>new widgets</key>
+	<string>новые виджеты</string>
+	<key>notification window</key>
+	<string>окно уведомлений</string>
+	<key>now</key>
+	<string>сейчас</string>
+	<key>thru %@</key>
+	<string>- %@</string>
+	<key>thru Tomorrow</key>
+	<string>- завтра</string>
+	<key>to %@</key>
+	<string>— %@</string>
+	<key>to Tomorrow, %@</key>
+	<string>— завтра, %@</string>
+	<key>until %@ before</key>
+	<string>за %@ до</string>
+	<key>until 1 day before</key>
+	<string>за один день</string>
+	<key>until 1 week before</key>
+	<string>за одну неделю</string>
+	<key>until end time</key>
+	<string>до окончания</string>
+	<key>until start time</key>
+	<string>до начала</string>
+	<key>widget</key>
+	<string>виджет</string>
+	<key>widgets</key>
+	<string>виджеты</string>
+</dict>
+</plist>
