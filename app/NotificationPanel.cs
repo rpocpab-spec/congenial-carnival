@@ -43,13 +43,14 @@ namespace MacExplorer
         const double Wide = 344;
         readonly StackPanel list = new StackPanel { Width = 320, Margin = new Thickness(12, 0, 12, 12) };
         IntPtr handle;
-        Border behind;
+        Border behind, surface;
         readonly TranslateTransform still = new TranslateTransform();   // снимок под панелью стоит на месте, пока она едет
         int top, pixels, height, screen;
         bool leaving;
         readonly DateTime born = DateTime.Now;
         string shown = "";
-        DispatcherTimer refresh;
+        DispatcherTimer refresh, second;
+        Action<DateTime> turnHands;
 
         static Brush Paint(uint argb) { var b = new SolidColorBrush(Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb)); b.Freeze(); return b; }
         static readonly Brush Ink = Paint(0xD9000000), Grey = Paint(0x80000000), Card = Paint(0x80FFFFFF), Hairline = Paint(0x26000000);
@@ -70,6 +71,7 @@ namespace MacExplorer
             if (panel == null || panel.leaving) return;
             panel.leaving = true;
             panel.refresh.Stop();
+            panel.second.Stop();
             panel.Slide(false, () => { panel.Close(); if (current == panel) current = null; });
         }
 
@@ -131,7 +133,7 @@ namespace MacExplorer
             DockPanel.SetDock(footer, Dock.Bottom);
             body.Children.Add(footer);
             body.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = list });
-            Content = behind = new Border { Child = new Border { Background = Paint(0xB3ECECEC), BorderBrush = Hairline, BorderThickness = new Thickness(1, 0, 0, 0), Child = body } };
+            Content = behind = new Border { Child = surface = new Border { Background = Brushes.Transparent, BorderBrush = Hairline, BorderThickness = new Thickness(1, 0, 0, 0), Child = body } };
 
             SourceInitialized += (s, e) =>
             {
@@ -141,6 +143,9 @@ namespace MacExplorer
             Choose(tab);
             refresh = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
             refresh.Tick += (s, e) => Fill();
+            second = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+            second.Tick += (s, e) => turnHands?.Invoke(DateTime.Now);
+            second.Start();
         }
 
         static Border Tab(string text, int column) => new Border
@@ -156,8 +161,9 @@ namespace MacExplorer
             new WindowInteropHelper(this).EnsureHandle();
             var scale = HwndSource.FromHwnd(handle).CompositionTarget.TransformToDevice.M11;
             pixels = (int)Math.Round(Wide * scale);
-            var snapshot = Vibrancy.Behind(screen - pixels, top, pixels, height);
+            var snapshot = Vibrancy.Behind(screen - pixels, top, pixels, height, true);
             if (snapshot != null) { snapshot.Transform = still; behind.Background = snapshot; }
+            else surface.Background = Paint(0xF2ECECEC);   // экран снять нельзя — просто светлый фон
             still.X = -pixels / scale;
             SetWindowPos(handle, (IntPtr)(-1), screen, top, pixels, height, 0x0010);
             Show();
@@ -196,10 +202,11 @@ namespace MacExplorer
         void Fill()
         {
             var notes = tab == 1 ? Notifications.Read() : new List<Note>();
-            var key = tab + ":" + DateTime.Today.DayOfYear + ":" + string.Join(",", notes.Select(n => n.Id));
+            var key = tab + ":" + Weather.Latest?.Taken.Ticks + ":" + DateTime.Today.DayOfYear + ":" + string.Join(",", notes.Select(n => n.Id));
             if (key == shown) return;
             shown = key;
             list.Children.Clear();
+            turnHands = null;
             if (tab == 0) { Today(); return; }
             if (notes.Count == 0)
             {
@@ -296,24 +303,46 @@ namespace MacExplorer
             return row;
         }
 
-        /// <summary>Строка вроде «Не беспокоить»: высота 44, значок, подпись 12 и пояснение 11.</summary>
-        static FrameworkElement Option(string image, double size, string title, string settings)
+        /// <summary>
+        /// «Night Shift» и «Не беспокоить»: строка 44, значок, подпись 12 и переключатель Catalina 42 × 24
+        /// с правым краем на 311 из 320. Щелчок по подписи открывает настройки Windows.
+        /// </summary>
+        static FrameworkElement Option(string image, double size, string title, string settings, bool? on, Func<bool, bool> set)
         {
             var row = new Grid { Height = 44, Background = Brushes.Transparent };
             var icon = new Image { Source = Assets.Embedded(image), Width = size, Height = size, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(16 - size / 2, 0, 0, 0) };
             row.Children.Add(icon);
-            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(29, 0, 30, 0) };
+            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(29, 0, 0, 0), Background = Brushes.Transparent };
             var name = Line(title, 12);
             name.FontWeight = FontWeights.Medium;
+            var note = Line("Включено", 11, Grey);
             text.Children.Add(name);
-            text.Children.Add(Line("Настроить в Windows", 11, Grey));
+            text.Children.Add(note);
+            text.MouseLeftButtonUp += (s, e) => OpenSettings(settings);
             row.Children.Add(text);
-            var arrow = Line("›", 18, Grey);
-            arrow.HorizontalAlignment = HorizontalAlignment.Right;
-            arrow.VerticalAlignment = VerticalAlignment.Center;
-            arrow.Margin = new Thickness(0, 0, 12, 2);
-            row.Children.Add(arrow);
-            row.MouseLeftButtonUp += (s, e) => OpenSettings(settings);
+
+            bool state = on == true;
+            var track = new Image { Width = 42, Height = 24 };
+            var knob = new Image { Source = Assets.Embedded("NCSwitchKnob"), Width = 25, Height = 24 };
+            var move = new TranslateTransform(state ? 17 : 0, 0);
+            knob.RenderTransform = move;
+            var toggle = new Canvas { Width = 42, Height = 24, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(269, 0, 0, 0), Background = Brushes.Transparent, Tag = title };
+            toggle.Children.Add(track);
+            toggle.Children.Add(knob);
+            void Show()
+            {
+                track.Source = Assets.Embedded(state ? "NCSwitchOn" : "NCSwitchOff");
+                note.Visibility = state ? Visibility.Visible : Visibility.Collapsed;
+            }
+            Show();
+            toggle.MouseLeftButtonUp += (s, e) =>
+            {
+                if (!set(!state)) { OpenSettings(settings); return; }
+                state = !state;
+                Show();
+                move.BeginAnimation(TranslateTransform.XProperty, new System.Windows.Media.Animation.DoubleAnimation(state ? 17 : 0, TimeSpan.FromMilliseconds(160)));
+            };
+            row.Children.Add(toggle);
             return row;
         }
 
@@ -330,9 +359,9 @@ namespace MacExplorer
         {
             var now = DateTime.Today;
             var options = new StackPanel();
-            options.Children.Add(Option("night_shift", 20, "NIGHT SHIFT", "ms-settings:nightlight"));
+            options.Children.Add(Option("night_shift", 20, "NIGHT SHIFT", "ms-settings:nightlight", Toggles.NightShift, Toggles.SetNightShift));
             options.Children.Add(new System.Windows.Shapes.Rectangle { Height = 1, Fill = Hairline, Margin = new Thickness(29, 0, 0, 0) });
-            options.Children.Add(Option("DNDMoon", 14, "НЕ БЕСПОКОИТЬ", "ms-settings:quiethours"));
+            options.Children.Add(Option("DNDMoon", 14, "НЕ БЕСПОКОИТЬ", "ms-settings:quiethours", Toggles.DoNotDisturb, Toggles.SetDoNotDisturb));
             list.Children.Add(Widget(options));
 
             var date = Line(Capital(now.ToString("dddd", Ru)) + ",\n" + now.ToString("d MMMM", Ru), 34, Grey);
@@ -341,27 +370,74 @@ namespace MacExplorer
             date.Margin = new Thickness(30, 22, 0, 24);
             list.Children.Add(date);
 
+            WeatherWidget();
+
+            var calendar = new StackPanel();
+            calendar.Children.Add(Header(Glyph("\uE787"), "Календарь"));
+            var none = Line("Сегодня нет событий", 12, Grey);
+            none.Margin = new Thickness(14, 6, 14, 12);
+            calendar.Children.Add(none);
+            list.Children.Add(Widget(calendar));
+
             var clock = new StackPanel();
-            clock.Children.Add(Header(Glyph("\uE823"), "Мировое время"));
+            clock.Children.Add(Header(new Image { Source = Assets.Embedded("clockwhite_face") }, "Мировое время"));
             clock.Children.Add(Dial(DateTime.Now));
             var city = Line(City(), 11, Grey);
-            city.Margin = new Thickness(14, 2, 0, 10);
-            city.Width = 72;
+            city.Margin = new Thickness(8, 4, 0, 10);
+            city.Width = 76;
             city.TextAlignment = TextAlignment.Center;
             city.HorizontalAlignment = HorizontalAlignment.Left;
             clock.Children.Add(city);
             list.Children.Add(Widget(clock));
+        }
 
-            var month = new System.Windows.Controls.Primitives.UniformGrid { Columns = 7, Margin = new Thickness(10, 2, 10, 8) };
-            foreach (var d in new[] { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс" }) month.Children.Add(Cell(d, Grey, null));
-            var start = new DateTime(now.Year, now.Month, 1);
-            for (int i = ((int)start.DayOfWeek + 6) % 7; i > 0; i--) month.Children.Add(Cell("", Ink, null));
-            for (int d = 1; d <= DateTime.DaysInMonth(now.Year, now.Month); d++)
-                month.Children.Add(Cell(d.ToString(), d == now.Day ? Brushes.White : Ink, d == now.Day ? Paint(0xFFE8453C) : null));
-            var calendar = new StackPanel();
-            calendar.Children.Add(Header(Glyph("\uE787"), "Календарь"));
-            calendar.Children.Add(month);
-            list.Children.Add(Widget(calendar));
+        /// <summary>Виджет «Погода»: размеры из WPWeatherLocationViewController и WPWeatherForecastItemViewController.</summary>
+        void WeatherWidget()
+        {
+            var ui = Dispatcher;
+            Weather.Refresh(City(), () => ui.BeginInvoke(new Action(() => { if (!leaving) Fill(); })));
+            var box = new StackPanel();
+            box.Children.Add(Header(new Image { Source = Assets.Embedded("wx_partly") }, "Погода"));
+            var f = Weather.Latest;
+            if (f == null)
+            {
+                var none = Line("Прогноз недоступен", 11, Grey);
+                none.HorizontalAlignment = HorizontalAlignment.Center;
+                none.Margin = new Thickness(0, 14, 0, 18);
+                box.Children.Add(none);
+                list.Children.Add(Widget(box));
+                return;
+            }
+            void Put(Canvas on, FrameworkElement what, double x, double y) { Canvas.SetLeft(what, x); Canvas.SetTop(what, y); on.Children.Add(what); }
+            var top = new Canvas { Width = 320, Height = 48 };
+            Put(top, Line(f.Taken.ToString("H:mm"), 11, Grey), 15, 7);
+            Put(top, Line(f.City, 13), 15, 22);
+            Put(top, new Image { Source = Assets.Embedded(Forecast.Icon(f.Code, f.Day)), Width = 28, Height = 28 }, 211, 10);
+            var now = Line(f.Degrees + "°", 34);
+            now.Width = 70;
+            now.TextAlignment = TextAlignment.Right;
+            Put(top, now, 235, 2);
+            box.Children.Add(top);
+            box.Children.Add(new System.Windows.Shapes.Rectangle { Height = 1, Fill = Hairline, Margin = new Thickness(16, 0, 16, 0) });
+            var strip = new Canvas { Width = 320, Height = 100 };
+            for (int i = 0; i < f.Hours.Count; i++)
+            {
+                var h = f.Hours[i];
+                double x = 16 + i * 48;
+                void Centered(string s, double size, double y, Brush ink)
+                {
+                    var t = Line(s, size, ink);
+                    t.Width = 48;
+                    t.TextAlignment = TextAlignment.Center;
+                    Put(strip, t, x, y);
+                }
+                Centered(h.At.ToString("H:00"), 12, 7, Ink);
+                if (h.Chance >= 10) Centered(h.Chance / 10 * 10 + "%", 10, 26, Ink);
+                Put(strip, new Image { Source = Assets.Embedded(Forecast.Icon(h.Code, h.Day)), Width = 28, Height = 28 }, x + 10, 41);
+                Centered(h.Degrees + "°", 13, 73, Ink);
+            }
+            box.Children.Add(strip);
+            list.Children.Add(Widget(box));
         }
 
         static TextBlock Glyph(string code) => new TextBlock { Text = code, FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 12, Foreground = Grey };
@@ -374,30 +450,39 @@ namespace MacExplorer
             return name.Split(',')[0].Trim();
         }
 
-        static FrameworkElement Dial(DateTime t)
+        /// <summary>Часы из виджета «Мировое время»: циферблат 60 и стрелки из прошивки, ночью циферблат тёмный.</summary>
+        FrameworkElement Dial(DateTime now)
         {
-            var face = new Canvas { Width = 72, Height = 72, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(14, 4, 0, 0) };
-            face.Children.Add(new System.Windows.Shapes.Ellipse { Width = 72, Height = 72, Fill = Brushes.White, Stroke = Hairline });
-            void Hand(double turn, double length, double width, Brush ink)
+            var dial = new Canvas { Width = 60, Height = 60, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(16, 6, 0, 0) };
+            var look = now.Hour >= 6 && now.Hour < 18 ? "clockwhite_" : "clockblack_";
+            Image Part(string part, double w, double h, double below, RotateTransform turn)
             {
-                var a = turn * 2 * Math.PI;
-                face.Children.Add(new System.Windows.Shapes.Line { X1 = 36, Y1 = 36, X2 = 36 + Math.Sin(a) * length, Y2 = 36 - Math.Cos(a) * length, Stroke = ink, StrokeThickness = width, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round });
+                var image = new Image { Source = Assets.Embedded(look + part), Width = w, Height = h };
+                Canvas.SetLeft(image, 30 - w / 2);
+                Canvas.SetTop(image, 30 + below - h);
+                if (turn != null) { turn.CenterX = w / 2; turn.CenterY = h - below; image.RenderTransform = turn; }
+                dial.Children.Add(image);
+                return image;
             }
-            for (int i = 0; i < 12; i++)
+            var hour = new RotateTransform();
+            var minute = new RotateTransform();
+            var seconds = new RotateTransform();
+            Part("face", 60, 60, 30, null);
+            Part("hourhand", 4, 13, 2, hour);
+            Part("minutehand", 4, 20, 2, minute);
+            Part("pin", 4, 4, 2, null);
+            Part("secondhand", 3, 28, 7, seconds);
+            Part("secondpin", 2, 2, 1, null);
+            void Turn(DateTime t)
             {
-                var a = i / 12.0 * 2 * Math.PI;
-                face.Children.Add(new System.Windows.Shapes.Line { X1 = 36 + Math.Sin(a) * 30, Y1 = 36 - Math.Cos(a) * 30, X2 = 36 + Math.Sin(a) * 33, Y2 = 36 - Math.Cos(a) * 33, Stroke = Grey, StrokeThickness = 1 });
+                hour.Angle = (t.Hour % 12 + t.Minute / 60.0) * 30;
+                minute.Angle = (t.Minute + t.Second / 60.0) * 6;
+                seconds.Angle = t.Second * 6;
             }
-            Hand((t.Hour % 12 + t.Minute / 60.0) / 12, 18, 2.6, Ink);
-            Hand(t.Minute / 60.0, 27, 1.8, Ink);
-            return face;
+            Turn(now);
+            turnHands = Turn;
+            return dial;
         }
-
-        static FrameworkElement Cell(string text, Brush ink, Brush fill) => new Border
-        {
-            Width = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = fill,
-            Child = new TextBlock { Text = text, FontSize = 11, Foreground = ink, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
-        };
 
         static string Capital(string s) => s.Length == 0 ? s : char.ToUpper(s[0]) + s.Substring(1);
 

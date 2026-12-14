@@ -481,6 +481,13 @@ namespace MacExplorer
                         Notifications.HiddenFile = Path.Combine(root, "hidden.txt");
                         var d_notes = Notifications.Read();
                         Check("notifications are read " + d_notes.Count, d_notes.Count == 2 && d_notes[0].Title.StartsWith("Снимок"));
+                        // погода для снимка подставная: сеть в проверке не нужна
+                        Weather.Offline = true;
+                        Weather.Latest = new Forecast { City = "Москва", Taken = DateTime.Now, Degrees = -4, Code = 71, Day = true,
+                            Hours = Enumerable.Range(1, 6).Select(i => new Hour { At = DateTime.Today.AddHours(12 + i), Degrees = -4 - i / 2, Code = new[] { 71, 71, 3, 2, 0, 61 }[i - 1], Chance = i < 3 ? 40 : 0, Day = i < 4 }).ToList() };
+                        var d_night = new byte[41]; d_night[18] = 0x13;
+                        var d_lit = Toggles.Turned(d_night, true);
+                        Check("night light record turns on and off", d_lit != null && d_lit.Length == 43 && d_lit[18] == 0x15 && d_lit[23] == 0x10 && Toggles.Turned(d_lit, false).Length == 41);
                         NotificationPanel.Toggle(30);
                         await Task.Delay(1500);
                         Check("notification panel opens", NotificationPanel.IsOpen);
