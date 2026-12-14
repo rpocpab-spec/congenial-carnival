@@ -392,8 +392,8 @@ namespace MacSafari
                             // настоящий щелчок по странице: без него браузер полный экран не даёт
                             await page.Core.ExecuteScriptAsync("window.why='';document.onclick=function(){document.documentElement.requestFullscreen().catch(function(e){window.why=e.message})}");
                             w.Activate();
-                            var middle = page.View.PointToScreen(new Point(page.View.ActualWidth / 2, page.View.ActualHeight / 2));
-                            System.Windows.Forms.Cursor.Position = new System.Drawing.Point((int)middle.X, (int)middle.Y);
+                            var spot = page.View.PointToScreen(new Point(page.View.ActualWidth / 2, page.View.ActualHeight / 2));
+                            System.Windows.Forms.Cursor.Position = new System.Drawing.Point((int)spot.X, (int)spot.Y);
                             await Task.Delay(300);
                             Click(2, 0, 0, 0, IntPtr.Zero); Click(4, 0, 0, 0, IntPtr.Zero);
                             await Wait(() => w.IsFullScreen, 5);
