@@ -28,17 +28,12 @@ namespace MacExplorer
         [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
         [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int Size; public RECT Monitor, Work; public int Flags; }
         [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
-        [StructLayout(LayoutKind.Sequential)] struct ACCENT { public int State, Flags; public uint Color; public int Animation; }
-        [StructLayout(LayoutKind.Sequential)] struct COMPOSITION { public int Attribute; public IntPtr Data; public int Size; }
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int height, uint flags);
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
         [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
         [DllImport("user32.dll")] static extern IntPtr MonitorFromPoint(POINT p, int flags);
         [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
-        [DllImport("user32.dll")] static extern int SetWindowRgn(IntPtr h, IntPtr region, bool redraw);
-        [DllImport("gdi32.dll")] static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int width, int height);
-        [DllImport("user32.dll")] static extern int SetWindowCompositionAttribute(IntPtr h, ref COMPOSITION data);
 
         static readonly List<MenuWindow> open = new List<MenuWindow>();
         public static bool IsOpen => open.Count > 0;
@@ -69,27 +64,16 @@ namespace MacExplorer
             UseLayoutRounding = true;
             var panel = new StackPanel { Margin = new Thickness(0, 4, 0, 4), MinWidth = 180 };
             foreach (var item in items) panel.Children.Add(item == null ? Separator() : Row(item));
-            Content = new Border { Background = Paint(0xB3F6F6F6), BorderBrush = Paint(0x40000000), BorderThickness = new Thickness(0.5), CornerRadius = new CornerRadius(5), Child = panel };
+            Content = new Border { CornerRadius = new CornerRadius(5), Child = new Border { Background = Paint(0xB3F6F6F6), BorderBrush = Paint(0x40000000), BorderThickness = new Thickness(0.5), CornerRadius = new CornerRadius(5), Child = panel } };
             SourceInitialized += (s, e) =>
             {
                 handle = new WindowInteropHelper(this).Handle;
                 SetWindowLong(handle, -20, GetWindowLong(handle, -20) | 0x08000000 | 0x00000080);
-                Blur(handle);
             };
         }
 
-        static void Blur(IntPtr h)
-        {
-            var accent = new ACCENT { State = 3 };
-            var data = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ACCENT)));
-            Marshal.StructureToPtr(accent, data, false);
-            var request = new COMPOSITION { Attribute = 19, Data = data, Size = Marshal.SizeOf(typeof(ACCENT)) };
-            SetWindowCompositionAttribute(h, ref request);
-            Marshal.FreeHGlobal(data);
-        }
-
         /// <summary>Пункты меню по порядку (для проверки).</summary>
-        internal UIElementCollection Rows => ((StackPanel)((Border)Content).Child).Children;
+        internal UIElementCollection Rows => ((StackPanel)((Border)((Border)Content).Child).Child).Children;
 
         static FrameworkElement Separator() => new Border { Height = 12, Child = new Border { Height = 1, Background = Line, VerticalAlignment = VerticalAlignment.Center } };
 
@@ -172,14 +156,12 @@ namespace MacExplorer
             GetMonitorInfo(MonitorFromPoint(new POINT { X = x, Y = y }, 2), ref info);
             if (x + w > info.Work.Right) x = left - w;
             if (y + h > info.Work.Bottom) y = Math.Max(info.Work.Top, y - h);
+            ((Border)content).Background = Vibrancy.Behind(x, y, w, h);
             Left = x / scale;
             Top = y / scale;
             Show();
             SetWindowPos(handle, (IntPtr)(-1), x, y, 0, 0, 0x0001 | 0x0010);
-            // размытие не должно торчать из-за скруглённых углов
-            GetWindowRect(handle, out var r);
-            int corner = (int)Math.Round(10 * scale);
-            SetWindowRgn(handle, CreateRoundRectRgn(0, 0, r.Right - r.Left + 1, r.Bottom - r.Top + 1, corner, corner), true);
+
         }
 
         /// <summary>Показывает меню левым верхним углом в точке экрана (в пикселях).</summary>

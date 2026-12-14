@@ -22,15 +22,12 @@ namespace MacExplorer
     sealed class NotificationPanel : Window
     {
         [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
-        [StructLayout(LayoutKind.Sequential)] struct ACCENT { public int State, Flags; public uint Color; public int Animation; }
-        [StructLayout(LayoutKind.Sequential)] struct COMPOSITION { public int Attribute; public IntPtr Data; public int Size; }
         [StructLayout(LayoutKind.Sequential)] struct SIZE { public int W, H; }
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int height, uint flags);
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
         [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
         [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
-        [DllImport("user32.dll")] static extern int SetWindowCompositionAttribute(IntPtr h, ref COMPOSITION data);
         [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         interface IImageFactory { [PreserveSig] int GetImage(SIZE size, int flags, out IntPtr bitmap); }
         [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
@@ -46,6 +43,8 @@ namespace MacExplorer
         const double Wide = 344;
         readonly StackPanel list = new StackPanel { Width = 320, Margin = new Thickness(12, 0, 12, 12) };
         IntPtr handle;
+        Border behind;
+        readonly TranslateTransform still = new TranslateTransform();   // снимок под панелью стоит на месте, пока она едет
         int top, pixels, height, screen;
         bool leaving;
         string shown = "";
@@ -124,13 +123,12 @@ namespace MacExplorer
             DockPanel.SetDock(footer, Dock.Bottom);
             body.Children.Add(footer);
             body.Children.Add(new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Hidden, Content = list });
-            Content = new Border { Background = Paint(0xC0ECECEC), BorderBrush = Hairline, BorderThickness = new Thickness(1, 0, 0, 0), Child = body };
+            Content = behind = new Border { Child = new Border { Background = Paint(0xB3ECECEC), BorderBrush = Hairline, BorderThickness = new Thickness(1, 0, 0, 0), Child = body } };
 
             SourceInitialized += (s, e) =>
             {
                 handle = new WindowInteropHelper(this).Handle;
                 SetWindowLong(handle, -20, GetWindowLong(handle, -20) | 0x08000000 | 0x00000080);
-                Blur();
             };
             Choose(tab);
             refresh = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
@@ -143,16 +141,6 @@ namespace MacExplorer
             Child = new TextBlock { Text = text, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }
         };
 
-        void Blur()
-        {
-            var accent = new ACCENT { State = 3 };
-            var data = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ACCENT)));
-            Marshal.StructureToPtr(accent, data, false);
-            var request = new COMPOSITION { Attribute = 19, Data = data, Size = Marshal.SizeOf(typeof(ACCENT)) };
-            SetWindowCompositionAttribute(handle, ref request);
-            Marshal.FreeHGlobal(data);
-        }
-
         void Present()
         {
             screen = GetSystemMetrics(0);
@@ -160,6 +148,9 @@ namespace MacExplorer
             new WindowInteropHelper(this).EnsureHandle();
             var scale = HwndSource.FromHwnd(handle).CompositionTarget.TransformToDevice.M11;
             pixels = (int)Math.Round(Wide * scale);
+            var snapshot = Vibrancy.Behind(screen - pixels, top, pixels, height);
+            if (snapshot != null) { snapshot.Transform = still; behind.Background = snapshot; }
+            still.X = -pixels / scale;
             SetWindowPos(handle, (IntPtr)(-1), screen, top, pixels, height, 0x0010);
             Show();
             Slide(true, null);
@@ -176,6 +167,7 @@ namespace MacExplorer
                 double t = Math.Min(1, clock.ElapsedMilliseconds / 260.0), eased = 1 - Math.Pow(1 - t, 3);
                 int x = screen - (int)Math.Round(pixels * (into ? eased : 1 - eased));
                 SetWindowPos(handle, (IntPtr)(-1), x, top, pixels, height, 0x0010);
+                still.X = -(x - (screen - pixels)) / PresentationSource.FromVisual(this).CompositionTarget.TransformToDevice.M11;
                 if (t < 1) return;
                 step.Stop();
                 done?.Invoke();
