@@ -142,7 +142,7 @@ namespace MacExplorer
                     Check("shadow stays around the frozen window " + around.ToString("0.0"), around < 5);
                     File.AppendAllText(log, "info shadow live " + Probe(live) + " frozen " + Probe(frozen) + "\n");
                     var thawing = Frost.Thaw(win);
-                    var steps = new List<string>();
+                    var steps = new System.Collections.Generic.List<string>();
                     var clock = System.Diagnostics.Stopwatch.StartNew();
                     while (clock.ElapsedMilliseconds < 900)
                     {
