@@ -494,6 +494,7 @@ namespace MacExplorer
                         NotificationPanel.Toggle(30);
                         await Task.Delay(1500);
                         Check("notification panel opens", NotificationPanel.IsOpen);
+                        Check("notification panel slides over several frames " + NotificationPanel.LastSlideFrames, NotificationPanel.LastSlideFrames >= 7);
                         Shoot("notifications");
                         Notifications.Hide(d_notes.Take(1));
                         Check("removed notification stays removed", Notifications.Read().Count == 1);

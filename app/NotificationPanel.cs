@@ -28,6 +28,7 @@ namespace MacExplorer
         [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
         [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
         [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+        [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int value, int size);
         [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         interface IImageFactory { [PreserveSig] int GetImage(SIZE size, int flags, out IntPtr bitmap); }
         [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
@@ -86,13 +87,14 @@ namespace MacExplorer
         {
             WindowStyle = WindowStyle.None;
             ResizeMode = ResizeMode.NoResize;
-            AllowsTransparency = true;
+            // непрозрачное окно: фон у панели — готовый снимок, а прозрачное окно WPF перерисовывает
+            // целиком процессором, и на ноутбуке выезд превращался в один-два скачка
             ShowInTaskbar = false;
             ShowActivated = false;
             Topmost = true;
             WindowStartupLocation = WindowStartupLocation.Manual;
             Left = -20000; Top = -20000; Width = Wide; Height = 400;
-            Background = Brushes.Transparent;
+            Background = Paint(0xFFECECEC);
             TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale);
             // без подгонки букв к пикселям: иначе «О», «С» у этого шрифта подпрыгивают над строкой
             TextOptions.SetTextHintingMode(this, TextHintingMode.Animated);
@@ -139,6 +141,9 @@ namespace MacExplorer
             {
                 handle = new WindowInteropHelper(this).Handle;
                 SetWindowLong(handle, -20, GetWindowLong(handle, -20) | 0x08000000 | 0x00000080);
+                int square = 1, noLine = unchecked((int)0xFFFFFFFE);
+                DwmSetWindowAttribute(handle, 33, ref square, 4);
+                DwmSetWindowAttribute(handle, 34, ref noLine, 4);
             };
             Choose(tab);
             refresh = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
@@ -171,22 +176,38 @@ namespace MacExplorer
             refresh.Start();
         }
 
-        // выезжает и уезжает за четверть секунды с торможением
+        internal static int LastSlideFrames;   // для проверки: сколько кадров было в последнем выезде
+
+        // выезжает и уезжает за четверть секунды с торможением, по кадрам экрана
         void Slide(bool into, Action done)
         {
-            var clock = Stopwatch.StartNew();
-            var step = new DispatcherTimer(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(10) };
-            step.Tick += (s, e) =>
+            var scale = PresentationSource.FromVisual(this).CompositionTarget.TransformToDevice.M11;
+            var clock = new Stopwatch();
+            double passed = 0, last = 0;
+            int warm = 2, frames = 0;
+            var rendering = TimeSpan.Zero;
+            EventHandler step = null;
+            step = (s, e) =>
             {
-                double t = Math.Min(1, clock.ElapsedMilliseconds / 260.0), eased = 1 - Math.Pow(1 - t, 3);
+                var now = ((RenderingEventArgs)e).RenderingTime;
+                if (now == rendering) return;
+                rendering = now;
+                // первые кадры уходят на отрисовку содержимого: их в счёт выезда не берём
+                if (warm > 0) { warm--; if (warm == 0) clock.Start(); return; }
+                // задержавшийся кадр не должен проглотить половину пути
+                passed += Math.Min(34, clock.Elapsed.TotalMilliseconds - last);
+                last = clock.Elapsed.TotalMilliseconds;
+                double t = Math.Min(1, passed / 260.0), eased = 1 - Math.Pow(1 - t, 3);
                 int x = screen - (int)Math.Round(pixels * (into ? eased : 1 - eased));
                 SetWindowPos(handle, (IntPtr)(-1), x, top, pixels, height, 0x0010);
-                still.X = -(x - (screen - pixels)) / PresentationSource.FromVisual(this).CompositionTarget.TransformToDevice.M11;
+                still.X = -(x - (screen - pixels)) / scale;
+                frames++;
                 if (t < 1) return;
-                step.Stop();
+                CompositionTarget.Rendering -= step;
+                LastSlideFrames = frames;
                 done?.Invoke();
             };
-            step.Start();
+            CompositionTarget.Rendering += step;
         }
 
         static TextBlock Line(string text, double size = 13, Brush ink = null, bool bold = false) => new TextBlock

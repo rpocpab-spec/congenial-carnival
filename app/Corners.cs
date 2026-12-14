@@ -39,7 +39,7 @@ namespace MacExplorer
             {
                 var w = (Window)s;
                 // прозрачные окна (тень) рисуют свои края сами: со скруглением Windows обвела бы их рамкой
-                if (w.AllowsTransparency) return;
+                if (w.AllowsTransparency || w is NotificationPanel) return;
                 var h = new System.Windows.Interop.WindowInteropHelper(w).Handle;
                 if (h != IntPtr.Zero) Set(h, Small);
             }));
