@@ -1,4 +1,5 @@
 name: nc2
+# rerun
 on:
   push:
     paths: ['.github/workflows/nc2.yml']
