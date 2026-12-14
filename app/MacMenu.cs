@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows;
@@ -37,6 +38,9 @@ namespace MacExplorer
 
         static readonly List<MenuWindow> open = new List<MenuWindow>();
         public static bool IsOpen => open.Count > 0;
+        // перехватчик мыши живёт в своём потоке: ему достаются только номера окон
+        static volatile IntPtr[] handles = new IntPtr[0];
+        static void Sync() => handles = open.Select(w => w.handle).ToArray();
 
         static readonly Brush Ink = Paint(0xD9000000), Faint = Paint(0x40000000), Grey = Paint(0x66000000), Blue = Paint(0xFF2F6FE0), Line = Paint(0x1C000000);
         static Brush Paint(uint argb) { var b = new SolidColorBrush(Color.FromArgb((byte)(argb >> 24), (byte)(argb >> 16), (byte)(argb >> 8), (byte)argb)); b.Freeze(); return b; }
@@ -136,6 +140,7 @@ namespace MacExplorer
             if (child == null) return;
             child.CloseChild();
             open.Remove(child);
+            Sync();
             child.Close();
             child = null;
             ((Action<bool>)childRow.Tag)(false);
@@ -161,7 +166,7 @@ namespace MacExplorer
             Top = y / scale;
             Show();
             SetWindowPos(handle, (IntPtr)(-1), x, y, 0, 0, 0x0001 | 0x0010);
-
+            Sync();
         }
 
         /// <summary>Показывает меню левым верхним углом в точке экрана (в пикселях).</summary>
@@ -173,8 +178,8 @@ namespace MacExplorer
 
         public static bool Contains(int x, int y)
         {
-            foreach (var w in open)
-                if (GetWindowRect(w.handle, out var r) && x >= r.Left && x < r.Right && y >= r.Top && y < r.Bottom) return true;
+            foreach (var h in handles)
+                if (GetWindowRect(h, out var r) && x >= r.Left && x < r.Right && y >= r.Top && y < r.Bottom) return true;
             return false;
         }
 
@@ -182,6 +187,7 @@ namespace MacExplorer
         {
             var all = open.ToArray();
             open.Clear();
+            Sync();
             foreach (var w in all)
             {
                 var menu = w;

@@ -72,12 +72,14 @@ namespace MacSafari
             w.SourceInitialized += (a, b) => HwndSource.FromHwnd(new WindowInteropHelper(w).Handle).AddHook(
                 (IntPtr h, int msg, IntPtr wp, IntPtr lp, ref bool handled) =>
                 {
+                    if (msg == 0x0112) Shadow.Note("syscommand " + (wp.ToInt64() & 0xFFF0).ToString("X"));
                     // сворачивание из панели задач, дока или с клавиатуры
                     if (msg == 0x0112 && (wp.ToInt64() & 0xFFF0) == 0xF020 && !s.Frozen && seeThrough()) { handled = true; Minimize(w); }
                     return IntPtr.Zero;
                 });
             w.StateChanged += async (a, b) =>
             {
+                Shadow.Note("state " + w.WindowState + (s.Frozen ? " frozen" : ""));
                 if (w.WindowState == WindowState.Minimized || !s.Frozen) return;
                 await Task.Delay(900);   // окно ещё «летит» из Dock
                 if (w.WindowState != WindowState.Minimized) await Thaw(w);
@@ -105,8 +107,9 @@ namespace MacSafari
             if (!all.TryGetValue(w, out var s) || !s.SeeThrough()) return;
             BitmapSource shot = null;
             try { shot = Grab(w, s.Root); }
-            catch (Exception) { }   // экран снять нельзя (заблокирован) — сворачиваемся как есть
-            if (shot == null) return;
+            catch (Exception e) { Shadow.Note("frost grab failed " + e.Message); }   // экран снять нельзя (заблокирован) — сворачиваемся как есть
+            if (shot == null) { Shadow.Note("frost skipped: no picture"); return; }
+            Shadow.Note("frost frozen");
             s.Frozen = true;
             s.Picture.Source = shot;
             s.Picture.Width = s.Root.ActualWidth;

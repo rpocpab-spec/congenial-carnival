@@ -35,7 +35,7 @@ namespace MacExplorer
         [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr handle);
 
         static NotificationPanel current;
-        public static bool IsOpen => current != null && !current.leaving;
+        public static bool IsOpen { get { var panel = current; return panel != null && !panel.leaving; } }
         static int tab = 1;
         static readonly Dictionary<string, (string Name, ImageSource Icon)> apps = new Dictionary<string, (string, ImageSource)>();
         static readonly CultureInfo Ru = new CultureInfo("ru-RU");
@@ -47,6 +47,7 @@ namespace MacExplorer
         readonly TranslateTransform still = new TranslateTransform();   // снимок под панелью стоит на месте, пока она едет
         int top, pixels, height, screen;
         bool leaving;
+        readonly DateTime born = DateTime.Now;
         string shown = "";
         DispatcherTimer refresh;
 
@@ -56,7 +57,8 @@ namespace MacExplorer
         /// <param name="barHeight">высота строки меню в пикселях</param>
         public static void Toggle(int barHeight)
         {
-            if (IsOpen) { Dismiss(); return; }
+            // второй щелчок, пока панель ещё открывается, её не закрывает
+            if (IsOpen) { if ((DateTime.Now - current.born).TotalMilliseconds > 500) Dismiss(); return; }
             current?.Close();
             current = new NotificationPanel(barHeight);
             current.Present();
@@ -71,7 +73,11 @@ namespace MacExplorer
             panel.Slide(false, () => { panel.Close(); if (current == panel) current = null; });
         }
 
-        public static bool Contains(int x, int y) => IsOpen && GetWindowRect(current.handle, out var r) && x >= r.Left && x < r.Right && y >= r.Top && y < r.Bottom;
+        public static bool Contains(int x, int y)
+        {
+            var panel = current;
+            return panel != null && !panel.leaving && GetWindowRect(panel.handle, out var r) && x >= r.Left && x < r.Right && y >= r.Top && y < r.Bottom;
+        }
         internal static NotificationPanel Current => current;
 
         NotificationPanel(int barHeight)
@@ -432,6 +438,12 @@ namespace MacExplorer
                 if (name.Contains(".") && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) name = name.Substring(name.LastIndexOf('.') + 1);
             }
             return apps[id] = (name, icon);
+        }
+
+        /// <summary>Названия и значки узнаются заранее, чтобы первое открытие не тянулось.</summary>
+        internal static void Prepare()
+        {
+            foreach (var id in Notifications.Read().Select(n => n.App).Distinct().ToList()) App(id);
         }
 
         static void Launch(string id)

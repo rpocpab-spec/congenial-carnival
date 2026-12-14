@@ -431,6 +431,22 @@ namespace MacExplorer
                         await Task.Delay(700);
                         Check("click outside closes the menu", !MenuWindow.IsOpen);
                     }
+                    // пока программа занята, щелчок всё равно не должен уходить к Windows
+                    {
+                        MenuProbe.SetCursorPos(d_area.Width / 2, d_area.Height / 3); await Task.Delay(200);
+                        var d_click = new System.Threading.Thread(() =>
+                        {
+                            System.Threading.Thread.Sleep(300);
+                            MenuProbe.mouse_event(8, 0, 0, 0, IntPtr.Zero); System.Threading.Thread.Sleep(80);
+                            MenuProbe.mouse_event(16, 0, 0, 0, IntPtr.Zero);
+                        });
+                        d_click.Start();
+                        System.Threading.Thread.Sleep(2500);   // основной поток занят
+                        await Task.Delay(900);
+                        Check("right click is caught while the program is busy", MenuWindow.Windows.Count == 1 && MenuProbe.FindWindow("#32768", null) == IntPtr.Zero);
+                        MenuWindow.CloseAll(false);
+                        await Task.Delay(400);
+                    }
                     // центр уведомлений: своя база того же вида, что у Windows
                     {
                         var d_dbPath = Path.Combine(root, "wpn.db");

@@ -211,7 +211,7 @@ namespace MacExplorer
         }
 
         // что происходило с окном — если тень снова где-то отстанет
-        static void Note(string what)
+        internal static void Note(string what)
         {
             try
             {
