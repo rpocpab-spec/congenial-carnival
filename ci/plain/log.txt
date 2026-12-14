@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: Отчёт.pdf
+ok   rename editor shows the name: setup.exe
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -17,13 +17,13 @@ ok   top edge brings title row back
 ok   restore shows title row
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.5
-info shadow live below=6,8,9,11 frozen below=6,8,9,11
-info shadow while thawing 54:5 149:8 215:8 279:8 356:8 451:8 531:8 610:8 674:8 753:8 832:8 893:8
+info shadow live below=85,8,9,11 frozen below=85,8,9,11
+info shadow while thawing 34:5 129:8 195:8 258:8 321:8 401:8 463:8 528:8 591:8 654:8 718:8 781:8 844:8 908:8
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66076 66076
+ok   resize grip just outside and inside the edge 66070 66070
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -66,7 +66,6 @@ ok   click outside closes the menu
 ok   notifications are read 2
 ok   notification panel opens
 ok   removed notification stays removed
-ok   click inside keeps the panel
-ok   escape closes the panel
-ok   windows notification panel is recognised
-failed=0
+CRASH System.InvalidCastException: Unable to cast object of type 'System.Windows.Controls.Border' to type 'System.Windows.Controls.DockPanel'.
+   at MacExplorer.SelfTest.<Run>d__0.MoveNext()
+failed=1
