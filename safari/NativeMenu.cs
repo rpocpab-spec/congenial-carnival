@@ -101,7 +101,9 @@ namespace MacSafari
                 Item_("Обновить страницу\tCtrl+R", Reload),
                 Item_("Фактический размер\tCtrl+0", () => Zoom(0)),
                 Item_("Увеличить\tCtrl++", () => Zoom(1.1)),
-                Item_("Уменьшить\tCtrl+-", () => Zoom(1 / 1.1)));
+                Item_("Уменьшить\tCtrl+-", () => Zoom(1 / 1.1)),
+                null,
+                Item_("Во весь экран\tF11", ToggleFullScreen, () => IsFullScreen));
             Menu("История",
                 Item_("Показать всю историю\tCtrl+Y", () => ShowSidebar(true)),
                 null,

@@ -37,7 +37,7 @@ namespace MacSafari
         internal readonly TabStrip tabStrip;
         bool translucent;
         readonly Grid tabBar = new Grid();
-        readonly Border tabBarBorder, favBarBorder, sidebar;
+        readonly Border toolbarBorder, tabBarBorder, favBarBorder, sidebar;
         readonly StackPanel favBar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 8, 0) };
         internal readonly Grid content = new Grid { Background = Brushes.White };
         readonly Grid pages = new Grid();
@@ -80,7 +80,7 @@ namespace MacSafari
 
             BuildToolbar();
             // светлая кромка по верху и бокам окна
-            var toolbarBorder = new Border { Child = toolbar, BorderThickness = new Thickness(1, 1, 1, 0), BorderBrush = Ui.Rgb(0x8CFFFFFF) };
+            toolbarBorder = new Border { Child = toolbar, BorderThickness = new Thickness(1, 1, 1, 0), BorderBrush = Ui.Rgb(0x8CFFFFFF) };
             DockPanel.SetDock(toolbarBorder, Dock.Top);
             root.Children.Add(toolbarBorder);
 
@@ -127,6 +127,8 @@ namespace MacSafari
             Activated += (s, e) => { if (translucent) Backdrop.KeepBackdrop(this); };
             Deactivated += (s, e) => { if (translucent) Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => Backdrop.KeepBackdrop(this))); };
             Icons.Changed += IconsChanged;
+            Deactivated += (s, e) => LeaveTop();
+            Activated += (s, e) => { if (full) Cover(new System.Windows.Interop.WindowInteropHelper(this).Handle); };
                         PreviewKeyDown += OnKey;
             Loaded += (s, e) => Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => started.TrySetResult(true)));
             SourceInitialized += (s, e) =>
@@ -261,6 +263,7 @@ namespace MacSafari
                 NewTab(e.Uri, true, t);
             };
             c.WindowCloseRequested += (s, e) => CloseTab(t);
+            c.ContainsFullScreenElementChanged += (s, e) => { if (t == current) UpdateFullScreen(); };
             c.DownloadStarting += OnDownload;
             if (!isPrivate)
             {
@@ -282,6 +285,7 @@ namespace MacSafari
             address.Opacity = 0;
             foreach (var x in tabs) { Park(x, x.Veiled); x.View.Visibility = x == t && !t.StartPage ? Visibility.Visible : Visibility.Hidden; }
             Refresh(t);
+            UpdateFullScreen();
             if (t.StartPage) Dispatcher.BeginInvoke(DispatcherPriority.Input, new Action(FocusAddress));
         }
 
@@ -510,6 +514,7 @@ namespace MacSafari
                 else if (k == Key.OemCloseBrackets) run = () => current.Core?.GoForward();
             }
             else if (k == Key.F5) run = Reload;
+            else if (k == Key.F11 || (k == Key.Escape && keyFull && findBar.Visibility != Visibility.Visible)) run = ToggleFullScreen;
             else if (k == Key.Escape && findBar.Visibility == Visibility.Visible) run = HideFind;
             if (run == null) return;
             e.Handled = true;
