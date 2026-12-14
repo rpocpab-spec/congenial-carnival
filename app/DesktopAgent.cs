@@ -265,6 +265,10 @@ namespace MacExplorer
         /// <summary>Чья строка меню вверху экрана (для проверки подменяется).</summary>
         internal static string[] BarOwners = { "Dock_64", "Dock_32", "Mydock", "dock" };
 
+        // док могли запустить и прямо из копии (Dock_64.catalina.exe) — это тот же док
+        internal static bool IsBarOwner(string process) => BarOwners.Any(o =>
+            process.Equals(o, StringComparison.OrdinalIgnoreCase) || process.StartsWith(o + ".", StringComparison.OrdinalIgnoreCase));
+
         /// <summary>Щелчок по значку списка (крайний справа в строке меню) или по часам.</summary>
         static bool OverListIcon(POINT p, out int barHeight)
         {
@@ -277,7 +281,7 @@ namespace MacExplorer
             barHeight = BarHeight(scale);
             var fromRight = (GetSystemMetrics(0) - p.X) / scale;
             // часы стоят левее лупы: «Пн 9:20 AM»
-            bool hit = p.Y < barHeight && (fromRight <= 48 || fromRight > 95 && fromRight <= 200) && BarOwners.Contains(owner, StringComparer.OrdinalIgnoreCase);
+            bool hit = p.Y < barHeight && (fromRight <= 48 || fromRight > 95 && fromRight <= 200) && IsBarOwner(owner);
             GetWindowRect(root, out var r);
             Note($"click {p.X},{p.Y} {ClassOf(root)} «{TitleOf(root)}» {owner} {r.Left},{r.Top},{r.Right},{r.Bottom} bar={barHeight} scale={scale} hit={hit}");
             return hit;

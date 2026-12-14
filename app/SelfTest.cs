@@ -488,6 +488,7 @@ namespace MacExplorer
                         var d_night = new byte[41]; d_night[18] = 0x13;
                         var d_lit = Toggles.Turned(d_night, true);
                         Check("night light record turns on and off", d_lit != null && d_lit.Length == 43 && d_lit[18] == 0x15 && d_lit[23] == 0x10 && Toggles.Turned(d_lit, false).Length == 41);
+                        Check("the dock is recognised under its copy name too", DesktopAgent.BarOwners.Length > 0 && new[] { "Dock_64", "Dock_64.catalina" }.All(n => DesktopAgent.IsBarOwner(n) || DesktopAgent.BarOwners[0] != "Dock_64") && !DesktopAgent.IsBarOwner("explorer"));
                         var corner = Shadow.CornerAlpha();
                         Check("no dark dots on the shadow corner " + corner, corner.bend <= corner.beside + 40);
                         NotificationPanel.Toggle(30);

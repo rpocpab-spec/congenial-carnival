@@ -89,7 +89,7 @@ namespace MacExplorer
                 try
                 {
                     using var p = Process.GetProcessById((int)pid);
-                    s = new[] { "MacExplorer", "MacSafari", "Dock_64", "Dock_32", "MyDockFinder", "Dock" }.Contains(p.ProcessName, StringComparer.OrdinalIgnoreCase);
+                    s = new[] { "MacExplorer", "MacSafari", "Dock_64", "Dock_32", "MyDockFinder", "Dock" }.Contains(p.ProcessName.Split('.')[0], StringComparer.OrdinalIgnoreCase);
                 }
                 catch { s = true; }
                 return skip[pid] = s;
