@@ -453,7 +453,7 @@ namespace MacExplorer
                         Shoot("notifications");
                         Notifications.Hide(d_notes.Take(1));
                         Check("removed notification stays removed", Notifications.Read().Count == 1);
-                        var d_tabs = (System.Windows.Controls.Grid)((System.Windows.Controls.DockPanel)((System.Windows.Controls.Border)NotificationPanel.Current.Content).Child).Children[0];
+                        var d_tabs = (System.Windows.Controls.Grid)((System.Windows.Controls.DockPanel)((System.Windows.Controls.Border)((System.Windows.Controls.Border)NotificationPanel.Current.Content).Child).Child).Children[0];
                         var d_today = (FrameworkElement)d_tabs.Children[0];
                         var d_at = d_today.PointToScreen(new Point(d_today.ActualWidth / 2, d_today.ActualHeight / 2));
                         MenuProbe.SetCursorPos((int)d_at.X, (int)d_at.Y); await Task.Delay(200);
