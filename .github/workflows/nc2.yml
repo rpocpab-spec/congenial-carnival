@@ -1,0 +1,135 @@
+name: nc2
+on:
+  push:
+    paths: ['.github/workflows/nc2.yml']
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render Catalina window and control art
+        run: |
+          cat > t.m <<'OBJC'
+          #import <Foundation/Foundation.h>
+          #import <ImageIO/ImageIO.h>
+          #import <objc/message.h>
+          #import <dlfcn.h>
+          #import <objc/runtime.h>
+          static void save(CGImageRef cg, NSString *path) {
+            CGImageDestinationRef d = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], CFSTR("public.png"), 1, NULL);
+            if (!d) return;
+            CGImageDestinationAddImage(d, cg, NULL); CGImageDestinationFinalize(d); CFRelease(d);
+          }
+          static id call0(id o, const char *s) { return [o respondsToSelector:sel_registerName(s)] ? ((id (*)(id, SEL))objc_msgSend)(o, sel_registerName(s)) : nil; }
+          int main(int argc, char **argv) {
+            @autoreleasepool {
+              dlopen("/System/Library/PrivateFrameworks/CoreUI.framework/CoreUI", RTLD_NOW);
+              NSString *out = @(argv[2]);
+              if (strcmp(argv[3], "vector") == 0) {
+                NSError *err = nil;
+                id cat = ((id (*)(id, SEL, id, NSError **))objc_msgSend)([NSClassFromString(@"CUICatalog") alloc], NSSelectorFromString(@"initWithURL:error:"), [NSURL fileURLWithPath:@(argv[1])], &err);
+                for (NSString *n in @[@"GoLeft", @"GoRight", @"Share", @"Sidebar", @"Add", @"Refresh", @"RefreshFreestanding", @"Stop"]) {
+                  for (NSString *full in @[n, [NSString stringWithFormat:@"NS%@Template", n]]) {
+                    id im = ((id (*)(id, SEL, id, double))objc_msgSend)(cat, NSSelectorFromString(@"imageWithName:scaleFactor:"), full, 2.0);
+                    CGImageRef cg = [im respondsToSelector:NSSelectorFromString(@"image")] ? ((CGImageRef (*)(id, SEL))objc_msgSend)(im, NSSelectorFromString(@"image")) : NULL;
+                    if (cg) { save(cg, [NSString stringWithFormat:@"%@/%@.png", out, n]); break; }
+                  }
+                }
+                return 0;
+              }
+              id store = ((id (*)(id, SEL, id))objc_msgSend)([NSClassFromString(@"CUICommonAssetStorage") alloc], NSSelectorFromString(@"initWithPath:"), @(argv[1]));
+              id theme = ((id (*)(id, SEL, id))objc_msgSend)([NSClassFromString(@"CUIStructuredThemeStore") alloc], NSSelectorFromString(@"initWithURL:"), [NSURL fileURLWithPath:@(argv[1])]);
+              { unsigned int c = 0; Method *m = class_copyMethodList(NSClassFromString(@"CUIThemeRendition"), &c); for (unsigned int i = 0; i < c; i++) { const char *s = sel_getName(method_getName(m[i])); if (strncmp(s, "init", 4) == 0) printf("R %s %s\n", s, method_getTypeEncoding(m[i])); } fflush(stdout); }
+              printf("theme store %s\n", [[theme description] UTF8String]); fflush(stdout);
+              NSArray *keys = call0(store, "allAssetKeys");
+              printf("keys %lu %s\n", (unsigned long)keys.count, [[[keys firstObject] description] UTF8String]); fflush(stdout);
+              NSRegularExpression *want = [NSRegularExpression regularExpressionWithPattern:@"^(Switch_|Mica)" options:0 error:nil];
+              NSMutableString *list = [NSMutableString string];
+              int n = 0;
+              for (id keyObj in keys) {
+                @autoreleasepool {
+                  const void *key = ((const void *(*)(id, SEL))objc_msgSend)(keyObj, sel_registerName("keyList"));
+                  NSData *data = ((id (*)(id, SEL, const void *))objc_msgSend)(theme, sel_registerName("lookupAssetForKey:"), key);
+                  if (!data) continue;
+                  id r = ((id (*)(id, SEL, id, const void *, int))objc_msgSend)([NSClassFromString(@"CUIThemeRendition") alloc], NSSelectorFromString(@"initWithCSIData:forKey:version:"), data, key, 0);
+                  NSString *name = call0(r, "name");
+                  if (!name || ![want firstMatchInString:name options:0 range:NSMakeRange(0, name.length)]) continue;
+                  CGImageRef cg = [r respondsToSelector:NSSelectorFromString(@"unslicedImage")] ? ((CGImageRef (*)(id, SEL))objc_msgSend)(r, NSSelectorFromString(@"unslicedImage")) : NULL;
+                  n++;
+                  const unsigned short *k = key;
+                  NSMutableString *kk = [NSMutableString string];
+                  for (int i = 0; i < 32 && k[i]; i += 2) [kk appendFormat:@"%d=%d ", k[i], k[i+1]];
+                  [list appendFormat:@"%04d %@ | %@| %zux%zu | %@\n", n, name, kk, cg ? CGImageGetWidth(cg) : 0, cg ? CGImageGetHeight(cg) : 0, [r description]];
+                  if ([name hasPrefix:@"Mica"]) { NSData *raw = call0(r, "data"); if (raw) [raw writeToFile:[NSString stringWithFormat:@"%@/%04d_%@", out, n, [[name stringByReplacingOccurrencesOfString:@":" withString:@""] stringByReplacingOccurrencesOfString:@" " withString:@"_"]] atomically:YES]; }
+                  if (cg) save(cg, [NSString stringWithFormat:@"%@/%04d_%@.png", out, n, [name stringByDeletingPathExtension]]);
+                }
+              }
+              [list writeToFile:[out stringByAppendingPathComponent:@"list.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+              printf("%d renditions\n", n);
+            }
+            return 0;
+          }
+          OBJC
+          clang -fobjc-arc -framework Foundation -framework ImageIO -framework CoreGraphics t.m -o t
+          mkdir -p out/nc2/art
+          ./t out/appearance/SystemAppearance.car out/nc2/art art || true
+          ls out/nc2/art | head -60
+      - name: Download Catalina from Apple
+        run: |
+          mkdir w && cd w
+          cat > url.py <<'PY'
+          import gzip,plistlib,re,urllib.request as u
+          def get(x): return u.urlopen(x).read()
+          c=plistlib.loads(gzip.decompress(get('https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog.gz')))
+          best=None
+          for p in c['Products'].values():
+              for k in p.get('Packages',[]):
+                  if k['URL'].endswith('/InstallESDDmg.pkg'):
+                      d=get(p['Distributions']['English']).decode()
+                      m=re.search(r'<key>VERSION</key>\s*<string>(10\.15[\d.]*)',d)
+                      if m and (not best or p['PostDate']>best[0]): best=(p['PostDate'],k['URL'])
+          print(best[1])
+          PY
+          URL=$(python3 url.py); echo "$URL"
+          for i in 1 2 3 4 5 6; do curl -fsSL -C - -o esd.pkg "$URL" && break; echo "retry $i"; sleep 20; done
+          xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
+          hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
+      - name: How Notification Center sets its background
+        run: |
+          cd w; mkdir root
+          cat > pbzx.py <<'PY'
+          import sys,struct,lzma
+          i=sys.stdin.buffer;o=sys.stdout.buffer
+          assert i.read(4)==b'pbzx'; i.read(8)
+          while True:
+              h=i.read(16)
+              if len(h)<16: break
+              d=i.read(struct.unpack('>QQ',h)[1])
+              o.write(lzma.decompress(d) if d[:6]==b'\xfd7zXZ\x00' else d)
+          PY
+          for p in $(ls -S mnt/Packages/*.pkg); do
+            xar -xf "$p" Payload 2>/dev/null || continue
+            python3 pbzx.py < Payload | bsdtar -xf - -C root '*CoreServices/NotificationCenter.app/*' 2>/dev/null || true
+            rm Payload
+            if [ -n "$(find root -path '*NotificationCenter.app/Contents/MacOS/*' -type f | head -1)" ]; then break; fi
+          done
+          BIN=$(find root -path '*NotificationCenter.app/Contents/MacOS/NotificationCenter' -type f | head -1)
+          O=$GITHUB_WORKSPACE/out/nc2
+          otool -tvV "$BIN" > dis.txt || true
+          wc -l dis.txt
+          grep -n -B14 -A4 -E 'setMaterial:|setBlendingMode:|setState:|_setMaterial|setMaskImage|setSaturation|colorWithSRGBRed|colorWithCalibratedWhite|colorWithDeviceWhite|colorWithWhite' dis.txt > $O/material.txt || true
+          grep -E 'symbol stub for|Objc message' dis.txt | grep -i -E 'material|vibran|backdrop|blur|CABackdrop|saturat|_CUI|colorWith' | sed 's/^[0-9a-f]*\t//' | sort | uniq -c > $O/calls.txt || true
+          strings "$BIN" | grep -i -E 'material|vibran|backdrop|blur|saturat|appearance' | sort -u > $O/strings.txt || true
+          wc -l $O/*.txt
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add out/nc2 || exit 0
+          git commit -m "recon: Catalina switch art and Notification Center material [skip ci]" || exit 0
+          git pull --rebase
+          git push
