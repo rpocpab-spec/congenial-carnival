@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
@@ -388,11 +388,11 @@ namespace MacSafari
                         {
                             w.Select(page);
                             await Wait(() => false, 1);
-                            await page.Core.CallDevToolsProtocolMethodAsync("Runtime.evaluate", "{\"expression\":\"document.documentElement.requestFullscreen()\",\"userGesture\":true}");
+                            var answer = await page.Core.CallDevToolsProtocolMethodAsync("Runtime.evaluate", "{\"expression\":\"document.documentElement.requestFullscreen()\",\"userGesture\":true,\"awaitPromise\":true}");
                             await Wait(() => w.IsFullScreen, 5);
                             await Wait(() => false, 1);
                             Check("page full screen covers the whole screen", w.IsFullScreen && Covers() && page.View.ActualHeight > w.ActualHeight - 2,
-                                page.View.ActualHeight + " of " + w.ActualHeight);
+                                page.View.ActualHeight + " of " + w.ActualHeight + " element=" + page.Core.ContainsFullScreenElement + " current=" + (w.current == page) + " start=" + page.StartPage + " " + answer);
                             Shot("24-fullscreen");
                             await page.Core.ExecuteScriptAsync("document.exitFullscreen()");
                             await Wait(() => !w.IsFullScreen, 5);
