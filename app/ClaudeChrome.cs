@@ -134,6 +134,8 @@ namespace MacExplorer
         {
             timer?.Stop();
             Drop();
+            if (hmenu != IntPtr.Zero && attachedTo != IntPtr.Zero && IsWindow(attachedTo) && GetMenu(attachedTo) == hmenu) { SetMenu(attachedTo, IntPtr.Zero); DrawMenuBar(attachedTo); }
+            attachedTo = IntPtr.Zero;
             Menu?.Close();
             Menu = null;
             menu = target = IntPtr.Zero;
@@ -149,7 +151,6 @@ namespace MacExplorer
             RECT r = default(RECT);
             if (target == IntPtr.Zero || !Shown(target) || !Bounds(target, out r))
             {
-                Menu?.Hide();
                 return;
             }
             // окно Claude сменилось или закрылось вместе с нашими кнопками — строим заново
@@ -168,18 +169,83 @@ namespace MacExplorer
             }
             if (front == target && tick % 20 == 1) Colour(r);
 
-            // меню вверху — только пока Claude впереди
-            if (front == target || MenuWindow.IsOpen)
+            // меню — настоящее меню окна: его берёт верхняя строка MyDockFinder
+            Attach();
+            Poll(front == target);
+        }
+
+        // ---- настоящее меню окна Claude ----
+        static IntPtr hmenu, attachedTo;
+        static readonly Dictionary<uint, Action> actions = new Dictionary<uint, Action>();
+        static uint lastHot;
+        static bool wasDown;
+        static string logPath;
+
+        [DllImport("user32.dll")] static extern IntPtr CreateMenu();
+        [DllImport("user32.dll")] static extern IntPtr CreatePopupMenu();
+        [DllImport("user32.dll")] static extern bool SetMenu(IntPtr h, IntPtr m);
+        [DllImport("user32.dll")] static extern IntPtr GetMenu(IntPtr h);
+        [DllImport("user32.dll")] static extern bool DestroyMenu(IntPtr m);
+        [DllImport("user32.dll")] static extern bool DrawMenuBar(IntPtr h);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool AppendMenu(IntPtr m, uint flags, UIntPtr id, string text);
+        [DllImport("user32.dll")] static extern uint GetMenuState(IntPtr m, uint id, uint flags);
+        [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+
+        static void Log(string text)
+        {
+            try
             {
-                if (!Menu.IsVisible) Menu.Show();
-                if (tick % 20 == 1)
-                {
-                    // строка меню MyDockFinder тоже «поверх всех» — время от времени встаём над ней
-                    SetWindowPos(menu, (IntPtr)(-1), 0, 0, 0, 0, 0x0013);
-                    Ink();
-                }
+                logPath ??= System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "MacExplorer", "claude-menu.log");
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(logPath));
+                System.IO.File.AppendAllText(logPath, DateTime.Now.ToString("HH:mm:ss.fff ") + text + "\n");
             }
-            else Menu.Hide();
+            catch (Exception) { }
+        }
+
+        static void Attach()
+        {
+            if (attachedTo == target && GetMenu(target) == hmenu && hmenu != IntPtr.Zero) return;
+            if (hmenu != IntPtr.Zero && attachedTo != IntPtr.Zero && IsWindow(attachedTo) && GetMenu(attachedTo) == hmenu) SetMenu(attachedTo, IntPtr.Zero);
+            actions.Clear();
+            hmenu = CreateMenu();
+            uint id = 100;
+            foreach (var (title, items) in Menus())
+            {
+                var pop = CreatePopupMenu();
+                foreach (var item in items())
+                {
+                    if (item == null) { AppendMenu(pop, 0x800, UIntPtr.Zero, null); continue; }
+                    actions[id] = item.Run;
+                    AppendMenu(pop, 0, (UIntPtr)id, item.Text);
+                    id++;
+                }
+                AppendMenu(hmenu, 0x10, (UIntPtr)(ulong)(long)pop, title);
+            }
+            attachedTo = target;
+            var ok = SetMenu(target, hmenu);
+            DrawMenuBar(target);
+            Log("menu attached to " + target + " ok=" + ok + " items=" + actions.Count);
+            if (Bounds(target, out var r)) { var o = default(POINT); ClientToScreen(target, ref o); Log("client top offset " + (o.Y - r.Top)); }
+        }
+
+        /// <summary>Пока открыто наше меню, смотрим, какой пункт подсвечен; отпустили кнопку — выполняем.</summary>
+        static void Poll(bool frontNow)
+        {
+            if (!frontNow || hmenu == IntPtr.Zero) { lastHot = 0; return; }
+            uint hot = 0;
+            foreach (var key in actions.Keys)
+                if ((GetMenuState(hmenu, key, 0) & 0x80) != 0) { hot = key; break; }
+            if (hot != 0 && hot != lastHot) Log("highlighted " + hot);
+            bool down = (GetAsyncKeyState(0x01) & 0x8000) != 0;
+            if (hot == 0 && lastHot != 0 && actions.TryGetValue(lastHot, out var run))
+            {
+                Log("run " + lastHot);
+                lastHot = 0;
+                run();
+                return;
+            }
+            lastHot = hot != 0 ? hot : (down ? lastHot : 0);
+            wasDown = down;
         }
 
         static uint Pixel(int x, int y)
