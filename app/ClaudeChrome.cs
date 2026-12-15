@@ -170,7 +170,9 @@ namespace MacExplorer
             if (front == target && tick % 20 == 1) Colour(r);
 
             // меню — настоящее меню окна: его берёт верхняя строка MyDockFinder
+            var before = attachedTo;
             Attach();
+            if (attachedTo != before && front == target) Nudge();
             Poll(front == target);
         }
 
@@ -190,6 +192,19 @@ namespace MacExplorer
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool AppendMenu(IntPtr m, uint flags, UIntPtr id, string text);
         [DllImport("user32.dll")] static extern uint GetMenuState(IntPtr m, uint id, uint flags);
         [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
+
+        [DllImport("user32.dll")] static extern IntPtr GetShellWindow();
+
+        /// <summary>MyDockFinder берёт меню в момент смены окна: «уходим» на рабочий стол и сразу возвращаемся.</summary>
+        static async void Nudge()
+        {
+            var win = target;
+            await Task.Delay(300);
+            SetForegroundWindow(GetShellWindow());
+            await Task.Delay(120);
+            SetForegroundWindow(win);
+            Log("nudged");
+        }
 
         static void Log(string text)
         {
