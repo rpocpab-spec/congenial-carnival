@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: заметки.txt
+ok   rename editor shows the name: setup.exe
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -19,13 +19,13 @@ ok   F11 covers the whole screen 0,0 1024,768
 ok   leaving full screen restores the window
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=6,8,9,11 frozen below=6,8,9,11
-info shadow while thawing 23:8 103:8 182:8 261:8 340:8 403:8 467:8 546:8 608:8 673:8 735:8 798:8 878:8
+info shadow live below=6,8,39,11 frozen below=6,8,39,11
+info shadow while thawing 26:8 89:8 153:8 216:8 279:8 343:8 406:8 469:8 532:8 581:8 659:8 722:8 786:8 849:8 912:8
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 131472 131472
+ok   resize grip just outside and inside the edge 262650 262650
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -70,10 +70,10 @@ ok   notifications are read 2
 ok   night light record turns on and off
 ok   the dock is recognised under its copy name too
 ok   chrome is there to stand in for claude
-ok   claude window gets traffic lights inside it 262714
+ok   claude window gets traffic lights inside it 328230
 note claude stand-in: frame 67,60 client 68,60 lights 68,61-219,99 visible True style 56000000 ex 00080004
 ok   the red light is visible on screen FF5F57
-ok   an ordinary window gets the Catalina title bar 393754 1
+ok   an ordinary window gets the Catalina title bar 393812 1
 ok   no dark dots on the shadow corner (12, 5)
 ok   notification panel opens
 ok   notification panel slides over several frames 18
