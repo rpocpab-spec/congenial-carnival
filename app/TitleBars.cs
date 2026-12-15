@@ -162,7 +162,7 @@ namespace MacExplorer
                 var above = GetWindow(s.Target, 3);
                 bool keep = above == s.Handle;
                 if (above != IntPtr.Zero && (GetWindowLong(above, -20) & 8) != 0 && (GetWindowLong(s.Target, -20) & 8) == 0) above = IntPtr.Zero;
-                SetWindowPos(s.Handle, keep ? IntPtr.Zero : above, r.Left, r.Top, s.Width, s.Height, keep ? 0x0014u : 0x0010u);
+                SetWindowPos(s.Handle, keep ? IntPtr.Zero : above, r.Left + 1, r.Top, s.Width - 2, s.Height, keep ? 0x0014u : 0x0010u);
             }
         }
 
@@ -280,7 +280,7 @@ namespace MacExplorer
             int x = s.Start.Left + now.X - s.Grab.X, y = Math.Max((int)SystemParameters.WorkArea.Top, s.Start.Top + now.Y - s.Grab.Y);
             var set = BeginDeferWindowPos(2);
             set = DeferWindowPos(set, s.Target, IntPtr.Zero, x, y, 0, 0, 0x0015);
-            if (set != IntPtr.Zero) set = DeferWindowPos(set, s.Handle, IntPtr.Zero, x + frame.Left - window.Left, y + frame.Top - window.Top, 0, 0, 0x0015);
+            if (set != IntPtr.Zero) set = DeferWindowPos(set, s.Handle, IntPtr.Zero, x + frame.Left - window.Left + 1, y + frame.Top - window.Top, 0, 0, 0x0015);
             if (set != IntPtr.Zero) EndDeferWindowPos(set);
         }
     }
