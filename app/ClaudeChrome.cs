@@ -175,18 +175,36 @@ namespace MacExplorer
             Attach();
             if (attachedTo != before && front == target) Nudge();
             Poll(front == target);
-            if (Menu == null) return;
-            if (front == target || MenuWindow.IsOpen)
+            Menu?.Hide();   // своя строка больше не нужна: меню должна показывать сама MyDockFinder
+        }
+
+        [DllImport("oleacc.dll")] static extern int AccessibleObjectFromWindow(IntPtr h, uint id, ref Guid riid, [MarshalAs(UnmanagedType.IUnknown)] out object obj);
+
+        /// <summary>Что видит MSAA в меню окна: так, судя по всему, MyDockFinder берёт пункты.</summary>
+        static async void Probe(IntPtr win)
+        {
+            await Task.Delay(1500);
+            try
             {
-                if (!Menu.IsVisible) Menu.Show();
-                if (tick % 20 == 1)
+                var iid = new Guid("618736E0-3C3D-11CF-810C-00AA00389B71");
+                foreach (var id in new uint[] { 0xFFFFFFFD, 0xFFFFFFFC, 0xFFFFFFFC + 0 })
                 {
-                    SetWindowPos(menu, (IntPtr)(-1), 0, 0, 0, 0, 0x0013);
-                    Ink();
+                    int hr = AccessibleObjectFromWindow(win, id, ref iid, out var acc);
+                    string info = "hr=" + hr.ToString("X");
+                    if (hr == 0 && acc != null)
+                    {
+                        var t = acc.GetType();
+                        object Get(string n, params object[] a) { try { return t.InvokeMember(n, System.Reflection.BindingFlags.GetProperty, null, acc, a); } catch (Exception e) { return "err:" + e.GetType().Name; } }
+                        info += " children=" + Get("accChildCount") + " role=" + Get("accRole", 0) + " name=" + Get("accName", 0);
+                        for (int i = 1; i <= 3; i++) info += " [" + i + ":" + Get("accName", i) + "]";
+                    }
+                    Log("msaa id=" + id.ToString("X") + " " + info);
                 }
-                if (tick % 40 == 1) Align();
+                var cls = new StringBuilder(64);
+                GetClassName(win, cls, 64);
+                Log("class=" + cls + " style=" + GetWindowLong(win, -16).ToString("X8") + " ex=" + GetWindowLong(win, -20).ToString("X8") + " hasMenu=" + (GetMenu(win) != IntPtr.Zero));
             }
-            else Menu.Hide();
+            catch (Exception e) { Log("probe failed " + e.Message); }
         }
 
         /// <summary>Встаём сразу за словом «Claude», которое рисует MyDockFinder: ищем его на экране.</summary>
@@ -277,6 +295,7 @@ namespace MacExplorer
             attachedTo = target;
             var ok = SetMenu(target, hmenu);
             DrawMenuBar(target);
+            Probe(target);
             Log("menu attached to " + target + " ok=" + ok + " items=" + actions.Count);
             if (Bounds(target, out var r)) { var o = default(POINT); ClientToScreen(target, ref o); Log("client top offset " + (o.Y - r.Top)); }
         }
