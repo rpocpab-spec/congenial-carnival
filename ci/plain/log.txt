@@ -19,13 +19,13 @@ ok   F11 covers the whole screen 0,0 1024,768
 ok   leaving full screen restores the window
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=106,130,9,183 frozen below=106,130,9,183
-info shadow while thawing 30:130 93:130 158:130 222:130 285:130 348:130 411:130 474:130 538:130 601:130 664:130 728:130 791:130 854:130 918:130
+info shadow live below=6,8,9,11 frozen below=6,8,9,11
+info shadow while thawing 23:8 103:8 182:8 261:8 340:8 403:8 467:8 546:8 608:8 673:8 735:8 798:8 878:8
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66080 66080
+ok   resize grip just outside and inside the edge 131472 131472
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -70,10 +70,10 @@ ok   notifications are read 2
 ok   night light record turns on and off
 ok   the dock is recognised under its copy name too
 ok   chrome is there to stand in for claude
-ok   claude window gets traffic lights inside it 262766
+ok   claude window gets traffic lights inside it 262714
 note claude stand-in: frame 67,60 client 68,60 lights 68,61-219,99 visible True style 56000000 ex 00080004
 ok   the red light is visible on screen FF5F57
-ok   an ordinary window gets the Catalina title bar 459348 1
+ok   an ordinary window gets the Catalina title bar 393754 1
 ok   no dark dots on the shadow corner (12, 5)
 ok   notification panel opens
 ok   notification panel slides over several frames 18
