@@ -151,6 +151,7 @@ namespace MacExplorer
             RECT r = default(RECT);
             if (target == IntPtr.Zero || !Shown(target) || !Bounds(target, out r))
             {
+                Menu?.Hide();
                 return;
             }
             // окно Claude сменилось или закрылось вместе с нашими кнопками — строим заново
@@ -174,6 +175,43 @@ namespace MacExplorer
             Attach();
             if (attachedTo != before && front == target) Nudge();
             Poll(front == target);
+            if (Menu == null) return;
+            if (front == target || MenuWindow.IsOpen)
+            {
+                if (!Menu.IsVisible) Menu.Show();
+                if (tick % 20 == 1)
+                {
+                    SetWindowPos(menu, (IntPtr)(-1), 0, 0, 0, 0, 0x0013);
+                    Ink();
+                }
+                if (tick % 40 == 1) Align();
+            }
+            else Menu.Hide();
+        }
+
+        /// <summary>Встаём сразу за словом «Claude», которое рисует MyDockFinder: ищем его на экране.</summary>
+        static void Align()
+        {
+            var dc = GetDC(IntPtr.Zero);
+            try
+            {
+                int start = -1, last = -1;
+                for (int x = 66; x < 420; x++)
+                {
+                    bool ink = false;
+                    for (int y = 7; y <= 19 && !ink; y += 3)
+                    {
+                        uint a = GetPixel(dc, x, y), b = GetPixel(dc, x, 1);
+                        if (a == 0xFFFFFFFF || b == 0xFFFFFFFF) continue;
+                        int d = Math.Abs((int)(a & 0xFF) - (int)(b & 0xFF)) + Math.Abs((int)((a >> 8) & 0xFF) - (int)((b >> 8) & 0xFF)) + Math.Abs((int)((a >> 16) & 0xFF) - (int)((b >> 16) & 0xFF));
+                        ink = d > 150;
+                    }
+                    if (ink) { if (start < 0 && x > 70) start = x; if (start >= 0) last = x; }
+                    else if (start >= 0 && x - last >= 9) break;
+                }
+                if (start > 0 && last > start) Menu.Left = last + 3;
+            }
+            finally { ReleaseDC(IntPtr.Zero, dc); }
         }
 
         // ---- настоящее меню окна Claude ----
