@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: setup.exe
+ok   rename editor shows the name: Отчёт.pdf
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -19,13 +19,13 @@ ok   F11 covers the whole screen 0,0 1024,768
 ok   leaving full screen restores the window
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=106,130,9,11 frozen below=106,130,9,11
-info shadow while thawing 28:130 91:130 153:130 231:130 294:130 357:130 421:130 484:130 547:130 610:130 673:130 736:130 800:130 862:130 925:130
+info shadow live below=6,8,9,11 frozen below=6,8,9,11
+info shadow while thawing 26:8 106:8 185:8 264:8 343:8 406:8 470:8 548:8 612:8 691:8 770:8 849:8 929:8
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66086 66086
+ok   resize grip just outside and inside the edge 66060 66060
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -70,13 +70,13 @@ ok   notifications are read 2
 ok   night light record turns on and off
 ok   the dock is recognised under its copy name too
 ok   chrome is there to stand in for claude
-ok   claude window gets traffic lights inside it 262778
+ok   claude window gets traffic lights inside it 393802
 note claude stand-in: frame 67,60 client 68,60 lights 68,61-219,99 visible True style 56000000 ex 00080004
 ok   the red light is visible on screen FF5F57
-ok   an ordinary window gets the Catalina title bar 852566 1
+ok   an ordinary window gets the Catalina title bar 655710 1
 ok   no dark dots on the shadow corner (12, 5)
 ok   notification panel opens
-ok   notification panel slides over several frames 14
+ok   notification panel slides over several frames 16
 ok   removed notification stays removed
 ok   click inside keeps the panel
 ok   escape closes the panel
