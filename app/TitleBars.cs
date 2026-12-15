@@ -61,6 +61,7 @@ namespace MacExplorer
             public POINT Grab;
             public RECT Start;
             public int Height, Width;
+            public int Style;
         }
 
         static readonly Dictionary<IntPtr, Strip> strips = new Dictionary<IntPtr, Strip>();
@@ -87,7 +88,7 @@ namespace MacExplorer
         public static void Stop()
         {
             timer?.Stop();
-            foreach (var s in strips.Values) s.Window.Close();
+            foreach (var s in strips.Values) { Restore(s); s.Window.Close(); }
             strips.Clear();
         }
 
@@ -166,6 +167,13 @@ namespace MacExplorer
         }
 
         static readonly uint[] Colours = { 0xFF5F57, 0xFFBD2E, 0x28C940 };
+        static void Restore(Strip s)
+        {
+            if (s.Style == 0 || !IsWindow(s.Target)) return;
+            SetWindowLong(s.Target, -16, s.Style);
+            SetWindowPos(s.Target, IntPtr.Zero, 0, 0, 0, 0, 0x0037);
+        }
+
         static Brush Solid(uint rgb) => new SolidColorBrush(Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
 
         static bool Enabled(IntPtr h, int n) => n == 0 || (GetWindowLong(h, -16) & (n == 1 ? 0x00020000 : 0x00010000)) != 0;
@@ -231,6 +239,13 @@ namespace MacExplorer
             s.Handle = new WindowInteropHelper(s.Window).EnsureHandle();
             SetWindowLong(s.Handle, -20, GetWindowLong(s.Handle, -20) | 0x08000000 | 0x00000080);
             Paint(s);
+            // настоящие кнопки Windows убираем у самой программы: без системного меню их нет в заголовке вообще
+            s.Style = GetWindowLong(target, -16);
+            if (!IsHungAppWindow(target))
+            {
+                SetWindowLong(target, -16, s.Style & ~0x00080000);
+                SetWindowPos(target, IntPtr.Zero, 0, 0, 0, 0, 0x0037);
+            }
 
             s.Back.MouseLeftButtonDown += (o, e) =>
             {
