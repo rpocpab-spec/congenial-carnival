@@ -47,7 +47,7 @@ ok   page leaves full screen
 ok   a new window starts with the home tab 
 ok   site from the home tab opens next to it 3 True
 ok   site is drawn off screen, then dissolves over the start page True True 10
-ok   tab overview button answers at once 162 ms
+ok   tab overview button answers at once 22 ms
 ok   new tab has Safari agent, scrollbar takes no space 0 "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6.1 Safari/605.1.15|0|none"
 ok   scrollbar shows while scrolling and then hides 0 "985/985" "none"
 ok   new tab has Safari agent, scrollbar takes no space 70 "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6.1 Safari/605.1.15|0|none"
@@ -57,9 +57,9 @@ ok   inner block a scrollbar "193"
 ok   inner block own scrollbar "none"
 ok   inner block hid scrollbar "none"
 ok   agent can be overridden "Custom/1.0"
-ok   soft shadow lies right under the window 66072
+ok   soft shadow lies right under the window 131604
 ok   long address is shown from its start 0
-ok   resize grip just outside and inside the edge 66080 66080
+ok   resize grip just outside and inside the edge 66076 66076
 ok   dragging the grip resizes the window 130..890 -> 130..950
 ok   link from another program opens a tab True 8
 ok   registered as a web browser "D:\a\congenial-carnival\congenial-carnival\build-safari\MacSafari.exe" "%1"
