@@ -175,18 +175,7 @@ namespace MacExplorer
             Attach();
             if (attachedTo != before && front == target) Nudge();
             Poll(front == target);
-            if (Menu == null) return;
-            if (front == target || MenuWindow.IsOpen)
-            {
-                if (!Menu.IsVisible) Menu.Show();
-                if (tick % 20 == 1)
-                {
-                    SetWindowPos(menu, (IntPtr)(-1), 0, 0, 0, 0, 0x0013);
-                    Ink();
-                }
-                if (tick % 40 == 1) Align();
-            }
-            else Menu.Hide();
+            Menu?.Hide();   // строка «Файл Правка…» над окном Claude отключена по просьбе пользователя
         }
 
         [DllImport("oleacc.dll")] static extern int AccessibleObjectFromWindow(IntPtr h, uint id, ref Guid riid, [MarshalAs(UnmanagedType.IUnknown)] out object obj);
