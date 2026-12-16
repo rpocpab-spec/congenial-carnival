@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -80,6 +80,28 @@ namespace MacSafari
                     }
                 }
             }
+            // распакованные расширения, добавленные вручную: Store.Root\unpacked\<имя>\manifest.json
+            var own = Path.Combine(Store.Root, "unpacked");
+            if (Directory.Exists(own))
+                foreach (var folder in Directory.GetDirectories(own))
+                {
+                    var manifest = Path.Combine(folder, "manifest.json");
+                    if (!File.Exists(manifest)) continue;
+                    try
+                    {
+                        var m = Json(manifest);
+                        if (m == null) continue;
+                        var id = "unpacked-" + Path.GetFileName(folder);
+                        var e = new Extension { Id = id, Folder = folder, Name = Text(folder, m, m.TryGetValue("name", out var n) ? n as string : id) };
+                        var action = (m.TryGetValue("action", out var a2) || m.TryGetValue("browser_action", out a2)) ? a2 as Dictionary<string, object> : null;
+                        if (action != null && action.TryGetValue("default_popup", out var p)) e.Popup = (p as string)?.TrimStart('/');
+                        if (m.TryGetValue("icons", out var icons) && icons is Dictionary<string, object> sizes)
+                            e.Icon = sizes.OrderByDescending(z => int.TryParse(z.Key, out var q) ? q : 0).Select(z => z.Value as string).FirstOrDefault();
+                        if (e.Icon != null) e.Icon = Path.Combine(folder, e.Icon.TrimStart('/').Replace('/', '\\'));
+                        list[id] = e;
+                    }
+                    catch (Exception) { }
+                }
             return list.Values.OrderBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -221,10 +221,34 @@ namespace MacSafari
             var scroll = Ui.Scroll(list);
             scroll.MaxHeight = 260;
             p.Children.Add(scroll);
-            var how = Ui.Text(all.Count == 0 ? "Расширения не найдены. Установите нужное в Microsoft Edge (из магазина Edge или Chrome) и снова откройте этот раздел."
+            var how = Ui.Text(all.Count == 0 ? "Расширения не найдены. Установите нужное в Microsoft Edge (из магазина Edge или Chrome) или добавьте распакованное расширение кнопкой ниже."
                 : "Здесь расширения, установленные в Microsoft Edge и Chrome. Отметьте те, что нужны в Safari. Не все расширения работают в этом движке.", 11, Ui.Secondary);
             how.TextWrapping = TextWrapping.Wrap; how.Margin = new Thickness(0, 10, 0, 0);
             p.Children.Add(how);
+            var addUnpacked = Ui.Button(Ui.Text("Добавить распакованное…", 13), 190, () =>
+            {
+                using (var d = new System.Windows.Forms.FolderBrowserDialog { Description = "Папка распакованного расширения (в ней лежит manifest.json)" })
+                {
+                    if (d.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
+                    var from = d.SelectedPath;
+                    if (!File.Exists(Path.Combine(from, "manifest.json")))
+                    {
+                        var inner = Directory.GetDirectories(from).FirstOrDefault(x => File.Exists(Path.Combine(x, "manifest.json")));
+                        if (inner == null) { how.Text = "В выбранной папке нет manifest.json: выберите саму папку расширения."; return; }
+                        from = inner;
+                    }
+                    var to = Path.Combine(Store.Root, "unpacked", Path.GetFileName(from.TrimEnd('\\')));
+                    try
+                    {
+                        if (Directory.Exists(to)) Directory.Delete(to, true);
+                        ICloud.Copy(from, to);
+                    }
+                    catch (Exception x) { how.Text = "Не удалось скопировать: " + x.Message; return; }
+                    ((Button)tabs.Children[5]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                }
+            });
+            addUnpacked.HorizontalAlignment = HorizontalAlignment.Left; addUnpacked.Margin = new Thickness(0, 12, 0, 0);
+            p.Children.Add(addUnpacked);
             var buttons = new CheckBox { IsChecked = Store.Data.ExtensionButtons, Template = check, Content = Ui.Text("Показывать кнопки расширений на панели", 13), Focusable = false, Margin = new Thickness(0, 12, 0, 0) };
             buttons.Click += (s, a) =>
             {
