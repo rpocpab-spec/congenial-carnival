@@ -3,7 +3,7 @@ ok   view icons items=8
 ok   view list items=8
 ok   view columns items=8
 ok   view gallery items=8
-ok   rename editor shows the name: Отчёт.pdf
+ok   rename editor shows the name: заметки.txt
 ok   disclosure expands folder
 ok   sidebar follows folder
 ok   row height 19
@@ -19,13 +19,13 @@ ok   F11 covers the whole screen 0,0 1024,768
 ok   leaving full screen restores the window
 ok   frozen picture looks like the live window 0.0
 ok   shadow stays around the frozen window 0.0
-info shadow live below=6,8,122,11 frozen below=6,8,122,11
-info shadow while thawing 42:8 105:8 185:8 248:8 327:8 406:8 501:8 580:8 644:8 708:8 771:8 834:8 898:8
+info shadow live below=106,130,9,11 frozen below=106,130,9,11
+info shadow while thawing 30:130 93:130 140:130 188:130 235:130 299:130 362:130 425:130 488:130 551:130 614:130 678:130 741:130 804:130 868:130 931:130
 ok   window is back to its size
 ok   minimize takes the picture along
 ok   picture is removed after restore
 translucent=True build=26100
-ok   resize grip just outside and inside the edge 66076 66076
+ok   resize grip just outside and inside the edge 66088 66088
 ok   dragging the grip resizes the window 60..820 -> 60..880
 ok   soft shadow under the main window
 ok   soft shadow under the info window
@@ -70,7 +70,15 @@ ok   notifications are read 2
 ok   night light record turns on and off
 ok   the dock is recognised under its copy name too
 ok   chrome is there to stand in for claude
-ok   claude window gets traffic lights inside it 393814
+ok   claude window gets traffic lights inside it 197244
 note claude stand-in: frame 67,60 client 68,60 lights 68,61-219,99 visible True style 56000000 ex 00080004
 ok   the red light is visible on screen FF5F57
-TIMEOUT
+ok   an ordinary window gets the Catalina title bar 524892 1
+ok   no dark dots on the shadow corner (12, 5)
+ok   notification panel opens
+ok   notification panel slides over several frames 15
+ok   removed notification stays removed
+ok   click inside keeps the panel
+ok   escape closes the panel
+ok   windows notification panel is recognised
+failed=0
