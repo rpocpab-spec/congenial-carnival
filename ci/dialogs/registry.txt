@@ -1,11 +1,11 @@
 
 HKEY_CURRENT_USER\Software\Classes\CLSID\{DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7}\InprocServer32
-    (Default)    REG_SZ    C:\Users\runneradmin\AppData\Local\MacExplorer\dialog\MacDialog64-095F1C3C.dll
+    (Default)    REG_SZ    C:\Users\runneradmin\AppData\Local\MacExplorer\dialog\MacDialog64-739757D5.dll
     ThreadingModel    REG_SZ    Apartment
 
 
 HKEY_CURRENT_USER\Software\Classes\WOW6432Node\CLSID\{DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7}\InprocServer32
-    (Default)    REG_SZ    C:\Users\runneradmin\AppData\Local\MacExplorer\dialog\MacDialog32-B2D8C278.dll
+    (Default)    REG_SZ    C:\Users\runneradmin\AppData\Local\MacExplorer\dialog\MacDialog32-174C1AA3.dll
     ThreadingModel    REG_SZ    Apartment
 
 after off, keys left: False False
