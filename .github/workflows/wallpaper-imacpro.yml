@@ -1,0 +1,66 @@
+name: wallpaper-imacpro
+on:
+  workflow_dispatch:
+  push:
+    paths: [.github/workflows/wallpaper-imacpro.yml]
+permissions:
+  contents: write
+jobs:
+  imacpro:
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Catalina from Apple
+        run: |
+          mkdir w && cd w
+          cat > url.py <<'PY'
+          import gzip,plistlib,re,urllib.request as u
+          def get(x): return u.urlopen(x).read()
+          c=plistlib.loads(gzip.decompress(get('https://swscan.apple.com/content/catalogs/others/index-10.15-10.14-10.13-10.12-10.11-10.10-10.9-mountainlion-lion-snowleopard-leopard.merged-1.sucatalog.gz')))
+          best=None
+          for p in c['Products'].values():
+              for k in p.get('Packages',[]):
+                  if k['URL'].endswith('/InstallESDDmg.pkg'):
+                      d=get(p['Distributions']['English']).decode()
+                      m=re.search(r'<key>VERSION</key>\s*<string>(10\.15[\d.]*)',d)
+                      if m and (not best or p['PostDate']>best[0]): best=(p['PostDate'],k['URL'])
+          print(best[1])
+          PY
+          URL=$(python3 url.py); echo "$URL"
+          for i in 1 2 3 4 5 6; do curl -fsSL -C - -o esd.pkg "$URL" && break; echo "retry $i"; sleep 20; done
+          xar -xf esd.pkg InstallESD.dmg && rm esd.pkg
+          hdiutil attach InstallESD.dmg -mountpoint "$PWD/mnt" -nobrowse -readonly
+      - name: Find the iMac Pro wallpaper
+        run: |
+          cd w; mkdir -p root ../out/imacpro
+          cat > pbzx.py <<'PY'
+          import sys,struct,lzma
+          i=sys.stdin.buffer;o=sys.stdout.buffer
+          assert i.read(4)==b'pbzx'; i.read(8)
+          while True:
+              h=i.read(16)
+              if len(h)<16: break
+              d=i.read(struct.unpack('>QQ',h)[1])
+              o.write(lzma.decompress(d) if d[:6]==b'\xfd7zXZ\x00' else d)
+          PY
+          : > ../out/imacpro/wallpaper-names.txt
+          for p in $(ls -S mnt/Packages/*.pkg); do
+            xar -xf "$p" Payload 2>/dev/null || continue
+            python3 pbzx.py < Payload > p.cpio 2>/dev/null || { rm -f Payload p.cpio; continue; }
+            bsdtar -tf p.cpio 2>/dev/null | grep -i -E "desktop ?pictures|imac ?pro|imacpro" | sed "s#^#$(basename $p): #" >> ../out/imacpro/wallpaper-names.txt
+            bsdtar -tf p.cpio 2>/dev/null | grep -i -E "imac ?pro|imacpro" | grep -i -E "\.(heic|jpg|jpeg|png|tiff)$" > names.txt || true
+            if [ -s names.txt ]; then bsdtar -xf p.cpio -C root -T names.txt 2>/dev/null || true; fi
+            rm -f Payload p.cpio names.txt
+          done
+          find root -type f -exec ls -l {} + | tee ../out/imacpro/found.txt
+          cd ..; find w/root -type f \( -iname "*.heic" -o -iname "*.jpg" -o -iname "*.png" \) -exec cp -n {} out/imacpro/ \;
+          ls -l out/imacpro
+      - name: Commit
+        run: |
+          git config user.name github-actions
+          git config user.email actions@users.noreply.github.com
+          git add out/imacpro
+          git commit -m "recon: iMac Pro wallpaper [skip ci]" || true
+          git pull --rebase
+          git push
