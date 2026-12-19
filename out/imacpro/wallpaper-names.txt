@@ -1,0 +1,445 @@
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/_CodeSignature
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/_CodeSignature/CodeResources
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Info.plist
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/de.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/de.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/de.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/de.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/he.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/he.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/he.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/he.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ar.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ar.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ar.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ar.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/el.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/el.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/el.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/el.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ja.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ja.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ja.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ja.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/uk.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/uk.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/uk.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/uk.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/es_419.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/es_419.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/es_419.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/es_419.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pt_PT.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pt_PT.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pt_PT.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pt_PT.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/es.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/es.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/es.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/es.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/Base.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/Base.lproj/DSKDesktopWindow.nib
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/Transparent.tiff
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/da.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/da.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/da.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/da.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/DebugWindow.nib
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/it.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/it.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/it.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/it.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/sk.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/sk.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/sk.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/sk.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_CN.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_CN.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_CN.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_CN.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ms.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ms.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ms.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ms.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/sv.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/sv.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/sv.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/sv.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/DSKImageBrowserViewItem.nib
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en_AU.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en_AU.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en_AU.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en_AU.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/cs.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/cs.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/cs.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/cs.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ko.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ko.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ko.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ko.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/no.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/no.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/no.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/no.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hu.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hu.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hu.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hu.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/tr.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/tr.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/tr.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/tr.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pl.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pl.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pl.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pl.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fr_CA.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fr_CA.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fr_CA.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fr_CA.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/vi.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/vi.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/vi.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/vi.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ru.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ru.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ru.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ru.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en_GB.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en_GB.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en_GB.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/en_GB.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fr.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fr.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fr.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fr.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fi.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fi.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fi.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/fi.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/id.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/id.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/id.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/id.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/nl.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/nl.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/nl.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/nl.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/th.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/th.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/th.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/th.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ChangePicture.tiff
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/DSKImageBrowserViewHeader.nib
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pt.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pt.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pt.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/pt.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ro.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ro.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ro.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ro.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_HK.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_HK.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_HK.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_HK.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hr.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hr.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hr.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hr.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hi.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hi.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hi.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/hi.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ca.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ca.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ca.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/ca.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/notfoundover.tiff
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_TW.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_TW.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_TW.lproj/Localizable.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/Resources/zh_TW.lproj/DSKDesktopWindow.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/_CodeSignature
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/_CodeSignature/CodeResources
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Info.plist
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/de.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/de.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/he.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/he.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ar.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ar.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/el.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/el.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ja.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ja.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/en.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/en.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/uk.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/uk.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/es_419.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/es_419.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/pt_PT.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/pt_PT.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/es.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/es.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/da.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/da.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/it.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/it.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/sk.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/sk.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/zh_CN.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/zh_CN.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ms.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ms.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/sv.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/sv.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/en_AU.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/en_AU.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/cs.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/cs.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ko.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ko.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/no.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/no.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/hu.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/hu.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/tr.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/tr.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/pl.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/pl.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/fr_CA.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/fr_CA.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/vi.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/vi.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ru.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ru.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/en_GB.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/en_GB.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/fr.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/fr.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/fi.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/fi.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/id.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/id.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/nl.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/nl.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/th.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/th.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/pt.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/pt.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ro.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ro.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/zh_HK.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/zh_HK.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/hr.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/hr.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/hi.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/hi.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ca.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/ca.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/zh_TW.lproj
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/Resources/zh_TW.lproj/InfoPlist.strings
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/MacOS
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/MacOS/com.apple.preference.desktopscreeneffect.desktop.remoteservice
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/XPCServices/com.apple.preference.desktopscreeneffect.desktop.remoteservice.xpc/Contents/version.plist
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/MacOS
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/MacOS/DesktopPictures
+Core.pkg: ./System/Library/PreferencePanes/DesktopScreenEffectsPref.prefPane/Contents/Resources/DesktopPictures.prefPane/Contents/version.plist
+Core.pkg: ./System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/com.apple.imacpro-2017.icns
+Core.pkg: ./System/Library/Desktop Pictures
+Core.pkg: ./System/Library/Desktop Pictures/Ink Cloud.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Yellow.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Yellow.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Rose Gold.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Red Orange.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Teal.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Stone.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Gold.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Black.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Blue Violet.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Dusty Rose.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Space Gray.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Plum.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Gold 2.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Cyan.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Electric Blue.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Space Gray Pro.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Ocher.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Silver.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Soft Pink.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/.thumbnails/Turquoise Green.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Rose Gold.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Red Orange.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Teal.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Stone.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Gold.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Black.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Blue Violet.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Dusty Rose.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Space Gray.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Plum.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Gold 2.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Cyan.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Electric Blue.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Space Gray Pro.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Ocher.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Silver.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Soft Pink.png
+Core.pkg: ./System/Library/Desktop Pictures/Solid Colors/Turquoise Green.png
+Core.pkg: ./System/Library/Desktop Pictures/Desert 1.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Desert 3.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Abstract 4.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Desert 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Catalina Day.heic
+Core.pkg: ./System/Library/Desktop Pictures/Catalina Shoreline.heic
+Core.pkg: ./System/Library/Desktop Pictures/Desert 6.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Abstract 1.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Mojave Night.heic
+Core.pkg: ./System/Library/Desktop Pictures/Color Burst 1.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Ink Cloud.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Desert 1.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Desert 3.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Abstract 4.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Desert 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Day.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Shoreline.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Desert 6.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Abstract 1.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Mojave Night.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Color Burst 1.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Desert 7.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Desert 5.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Color Burst 3.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Abstract 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Abstract 3.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Color Burst 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Night.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Desert 4.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Flower 7.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Flower 6.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Silhouette.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Sunset.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Mojave.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Yosemite 4.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Flower 5.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Reflection 4.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Mojave Dark.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Rock.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Reflection 1.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Reflection 3.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Solar Gradients.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Yosemite 3.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Reflection 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/El Capitan 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Yosemite.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Light Stream Blue.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Light.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Mojave Light.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Evening.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Flower 8.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Clouds.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Flower 9.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Mojave Day.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/El Capitan.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/High Sierra.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Coast.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Light Stream Red.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Catalina Dark.heic
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Flower 10.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Sierra 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.thumbnails/Sierra.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Desert 7.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Desert 5.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Color Burst 3.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Abstract 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Abstract 3.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Color Burst 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Catalina Night.heic
+Core.pkg: ./System/Library/Desktop Pictures/Desert 4.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Flower 7.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Flower 6.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Catalina Silhouette.heic
+Core.pkg: ./System/Library/Desktop Pictures/Catalina Sunset.heic
+Core.pkg: ./System/Library/Desktop Pictures/Mojave.heic
+Core.pkg: ./System/Library/Desktop Pictures/Catalina.heic
+Core.pkg: ./System/Library/Desktop Pictures/Yosemite 4.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Flower 5.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Reflection 4.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Catalina Rock.heic
+Core.pkg: ./System/Library/Desktop Pictures/Reflection 1.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Reflection 3.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Solar Gradients.heic
+Core.pkg: ./System/Library/Desktop Pictures/Yosemite 3.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Reflection 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/El Capitan 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Yosemite.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Light Stream Blue.heic
+Core.pkg: ./System/Library/Desktop Pictures/Catalina Evening.heic
+Core.pkg: ./System/Library/Desktop Pictures/Flower 8.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Catalina Clouds.heic
+Core.pkg: ./System/Library/Desktop Pictures/Flower 9.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Mojave Day.heic
+Core.pkg: ./System/Library/Desktop Pictures/El Capitan.jpg
+Core.pkg: ./System/Library/Desktop Pictures/High Sierra.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Catalina Coast.heic
+Core.pkg: ./System/Library/Desktop Pictures/Light Stream Red.heic
+Core.pkg: ./System/Library/Desktop Pictures/Flower 10.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Sierra 2.jpg
+Core.pkg: ./System/Library/Desktop Pictures/Sierra.jpg
+Core.pkg: ./System/Library/Desktop Pictures/.orderedPictures.plist
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/de.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/he.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/ar.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/el.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/ja.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/en.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/uk.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/es_419.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/pt_PT.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/es.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/da.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/it.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/sk.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/zh_CN.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/ms.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/sv.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/en_AU.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/cs.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/ko.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/no.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/hu.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/tr.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/pl.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/fr_CA.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/vi.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/ru.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/en_GB.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/fr.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/fi.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/id.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/nl.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/th.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/pt.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/ro.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/zh_HK.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/hr.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/hi.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/ca.lproj/Desktop Pictures.strings
+Core.pkg: ./System/Library/PrivateFrameworks/SystemDesktopAppearance.framework/Versions/A/Resources/zh_TW.lproj/Desktop Pictures.strings
